@@ -84,7 +84,7 @@ public class EnumUtilTest {
     }
 
     @Test
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({"null", "NullAway"})
     @DisplayName("null enum class throws NullPointerException")
     void nullEnumClassThrows() {
       assertThatThrownBy(() -> EnumUtil.hasEnumFromCode(null, "A"))
