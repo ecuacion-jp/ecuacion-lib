@@ -58,9 +58,6 @@ With a locale, the grouping separator and the decimal separator of that locale a
 Both integers and decimals are supported, with no limit on the number of digits.
 The digits after the decimal point are kept as they are in the input (not rounded).
 
-The former `toCurrencyFormat` is deprecated.
-Since it depends on the default locale and supports integers (within the range of `int`) only, use `toNumberWithGroupingSeparators` instead.
-
 ---
 
 ## Generating Delimited Strings

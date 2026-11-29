@@ -38,8 +38,6 @@ Controls whether validation error messages are retrieved from `messages.properti
 | `true` | Uses messages with item names |
 | `false` | Uses messages without item names |
 
-The former name `isMessageWithItemName` is deprecated as of 16.5.0. It behaves the same as `showsItemName`.
-
 When `null`, the fallback is the `showsItemNameAsDefault` parameter of `ExceptionUtil.getMessageList()`.
 It is not configured in a settings file; you pass it as an argument when calling `getMessageList()`.
 Overloads without this argument treat it as `false`.

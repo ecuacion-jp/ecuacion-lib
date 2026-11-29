@@ -379,26 +379,6 @@ public class Violations {
     }
 
     /**
-     * Returns the value of showsItemName.
-     *
-     * @deprecated Use {@link #showsItemName()} instead.
-     */
-    @Deprecated(forRemoval = true, since = "16.5.0")
-    public @Nullable Boolean isMessageWithItemName() {
-      return showsItemName();
-    }
-
-    /**
-     * Sets showsItemName and returns this.
-     *
-     * @deprecated Use {@link #showsItemName(Boolean)} instead.
-     */
-    @Deprecated(forRemoval = true, since = "16.5.0")
-    public MessageParameters isMessageWithItemName(@Nullable Boolean isMessageWithItemName) {
-      return showsItemName(isMessageWithItemName);
-    }
-
-    /**
      * Returns the value of showsItemNamePath.
      */
     public boolean showsItemNamePath() {

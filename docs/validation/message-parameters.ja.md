@@ -38,8 +38,6 @@ new Violations().messageParameters(params).validate(row1).throwIfAny();
 | `true` | 項目名あり版のメッセージを使用 |
 | `false` | 項目名なし版のメッセージを使用 |
 
-以前の名前の `isMessageWithItemName` は 16.5.0 で非推奨になりました。動作は `showsItemName` と同じです。
-
 `null` の場合のフォールバック先は `ExceptionUtil.getMessageList()` の `showsItemNameAsDefault` パラメータです。
 設定ファイルなどで指定するものではなく、`getMessageList()` を呼び出すときの引数として渡します。
 この引数を持たないオーバーロードを使った場合は `false` として扱われます。

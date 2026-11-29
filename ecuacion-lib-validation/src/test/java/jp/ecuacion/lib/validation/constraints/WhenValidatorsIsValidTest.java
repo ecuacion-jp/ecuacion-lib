@@ -18,7 +18,6 @@ package jp.ecuacion.lib.validation.constraints;
 import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,12 +26,12 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for the validation logic ({@code isValid}) of each {@code @XxxWhen} validator.
  *
- * <p>Each test uses {@code conditionValue = ConditionValue.TRUE} with {@code cond = true}
+ * <p>Each test uses {@code conditionValueBoolean = true} with {@code cond = true}
  *     so the condition is always satisfied, allowing us to focus on the target field
  *     validation logic only.</p>
  */
 @DisplayName("When validators - isValid logic")
-@SuppressWarnings({"SameNameButDifferent", "removal"})
+@SuppressWarnings("SameNameButDifferent")
 public class WhenValidatorsIsValidTest {
 
   private static final Validator validator =
@@ -65,7 +64,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @EmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -96,7 +95,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable Boolean field, boolean cond) {}
   }
 
@@ -127,7 +126,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable Boolean field, boolean cond) {}
   }
 
@@ -158,7 +157,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NullWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -189,7 +188,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NotNullWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -220,7 +219,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @StringWhen(propertyPath = "field", string = {"expected"},
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -245,7 +244,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NotStringWhen(propertyPath = "field", string = {"forbidden"},
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -282,7 +281,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @PatternWhen(propertyPath = "field", regexp = "\\d+",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -319,7 +318,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NotPatternWhen(propertyPath = "field", regexp = "\\d+",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -350,7 +349,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "expected",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(
         @Nullable String field, @Nullable String expected, boolean cond) {}
   }
@@ -376,7 +375,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "forbidden",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(
         @Nullable String field, @Nullable String forbidden, boolean cond) {}
   }

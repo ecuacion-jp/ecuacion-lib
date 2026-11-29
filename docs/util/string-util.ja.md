@@ -56,8 +56,6 @@ StringUtil.toNumberWithGroupingSeparators("1234567.50", Locale.GERMANY); // "1.2
 
 整数・小数のどちらも扱え、桁数の上限はありません。小数点以下の桁数は入力のまま保持します（丸めません）。
 
-以前の `toCurrencyFormat` は非推奨です。デフォルトロケールに依存し、整数（`int` の範囲）しか扱えないため、`toNumberWithGroupingSeparators` を使用してください。
-
 ---
 
 ## 区切り文字列の生成

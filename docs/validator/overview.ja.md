@@ -56,7 +56,7 @@ public class Period {
 ### When系（条件付きバリデーション）
 
 「〇〇が××のとき、このフィールドは△△でなければならない」という条件付きルールを表現します。
-クラスレベルのアノテーションで、`conditionPropertyPath` と `conditionValue` で条件を定義します。
+クラスレベルのアノテーションで、`conditionPropertyPath` と `conditionValueXxx` 系のパラメーター（`conditionValueString` など）のいずれか1つで条件を定義します。
 
 | アノテーション | バリデーション内容 |
 | ------------- | ---------------- |
