@@ -34,9 +34,8 @@ public class CreateMultipleConstraintViolationsConstraintValidatorFactory
     try {
       validator = Objects.requireNonNull(key).getDeclaredConstructor().newInstance();
 
-      if (validator instanceof MultiplePropertyPathsValidator) {
-        ((MultiplePropertyPathsValidator<?, ?>) validator)
-            .setCreatesMultipleConstraintViolations(true);
+      if (validator instanceof MultiplePropertyPathsValidator<?, ?> mppValidator) {
+        mppValidator.setCreatesMultipleConstraintViolations(true);
       }
 
     } catch (Exception ex) {
