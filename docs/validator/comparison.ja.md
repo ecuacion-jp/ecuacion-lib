@@ -74,7 +74,7 @@ baselinePropertyPath = "endDate"
 
 日付型: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
 
-文字列: バイト比較
+文字列: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
 
 ---
 

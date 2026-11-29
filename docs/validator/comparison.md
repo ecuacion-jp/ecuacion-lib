@@ -74,7 +74,8 @@ Numeric types: `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`, `BigIntege
 
 Date types: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
 
-String: byte comparison
+String: compared in Unicode code point order (the same as comparing UTF-8 bytes as unsigned
+values). A string is less than a longer string that starts with it (e.g. `"a"` < `"ab"`).
 
 ---
 

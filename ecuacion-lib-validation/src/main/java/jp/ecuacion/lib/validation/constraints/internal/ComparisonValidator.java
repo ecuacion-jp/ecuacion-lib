@@ -187,7 +187,10 @@ public abstract class ComparisonValidator<A extends Annotation, T> extends Class
       byte byteBasisPropertyPath = bytesBasisPropertyPath[i];
 
       if (bytePropertyPath != byteBasisPropertyPath) {
-        return bytePropertyPath < byteBasisPropertyPath;
+        // Compared as unsigned values: Java's byte is signed, so UTF-8 bytes of 0x80 or more
+        // (non-ASCII characters) would otherwise be negative and judged less than ASCII.
+        // Unsigned UTF-8 byte order is the same as Unicode code point order.
+        return Byte.toUnsignedInt(bytePropertyPath) < Byte.toUnsignedInt(byteBasisPropertyPath);
       }
     }
 

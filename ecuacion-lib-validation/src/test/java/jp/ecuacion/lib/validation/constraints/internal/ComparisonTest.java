@@ -118,6 +118,17 @@ public class ComparisonTest {
     assertThat(obj.isStringValidWhenLessThanBasis("bc", "a")).isFalse();
     assertThat(obj.isStringValidWhenLessThanBasis("ab", "c")).isTrue();
     assertThat(obj.isStringValidWhenLessThanBasis("c", "ab")).isFalse();
+
+    // non-ASCII characters: compared in Unicode code point order
+    // (UTF-8 bytes of 0x80 or more must not be treated as negative values)
+    assertThat(obj.isStringValidWhenLessThanBasis("a", "あ")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "a")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "い")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("い", "あ")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("z", "é")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("é", "z")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "あい")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("あい", "あ")).isFalse();
   }
 
   @SuppressWarnings("null")
