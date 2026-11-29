@@ -71,7 +71,7 @@ The When annotations are listed below. They differ in what they validate for `pr
 `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`
 treat empty values (`null` and `""`) as valid, also when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
 To require a value, combine them with `@NotEmptyWhen` with the same condition
-(see [Handling of Empty Strings](blank-handling.md)).
+(see [Handling of null and Empty Strings](blank-handling.md)).
 
 ### Examples
 
