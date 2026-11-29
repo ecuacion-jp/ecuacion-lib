@@ -33,6 +33,7 @@ MailUtil.sendHtmlMail(null, List.of("cc@example.com"), "件名", "<b>本文</b>"
 `sendTextMail` / `sendHtmlMail` は送信時の例外をログに出力したうえでスローします。
 
 各メソッドには、`application.properties` の代わりに `MailUtilConfig` で設定を渡すオーバーロードもあります。
+`MailUtilConfig` の `toString()` は `password` を `****` として出力するので、設定をログに出してもパスワードは漏れません。
 
 ---
 

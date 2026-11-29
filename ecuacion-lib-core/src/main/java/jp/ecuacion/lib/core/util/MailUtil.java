@@ -77,6 +77,29 @@ public class MailUtil {
       boolean needsAuthentication, boolean starttlsRequired, String sender, String password,
       @Nullable String bounceAddress, boolean debug, String titlePrefix,
       String addressCsvOnSystemError) {
+
+    private static final String MASKED_PASSWORD = "****";
+
+    /**
+     * Returns the string representation of this record with {@code password} masked.
+     *
+     * <p>The {@code toString()} generated for a record outputs all its components,
+     *     so the SMTP password would be leaked when the config is logged,
+     *     included in an exception message or shown in a debugger.
+     *     {@code password} is always output as {@code ****}, even when it is empty,
+     *     so that its length is not revealed either.
+     *     {@code equals} and {@code hashCode} still use all the components.</p>
+     *
+     * @return the string representation of this record
+     */
+    @Override
+    public String toString() {
+      return "MailUtilConfig[smtpServer=" + smtpServer + ", port=" + port + ", sslEnabled="
+          + sslEnabled + ", needsAuthentication=" + needsAuthentication + ", starttlsRequired="
+          + starttlsRequired + ", sender=" + sender + ", password=" + MASKED_PASSWORD
+          + ", bounceAddress=" + bounceAddress + ", debug=" + debug + ", titlePrefix="
+          + titlePrefix + ", addressCsvOnSystemError=" + addressCsvOnSystemError + "]";
+    }
   }
 
   /**

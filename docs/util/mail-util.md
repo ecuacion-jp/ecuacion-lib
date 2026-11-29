@@ -33,6 +33,7 @@ Also, `null` can be passed as the `throwable` of `sendErrorMail`.
 `sendTextMail` / `sendHtmlMail` log exceptions that occur while sending, and then throw them.
 
 Each method also has an overload that takes the settings as a `MailUtilConfig` instead of `application.properties`.
+The `toString()` of `MailUtilConfig` outputs `password` as `****`, so the password is not leaked even when the config is logged.
 
 ---
 
