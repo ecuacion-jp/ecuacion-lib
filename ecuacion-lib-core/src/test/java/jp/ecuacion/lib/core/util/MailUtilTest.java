@@ -125,6 +125,46 @@ public class MailUtilTest {
   }
 
   @Test
+  @DisplayName("MailUtilConfig.toString: password is masked and other components are output")
+  void mailUtilConfig_toString() {
+    MailUtil.MailUtilConfig cfg = new MailUtil.MailUtilConfig("smtp.test.com", 587, false, true,
+        true, "sender@test.com", "secret-pass", "bounce@test.com", false, "[cfg] ",
+        "err@test.com");
+
+    assertThat(cfg.toString()).doesNotContain("secret-pass")
+        .isEqualTo("MailUtilConfig[smtpServer=smtp.test.com, port=587, sslEnabled=false, "
+            + "needsAuthentication=true, starttlsRequired=true, sender=sender@test.com, "
+            + "password=****, bounceAddress=bounce@test.com, debug=false, titlePrefix=[cfg] , "
+            + "addressCsvOnSystemError=err@test.com]");
+  }
+
+  @Test
+  @DisplayName("MailUtilConfig.toString: empty password is also masked")
+  void mailUtilConfig_toString_emptyPassword() {
+    MailUtil.MailUtilConfig cfg = new MailUtil.MailUtilConfig("smtp.test.com", 587, false, false,
+        true, "sender@test.com", "", null, false, "", "");
+
+    assertThat(cfg.toString()).contains("password=****").contains("bounceAddress=null");
+  }
+
+  @Test
+  @DisplayName("MailUtilConfig.equals/hashCode: password is still compared")
+  void mailUtilConfig_equalsUsesPassword() {
+    assertThat(configWithPassword("pass1")).isEqualTo(configWithPassword("pass1"))
+        .isNotEqualTo(configWithPassword("pass2"));
+    assertThat(configWithPassword("pass1").hashCode())
+        .isEqualTo(configWithPassword("pass1").hashCode());
+    // toString does not distinguish them since the password is masked
+    assertThat(configWithPassword("pass1").toString())
+        .isEqualTo(configWithPassword("pass2").toString());
+  }
+
+  private static MailUtil.MailUtilConfig configWithPassword(String password) {
+    return new MailUtil.MailUtilConfig("smtp.test.com", 587, false, true, true,
+        "sender@test.com", password, null, false, "", "");
+  }
+
+  @Test
   @DisplayName("sendTextMail with config: captured with plain-text flag")
   void sendTextMail_config() throws Exception {
     MailUtil.sendTextMail(List.of("to@test.com"), null, "Text Subject", "Text body", config());
