@@ -35,21 +35,25 @@ Empty string elements are ignored.
 ### Cleaning Paths
 
 Normalizes separators to `/` and removes duplicate separators and trailing `/`.
-`/./` and a trailing `/.` are also removed.
+`/./` and a trailing `/.` are also removed. The root `/` is kept as it is (`/` and `/.` become `/`).
 
 ```java
 FileUtil.cleanPathStrWithSlash("/path//to\\file/");
 // → "/path/to/file"
+FileUtil.cleanPathStrWithSlash("/.");
+// → "/"
 ```
 
 ### Getting the Parent Directory Path
 
 ```java
 FileUtil.getParentDirPath("/path/to/file.txt"); // "/path/to"
+FileUtil.getParentDirPath("/file.txt");         // "/"
 FileUtil.getParentDirPath("file.txt");          // ""
 ```
 
-If the path contains no separator, an empty string is returned.
+For a path directly under the root, `/` is returned.
+When the path has no parent directory, that is, it contains no separator or it is the root `/` itself, an empty string is returned.
 
 ### Getting the File Name from a Path
 

@@ -17,6 +17,7 @@ package jp.ecuacion.lib.core.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
@@ -26,37 +27,6 @@ import org.junit.jupiter.api.Test;
 /** Tests for {@link StringUtil}. */
 @DisplayName("StringUtil")
 public class StringUtilTest {
-
-  // -------------------------------------------------------------------------
-  // toCurrencyFormat
-  // -------------------------------------------------------------------------
-
-  @Nested
-  @DisplayName("toCurrencyFormat")
-  @SuppressWarnings("removal")
-  class ToCurrencyFormat {
-
-    @Test
-    @DisplayName("integer string is formatted with comma separator (US locale)")
-    void basic() {
-      Locale prev = Locale.getDefault();
-      try {
-        Locale.setDefault(Locale.US);
-        assertThat(StringUtil.toCurrencyFormat("0")).isEqualTo("0");
-        assertThat(StringUtil.toCurrencyFormat("1234")).isEqualTo("1,234");
-        assertThat(StringUtil.toCurrencyFormat("1000000")).isEqualTo("1,000,000");
-      } finally {
-        Locale.setDefault(prev);
-      }
-    }
-
-    @Test
-    @DisplayName("non-numeric string throws NumberFormatException")
-    void nonNumericThrows() {
-      assertThatThrownBy(() -> StringUtil.toCurrencyFormat("abc"))
-          .isInstanceOf(NumberFormatException.class);
-    }
-  }
 
   // -------------------------------------------------------------------------
   // toNumberWithGroupingSeparators
@@ -315,6 +285,42 @@ public class StringUtilTest {
     void csvWithSpaceVarargs() {
       assertThat(StringUtil.getCsvWithSpace("a", "b", "c")).isEqualTo("a, b, c");
       assertThat(StringUtil.getCsvWithSpace("x")).isEqualTo("x");
+    }
+
+    @Test
+    @DisplayName("empty strings are accepted as the separator and the enclosing strings")
+    void emptySeparatorAndEnclosure() {
+      assertThat(StringUtil.getSeparatedValuesString(new String[]{"a", "b"}, "", "", ""))
+          .isEqualTo("ab");
+    }
+
+    @Test
+    @DisplayName("null separator or enclosing string throws NullPointerException")
+    @SuppressWarnings({"null", "NullAway"})
+    void nullSeparatorOrEnclosureThrows() {
+      String[] arr = new String[]{"a", "b"};
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, null))
+          .isInstanceOf(NullPointerException.class).hasMessage("separator");
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, ",", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("leftHandSideEnclosedBy");
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, ",", "'", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("rightHandSideEnclosedBy");
+      assertThatThrownBy(
+          () -> StringUtil.getSeparatedValuesString(List.of("a"), ",", null, "'"))
+          .isInstanceOf(NullPointerException.class).hasMessage("leftHandSideEnclosedBy");
+    }
+
+    @Test
+    @DisplayName("null element throws NullPointerException")
+    @SuppressWarnings({"null", "NullAway"})
+    void nullElementThrows() {
+      assertThatThrownBy(() -> StringUtil.getCsv("a", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[1]");
+      assertThatThrownBy(() -> StringUtil.getCsvWithSpace(Arrays.asList(null, "b")))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[0]");
+      assertThatThrownBy(
+          () -> StringUtil.getSeparatedValuesString(new String[]{"a", null}, ",", "'"))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[1]");
     }
   }
 

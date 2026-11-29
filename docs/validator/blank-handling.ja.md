@@ -1,9 +1,21 @@
-# ecuacion-libのvalidatorにおける空文字の扱い
+# ecuacion-libのvalidatorにおけるnull・空文字の扱い
 
 ## 概要
 
-`ecuacion-lib-validation` のバリデータは、空文字（`""`）を **valid** として扱います（＝validation エラーにならない）。
-これは Jakarta Validation 標準とは異なる設計です。
+`ecuacion-lib-validation` のバリデータは、空の値（`null` と `""`）を次のルールで扱います。
+
+| バリデータ | 空の値（`null` / `""`） |
+| --- | --- |
+| 形式や値そのものを検証するバリデータ（`@PatternWithDescription`、`@IntegerString`、`@LessThan` など） | **valid** |
+| 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するもの（`@TrueWhen` / `@FalseWhen`、`@PatternWhen`、`@StringWhen`、`@ValueOfPropertyPathWhen` と、それぞれの `Not` 版） | **valid**（条件を満たすときも、反対を検証するときも） |
+| 空かどうかを検証することが目的のバリデータ（`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`、`@AllOrNoneEmpty` など） | 目的どおりに検証する |
+
+入力を必須にしたい場合は、`@NotEmpty`（条件付きバリデータなら、同じ条件の `@NotEmptyWhen` / `@NotNullWhen`）を組み合わせてください。
+
+条件付きバリデータの条件側では、`null` と `""` を通常の値として評価します
+（[条件付きバリデータの条件側](#条件付きバリデータの条件側)を参照）。
+
+`""` を valid として扱うのは、Jakarta Validation 標準とは異なる設計です。理由は以下のとおりです。
 
 ---
 
@@ -55,19 +67,36 @@ private String code;  // "" → @Size の違反、null → valid
 
 ---
 
-## 空文字を valid として扱うバリデータ
+## 条件付きバリデータ（@XxxWhen）
 
-`ecuacion-lib-validation` の独自バリデータは、空文字を valid として扱います
-（`@PatternWithDescription`、`@IntegerString`、`@LessThan` など）。
+条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものも、同じく空の値（`null` と `""`）を valid として扱います。
+対象は `@TrueWhen` / `@FalseWhen`、`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` です。
+条件を満たすときだけでなく、`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
+`@TrueWhen` / `@FalseWhen` が `null` を valid として扱うのは、Jakarta Validation の `@AssertTrue` / `@AssertFalse` と同じです。
 
-ただし、条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものは、
-条件を満たすときの空の値（`null` と `""`）の扱いが、バリデータごとに異なります。
+条件を満たすときに入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen`（`@TrueWhen` / `@FalseWhen` なら `@NotNullWhen`）を組み合わせてください。
+空の入力には「…のいずれかである必要があります」ではなく、必須のメッセージが表示されます。
 
-| バリデータ | 空の値（`null` / `""`） |
-| --- | --- |
-| `@PatternWhen` / `@StringWhen` | invalid |
-| `@NotPatternWhen` / `@NotStringWhen` | valid |
-| `@ValueOfPropertyPathWhen` | 比較先の値と同じなら valid（`null` と `""` は別の値として比べる） |
-| `@NotValueOfPropertyPathWhen` | 比較先の値と違えば valid |
+```java
+@StringWhen(propertyPath = "accountType", string = {"ADMIN", "OPERATOR"},
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+@NotEmptyWhen(propertyPath = "accountType",
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+```
 
 `@NotEmptyWhen` / `@EmptyWhen` などは、空かどうかを検証することが目的なので、ここには含みません。
+
+---
+
+## 条件付きバリデータの条件側
+
+ここまでのルールは、検証対象の値についてのものです。
+条件付きバリデータの条件側（`conditionPropertyPath`）では、`null` と `""` を特別扱い**せず**、通常の値として評価します。
+条件は入力値の検証ではなく、検証を行うかどうかを決めるものなので、上の理由は当てはまらないためです。
+
+- `conditionValueString`：`null` と `""` を通常の値として比べます。
+- `conditionValueBoolean`：`null` は `true` でも `false` でもありません。
+- `conditionValuePatternRegexp`：`null` はどの正規表現にも一致せず、`""` はそのまま正規表現と照合します。
+
+空の値を条件にしたい場合は、`conditionValueState = NULL` / `EMPTY` で明示してください。
+条件側の値が空のときは検証しないようにしたい場合は、`conditions` に `conditionValueState = NOT_EMPTY` の条件を追加してください。

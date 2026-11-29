@@ -17,7 +17,6 @@ package jp.ecuacion.lib.validation.constraints;
 
 import java.util.Arrays;
 import java.util.Objects;
-import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -34,34 +33,31 @@ public class StringWhenValidator extends ValidateWhenValidator<StringWhen, Objec
    * <p>{@code @Nullable} on the parameter is for Eclipse null analysis compatibility;
    *     see package {@link jp.ecuacion.lib.validation.constraints} for details.</p>
    */
-  // conditionValue() is deprecated but still forwarded here for backward compatibility;
-  // this is the intended internal use, not user misuse.
-  @SuppressWarnings("removal")
   @Override
   public void initialize(@Nullable StringWhen annotation) {
     Objects.requireNonNull(annotation);
     super.initialize(annotation.message(), annotation.propertyPath(),
-        annotation.conditionPropertyPath(), annotation.conditionValue(),
-        annotation.conditionOperator(), annotation.conditionValueString(),
-        annotation.conditionValuePatternRegexp(), annotation.conditionValuePropertyPath(),
-        annotation.conditionValueBoolean(), annotation.conditionValueState(),
-        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied()
-            || annotation.notStringWhenConditionNotSatisfied());
+        annotation.conditionPropertyPath(), annotation.conditionOperator(),
+        annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
+        annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
+        annotation.conditionValueState(), annotation.conditions(),
+        annotation.oppositeWhenConditionNotSatisfied());
 
     this.string = annotation.string();
   }
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (valueOfField == null) {
-      valueOfField = EclibValidationConstants.VALIDATOR_PARAMETER_NULL;
-    }
-
     if (!(valueOfField instanceof String)) {
       throw new RuntimeException("The data type of propertyPath must be String.");
     }
 
     return Arrays.asList(string).contains(valueOfField);
+  }
+
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
   }
 
 }

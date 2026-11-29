@@ -410,10 +410,10 @@ public class PropertyPathUtilTest {
   @SuppressWarnings("unused") // fields are read via reflection
   class GetValueWithCollections {
 
-    public static class Dept {
+    public static class NamedDept {
       private String name;
 
-      Dept(String name) {
+      NamedDept(String name) {
         this.name = name;
       }
     }
@@ -422,9 +422,9 @@ public class PropertyPathUtilTest {
       private List<String> strList = List.of("a", "b");
       private List<List<String>> nestedList = List.of(List.of("x0", "x1"), List.of("y0"));
       private int[] intArray = {10, 20};
-      private List<Dept> deptList = List.of(new Dept("d0"));
+      private List<NamedDept> deptList = List.of(new NamedDept("d0"));
       private Map<String, String> strMap = Map.of("k1", "v1");
-      private Map<Integer, Dept> intKeyMap = Map.of(5, new Dept("d5"));
+      private Map<Integer, NamedDept> intKeyMap = Map.of(5, new NamedDept("d5"));
       private Map<String, List<String>> listMap = Map.of("k", List.of("e0", "e1"));
       private Set<String> strSet = Set.of("s");
       private Map<Object, String> ambiguousMap = new java.util.HashMap<>();
@@ -503,7 +503,7 @@ public class PropertyPathUtilTest {
   class GetClassWithGenericElementTypes {
 
     // Only the declared types are used, so the fields are not initialized.
-    public static class Holder<T extends Number> {
+    public static class GenericHolder<T extends Number> {
       private @Nullable List<String> strList;
       private @Nullable List<List<String>> nestedList;
       private @Nullable Map<String, List<Integer>> listMap;
@@ -516,49 +516,51 @@ public class PropertyPathUtilTest {
     @Test
     @DisplayName("element type which is not parameterized (works as before)")
     void simple() {
-      assertThat(PropertyPathUtil.getClass(Holder.class, "strList[0].<list element>"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "strList[0].<list element>"))
           .isEqualTo(String.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class,
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class,
           "nestedList[0].<list element>[1].<list element>")).isEqualTo(String.class);
     }
 
     @Test
     @DisplayName("element type which is parameterized: the raw type is returned")
     void parameterized() {
-      assertThat(PropertyPathUtil.getClass(Holder.class, "nestedList[0]")).isEqualTo(List.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "listMap[k]")).isEqualTo(List.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "listMap[k].<map value>[0]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "nestedList[0]"))
+          .isEqualTo(List.class);
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "listMap[k]"))
+          .isEqualTo(List.class);
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "listMap[k].<map value>[0]"))
           .isEqualTo(Integer.class);
     }
 
     @Test
     @DisplayName("map key and value of nested maps")
     void nestedMap() {
-      assertThat(PropertyPathUtil.getClass(Holder.class, "nestedMap<K>[a].<map key>"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "nestedMap<K>[a].<map key>"))
           .isEqualTo(String.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "nestedMap[a].<map value>"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "nestedMap[a].<map value>"))
           .isEqualTo(Map.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "nestedMap[a].<map value>[1]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "nestedMap[a].<map value>[1]"))
           .isEqualTo(String.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class,
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class,
           "nestedMap[a].<map value><K>[1].<map key>")).isEqualTo(Integer.class);
     }
 
     @Test
     @DisplayName("wildcard type and type variable: the upper bound is returned")
     void wildcardAndTypeVariable() {
-      assertThat(PropertyPathUtil.getClass(Holder.class, "wildcardList[0]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "wildcardList[0]"))
           .isEqualTo(Number.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "typeVariableList[0]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "typeVariableList[0]"))
           .isEqualTo(Number.class);
     }
 
     @Test
     @DisplayName("array of a generic type")
     void genericArray() {
-      assertThat(PropertyPathUtil.getClass(Holder.class, "genericArray[0]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "genericArray[0]"))
           .isEqualTo(List.class);
-      assertThat(PropertyPathUtil.getClass(Holder.class, "genericArray[0][1]"))
+      assertThat(PropertyPathUtil.getClass(GenericHolder.class, "genericArray[0][1]"))
           .isEqualTo(String.class);
     }
   }

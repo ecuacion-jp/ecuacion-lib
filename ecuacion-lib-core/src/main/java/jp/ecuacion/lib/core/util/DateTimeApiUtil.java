@@ -20,7 +20,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Provides Utility methods related to {@code dateTime Api}.
@@ -69,17 +68,17 @@ public class DateTimeApiUtil {
    *  Returns user-friendly LocalDateTime format string : {@code yyyy-MM-dd HH:mm:ss}.
    *  
    * @param dateTime offsetDateTime
-   * @param zoneId zoneId, may be {@code null} 
-   *     which is treated as {@code ZoneId.systemDefault()}.
-   *     {@code ZoneOffset} is also available, which extends {@code ZoneId}.
+   * @param zoneId zoneId. {@code ZoneOffset} is also available, which extends {@code ZoneId}.
+   *     Pass {@code ZoneId.systemDefault()} explicitly to use the default time zone of the JVM.
    * @return localDateTime string: {@code yyyy-MM-dd HH:mm:ss}
+   * @throws NullPointerException when {@code dateTime} or {@code zoneId} is {@code null}
    */
   public static String getLocalDateTimeDisplayString(OffsetDateTime dateTime,
-      @Nullable ZoneId zoneId) {
+      ZoneId zoneId) {
+    Objects.requireNonNull(dateTime, "dateTime");
+    Objects.requireNonNull(zoneId, "zoneId");
 
-    zoneId = zoneId == null ? ZoneId.systemDefault() : zoneId;
-
-    return dateTime.atZoneSameInstant(Objects.requireNonNull(zoneId)).toLocalDateTime()
+    return dateTime.atZoneSameInstant(zoneId).toLocalDateTime()
         .format(DateTimeFormatter.ofPattern(USER_FRIENDLY_LOCAL_FORMAT));
   }
 
@@ -98,17 +97,17 @@ public class DateTimeApiUtil {
    * Returns user-friendly OffsetDateTime format string : {@code yyyy-MM-dd HH:mm:ss +HH:mm}.
    * 
    * @param offsetDateTime offsetDateTime
-   * @param zoneId zoneId, may be {@code null} 
-   *     which is treated as {@code ZoneId.systemDefault()}.
-   *     {@code ZoneOffset} is also available, which extends {@code ZoneId}.
+   * @param zoneId zoneId. {@code ZoneOffset} is also available, which extends {@code ZoneId}.
+   *     Pass {@code ZoneId.systemDefault()} explicitly to use the default time zone of the JVM.
    * @return offsetDateTime string: {@code yyyy-MM-dd HH:mm:ss +HH:mm}
+   * @throws NullPointerException when {@code offsetDateTime} or {@code zoneId} is {@code null}
    */
   public static String getOffsetDateTimeDisplayString(OffsetDateTime offsetDateTime,
-      @Nullable ZoneId zoneId) {
-    Objects.requireNonNull(offsetDateTime);
-    zoneId = zoneId == null ? ZoneId.systemDefault() : zoneId;
+      ZoneId zoneId) {
+    Objects.requireNonNull(offsetDateTime, "offsetDateTime");
+    Objects.requireNonNull(zoneId, "zoneId");
 
-    return offsetDateTime.atZoneSameInstant(Objects.requireNonNull(zoneId))
+    return offsetDateTime.atZoneSameInstant(zoneId)
         .format(DateTimeFormatter.ofPattern(USER_FRIENDLY_OFFSET_FORMAT));
   }
 

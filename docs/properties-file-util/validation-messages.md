@@ -35,6 +35,8 @@ jp.ecuacion.lib.core.jakartavalidation.constraint.SomeAnnotation.message=\
 
 `{min}` and `{max}` are annotation attribute placeholders (named, not `{0}` format).
 
+When the value of a named placeholder is `null` (like `{invalidValue}` for a `null` input value), the placeholder is not substituted and is left as `{invalidValue}`, in the same way as Hibernate Validator.
+
 ---
 
 ## ValidationMessagesWithItemNames.properties

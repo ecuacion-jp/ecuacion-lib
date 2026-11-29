@@ -64,8 +64,12 @@ public class PropertiesFileUtilFormatter {
    *
    * <p>The template is scanned once, so placeholders contained in the substituted values
    *     are not substituted again. Placeholders not in {@code argMap}
-   *     (like {@code {0}}) are left unchanged. A {@code null} value is substituted
-   *     with an empty string.</p>
+   *     (like {@code {0}}) are left unchanged.</p>
+   *
+   * <p>When the value is {@code null}, the placeholder is left as it is (like {@code {name}}),
+   *     in the same way as Hibernate Validator. It is treated as a value
+   *     (escaped when {@code escapesForMessageFormat} is {@code true}),
+   *     so it is displayed as it is after {@code MessageFormat} too.</p>
    *
    * <p>When the result is formatted by {@link java.text.MessageFormat} afterwards,
    *     specify {@code true} to {@code escapesForMessageFormat}.
@@ -91,7 +95,8 @@ public class PropertiesFileUtilFormatter {
       }
 
       Object value = argMap.get(name);
-      String str = value == null ? "" : value.toString();
+      // A null value leaves the placeholder as it is, as Hibernate Validator does.
+      String str = value == null ? matcher.group() : value.toString();
       matcher.appendReplacement(sb,
           Matcher.quoteReplacement(escapesForMessageFormat ? escapeForMessageFormat(str) : str));
     }

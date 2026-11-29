@@ -18,7 +18,6 @@ package jp.ecuacion.lib.validation.constraints;
 import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,12 +26,12 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for the validation logic ({@code isValid}) of each {@code @XxxWhen} validator.
  *
- * <p>Each test uses {@code conditionValue = ConditionValue.TRUE} with {@code cond = true}
+ * <p>Each test uses {@code conditionValueBoolean = true} with {@code cond = true}
  *     so the condition is always satisfied, allowing us to focus on the target field
  *     validation logic only.</p>
  */
 @DisplayName("When validators - isValid logic")
-@SuppressWarnings({"SameNameButDifferent", "removal"})
+@SuppressWarnings("SameNameButDifferent")
 public class WhenValidatorsIsValidTest {
 
   private static final Validator validator =
@@ -65,7 +64,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @EmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -90,13 +89,13 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null fails")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("null passes (null is always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
     }
 
     @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable Boolean field, boolean cond) {}
   }
 
@@ -121,13 +120,13 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null fails")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("null passes (null is always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
     }
 
     @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable Boolean field, boolean cond) {}
   }
 
@@ -158,7 +157,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NullWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -189,7 +188,7 @@ public class WhenValidatorsIsValidTest {
     }
 
     @NotNullWhen(propertyPath = "field", conditionPropertyPath = "cond",
-        conditionValue = ConditionValue.TRUE)
+        conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -214,13 +213,19 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null field fails (null is not in the string list)")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("null field passes (empty values are always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty string passes (empty values are always valid)")
+    void emptyPasses() {
+      assertThat(validator.validate(new Bean("", true))).isEmpty();
     }
 
     @StringWhen(propertyPath = "field", string = {"expected"},
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -244,13 +249,25 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new Bean("forbidden", true))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("null field passes (empty values are always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty string passes (empty values are always valid)")
+    void emptyPasses() {
+      assertThat(validator.validate(new Bean("", true))).isEmpty();
+    }
+
     @NotStringWhen(propertyPath = "field", string = {"forbidden"},
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
   // -------------------------------------------------------------------------
-  // PatternWhen: field must match the pattern (null/empty are invalid)
+  // PatternWhen: field must match the pattern
   // -------------------------------------------------------------------------
 
   @Nested
@@ -270,24 +287,30 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null field fails (unlike most validators, null is invalid for PatternWhen)")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("field matching only a part of the pattern fails (full match)")
+    void partialMatchFails() {
+      assertThat(validator.validate(new Bean("abc123", true))).hasSize(1);
     }
 
     @Test
-    @DisplayName("empty string fails")
-    void emptyFails() {
-      assertThat(validator.validate(new Bean("", true))).hasSize(1);
+    @DisplayName("null field passes (empty values are always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty string passes (empty values are always valid)")
+    void emptyPasses() {
+      assertThat(validator.validate(new Bean("", true))).isEmpty();
     }
 
     @PatternWhen(propertyPath = "field", regexp = "\\d+",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
   // -------------------------------------------------------------------------
-  // NotPatternWhen: field must not match the pattern (null/empty are valid)
+  // NotPatternWhen: field must not match the pattern
   // -------------------------------------------------------------------------
 
   @Nested
@@ -307,19 +330,25 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null field passes (unlike PatternWhen, null is valid for NotPatternWhen)")
+    @DisplayName("field matching only a part of the pattern passes (full match)")
+    void partialMatchPasses() {
+      assertThat(validator.validate(new Bean("abc123", true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("null field passes (empty values are always valid)")
     void nullPasses() {
       assertThat(validator.validate(new Bean(null, true))).isEmpty();
     }
 
     @Test
-    @DisplayName("empty string passes")
+    @DisplayName("empty string passes (empty values are always valid)")
     void emptyPasses() {
       assertThat(validator.validate(new Bean("", true))).isEmpty();
     }
 
     @NotPatternWhen(propertyPath = "field", regexp = "\\d+",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
   }
 
@@ -344,13 +373,19 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("both null passes (null equals null)")
-    void bothNullPasses() {
-      assertThat(validator.validate(new Bean(null, null, true))).isEmpty();
+    @DisplayName("null field passes (empty values are always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, "abc", true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty string passes (empty values are always valid)")
+    void emptyPasses() {
+      assertThat(validator.validate(new Bean("", "abc", true))).isEmpty();
     }
 
     @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "expected",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(
         @Nullable String field, @Nullable String expected, boolean cond) {}
   }
@@ -375,9 +410,100 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new Bean("abc", "abc", true))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("null field passes even when the reference field is null")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, null, true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty string passes even when the reference field is empty")
+    void emptyPasses() {
+      assertThat(validator.validate(new Bean("", "", true))).isEmpty();
+    }
+
     @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "forbidden",
-        conditionPropertyPath = "cond", conditionValue = ConditionValue.TRUE)
+        conditionPropertyPath = "cond", conditionValueBoolean = true)
     private static record Bean(
+        @Nullable String field, @Nullable String forbidden, boolean cond) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // Empty values with oppositeWhenConditionNotSatisfied
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("empty values with oppositeWhenConditionNotSatisfied")
+  class EmptyValuesWithOpposite {
+
+    @Test
+    @DisplayName("empty values are valid also when the opposite is validated")
+    void emptyValuesPass() {
+      for (@Nullable String value : new @Nullable String[] {null, ""}) {
+        assertThat(validator.validate(new StrBean(value, false))).isEmpty();
+        assertThat(validator.validate(new NotStrBean(value, false))).isEmpty();
+        assertThat(validator.validate(new PtnBean(value, false))).isEmpty();
+        assertThat(validator.validate(new NotPtnBean(value, false))).isEmpty();
+        assertThat(validator.validate(new VoppBean(value, value, false))).isEmpty();
+        assertThat(validator.validate(new NotVoppBean(value, "abc", false))).isEmpty();
+      }
+    }
+
+    @Test
+    @DisplayName("non-empty values are validated as the opposite")
+    void nonEmptyValuesAreValidatedAsOpposite() {
+      assertThat(validator.validate(new StrBean("expected", false))).hasSize(1);
+      assertThat(validator.validate(new NotStrBean("other", false))).hasSize(1);
+      assertThat(validator.validate(new PtnBean("123", false))).hasSize(1);
+      assertThat(validator.validate(new NotPtnBean("abc", false))).hasSize(1);
+      assertThat(validator.validate(new VoppBean("abc", "abc", false))).hasSize(1);
+      assertThat(validator.validate(new NotVoppBean("abc", "xyz", false))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("null of @TrueWhen / @FalseWhen is valid also when the opposite is validated")
+    void nullOfBooleanPasses() {
+      assertThat(validator.validate(new TrueBean(null, false))).isEmpty();
+      assertThat(validator.validate(new FalseBean(null, false))).isEmpty();
+      // non-null values are validated as the opposite
+      assertThat(validator.validate(new TrueBean(true, false))).hasSize(1);
+      assertThat(validator.validate(new FalseBean(false, false))).hasSize(1);
+    }
+
+    @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record TrueBean(@Nullable Boolean field, boolean cond) {}
+
+    @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record FalseBean(@Nullable Boolean field, boolean cond) {}
+
+    @StringWhen(propertyPath = "field", string = {"expected"}, conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record StrBean(@Nullable String field, boolean cond) {}
+
+    @NotStringWhen(propertyPath = "field", string = {"forbidden"}, conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record NotStrBean(@Nullable String field, boolean cond) {}
+
+    @PatternWhen(propertyPath = "field", regexp = "\\d+", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record PtnBean(@Nullable String field, boolean cond) {}
+
+    @NotPatternWhen(propertyPath = "field", regexp = "\\d+", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record NotPtnBean(@Nullable String field, boolean cond) {}
+
+    @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "expected",
+        conditionPropertyPath = "cond", conditionValueBoolean = true,
+        oppositeWhenConditionNotSatisfied = true)
+    private static record VoppBean(
+        @Nullable String field, @Nullable String expected, boolean cond) {}
+
+    @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "forbidden",
+        conditionPropertyPath = "cond", conditionValueBoolean = true,
+        oppositeWhenConditionNotSatisfied = true)
+    private static record NotVoppBean(
         @Nullable String field, @Nullable String forbidden, boolean cond) {}
   }
 }

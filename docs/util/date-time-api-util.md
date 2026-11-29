@@ -26,9 +26,13 @@ OffsetDateTime odt = OffsetDateTime.parse("2024-01-15T01:30:00+00:00");
 DateTimeApiUtil.getLocalDateTimeDisplayString(odt, ZoneId.of("Asia/Tokyo"));
 // → "2024-01-15 10:30:00"
 
-// Pass null to use ZoneId.systemDefault()
-DateTimeApiUtil.getLocalDateTimeDisplayString(odt, null);
+// To use the default time zone of the JVM, pass ZoneId.systemDefault() explicitly
+DateTimeApiUtil.getLocalDateTimeDisplayString(odt, ZoneId.systemDefault());
 ```
+
+Passing `null` as `zoneId` results in a `NullPointerException` (the same applies to `getOffsetDateTimeDisplayString`).
+The default time zone of the JVM is determined by the OS setting or `-Duser.timezone`, and is often UTC on servers,
+so pass `ZoneId.systemDefault()` explicitly when you use it.
 
 `ZoneOffset` extends `ZoneId`, so it can be passed directly.
 

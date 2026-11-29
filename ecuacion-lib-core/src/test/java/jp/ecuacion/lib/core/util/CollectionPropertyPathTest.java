@@ -282,10 +282,10 @@ public class CollectionPropertyPathTest {
   @DisplayName("Map (keys)")
   class MapKeyPatterns {
 
-    static class StrMap extends Target {
+    static class KeyStrMap extends Target {
       Map<@Pattern(regexp = "[0-9]*") String, String> strMap = map("key1", "v");
 
-      StrMap() {
+      KeyStrMap() {
         super("strMap", "strMap<K>[]");
       }
     }
@@ -298,30 +298,30 @@ public class CollectionPropertyPathTest {
       }
     }
 
-    static class UserMap extends Target {
+    static class KeyUserMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<@Valid User, String> userMap = map(new User(null), "v");
 
-      UserMap() {
+      KeyUserMap() {
         super("userMap", "userMap<K>[].name");
       }
     }
 
-    static class NestedMap extends Target {
+    static class KeyNestedMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<Map<@Pattern(regexp = "[0-9]*") String, String>, String> nestedMap =
           map(map("key2", "v"), "v");
 
-      NestedMap() {
+      KeyNestedMap() {
         super("nestedMap", "nestedMap<K>[]<K>[]");
       }
     }
 
-    static class NestedUserMap extends Target {
+    static class KeyNestedUserMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<Map<@Valid User, String>, String> nestedMap = map(map(new User(null), "v"), "v");
 
-      NestedUserMap() {
+      KeyNestedUserMap() {
         super("nestedMap", "nestedMap<K>[]<K>[].name");
       }
     }
@@ -329,7 +329,7 @@ public class CollectionPropertyPathTest {
     @Test
     @DisplayName("key itself: [ ] contains the toString() value of the key")
     void keyItself() {
-      assertPath(new StrMap(), "strMap<K>[key1]." + MK, "strMap<K>[]", true);
+      assertPath(new KeyStrMap(), "strMap<K>[key1]." + MK, "strMap<K>[]", true);
     }
 
     @Test
@@ -341,20 +341,20 @@ public class CollectionPropertyPathTest {
     @Test
     @DisplayName("field of a bean key")
     void beanField() {
-      assertPath(new UserMap(), "userMap<K>[user].name", "userMap<K>[].name", false);
+      assertPath(new KeyUserMap(), "userMap<K>[user].name", "userMap<K>[].name", false);
     }
 
     @Test
     @DisplayName("key itself of the inner Map: no '.' between <map key> and <K>")
     void nestedKeyItself() {
-      assertPath(new NestedMap(), "nestedMap<K>[{key2=v}]." + MK + "<K>[key2]." + MK,
+      assertPath(new KeyNestedMap(), "nestedMap<K>[{key2=v}]." + MK + "<K>[key2]." + MK,
           "nestedMap<K>[]<K>[]", true);
     }
 
     @Test
     @DisplayName("field of a bean key of the inner Map")
     void nestedBeanField() {
-      assertPath(new NestedUserMap(), "nestedMap<K>[{user=v}]." + MK + "<K>[user].name",
+      assertPath(new KeyNestedUserMap(), "nestedMap<K>[{user=v}]." + MK + "<K>[user].name",
           "nestedMap<K>[]<K>[].name", false);
     }
   }
@@ -367,37 +367,37 @@ public class CollectionPropertyPathTest {
   @DisplayName("Map (values)")
   class MapValuePatterns {
 
-    static class StrMap extends Target {
+    static class ValueStrMap extends Target {
       Map<String, @NotNull String> strMap = map("key1", null);
 
-      StrMap() {
+      ValueStrMap() {
         super("strMap", "strMap[]");
       }
     }
 
-    static class UserMap extends Target {
+    static class ValueUserMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<String, @Valid User> userMap = map("key1", new User(null));
 
-      UserMap() {
+      ValueUserMap() {
         super("userMap", "userMap[].name");
       }
     }
 
-    static class NestedMap extends Target {
+    static class ValueNestedMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<String, Map<String, @NotNull String>> nestedMap = map("key1", map("key2", null));
 
-      NestedMap() {
+      ValueNestedMap() {
         super("nestedMap", "nestedMap[][]");
       }
     }
 
-    static class NestedUserMap extends Target {
+    static class ValueNestedUserMap extends Target {
       @SuppressWarnings("null") // the type arguments are for validation
       Map<String, Map<String, @Valid User>> nestedMap = map("key1", map("key2", new User(null)));
 
-      NestedUserMap() {
+      ValueNestedUserMap() {
         super("nestedMap", "nestedMap[][].name");
       }
     }
@@ -405,26 +405,26 @@ public class CollectionPropertyPathTest {
     @Test
     @DisplayName("value itself")
     void valueItself() {
-      assertPath(new StrMap(), "strMap[key1]." + MV, "strMap[]", true);
+      assertPath(new ValueStrMap(), "strMap[key1]." + MV, "strMap[]", true);
     }
 
     @Test
     @DisplayName("field of a bean value")
     void beanField() {
-      assertPath(new UserMap(), "userMap[key1].name", "userMap[].name", false);
+      assertPath(new ValueUserMap(), "userMap[key1].name", "userMap[].name", false);
     }
 
     @Test
     @DisplayName("value itself of the inner Map")
     void nestedValueItself() {
-      assertPath(new NestedMap(), "nestedMap[key1]." + MV + "[key2]." + MV, "nestedMap[][]",
+      assertPath(new ValueNestedMap(), "nestedMap[key1]." + MV + "[key2]." + MV, "nestedMap[][]",
           true);
     }
 
     @Test
     @DisplayName("field of a bean value of the inner Map")
     void nestedBeanField() {
-      assertPath(new NestedUserMap(), "nestedMap[key1]." + MV + "[key2].name",
+      assertPath(new ValueNestedUserMap(), "nestedMap[key1]." + MV + "[key2].name",
           "nestedMap[][].name", false);
     }
   }

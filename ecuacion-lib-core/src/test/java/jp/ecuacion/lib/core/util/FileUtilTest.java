@@ -195,6 +195,16 @@ public class FileUtilTest {
       assertThat(FileUtil.cleanPathStrWithSlash("/a/././b")).isEqualTo("/a/b");
       assertThat(FileUtil.cleanPathStrWithSlash("a/./.")).isEqualTo("a");
     }
+
+    @Test
+    @DisplayName("the root \"/\" is kept")
+    void keepsRoot() {
+      assertThat(FileUtil.cleanPathStrWithSlash("/")).isEqualTo("/");
+      assertThat(FileUtil.cleanPathStrWithSlash("/.")).isEqualTo("/");
+      assertThat(FileUtil.cleanPathStrWithSlash("//")).isEqualTo("/");
+      assertThat(FileUtil.cleanPathStrWithSlash("/./")).isEqualTo("/");
+      assertThat(FileUtil.cleanPathStrWithSlash("\\")).isEqualTo("/");
+    }
   }
 
   @Nested
@@ -217,6 +227,15 @@ public class FileUtilTest {
     @DisplayName("path without separator returns empty string")
     void noSeparator() {
       assertThat(FileUtil.getParentDirPath("c.txt")).isEqualTo("");
+    }
+
+    @Test
+    @DisplayName("path directly under the root returns \"/\", and the root itself returns \"\"")
+    void root() {
+      assertThat(FileUtil.getParentDirPath("/c.txt")).isEqualTo("/");
+      assertThat(FileUtil.getParentDirPath("\\c.txt")).isEqualTo("/");
+      assertThat(FileUtil.getParentDirPath("/a/")).isEqualTo("/");
+      assertThat(FileUtil.getParentDirPath("/")).isEqualTo("");
     }
   }
 
@@ -248,6 +267,8 @@ public class FileUtilTest {
       assertThat(FileUtil.getFileNameFromFilePath("/a//b/c.txt")).isEqualTo("c.txt");
       assertThat(FileUtil.getFileNameFromFilePath("/a/./c.txt")).isEqualTo("c.txt");
       assertThat(FileUtil.getFileNameFromFilePath("/a/b/")).isEqualTo("b");
+      assertThat(FileUtil.getFileNameFromFilePath("/c.txt")).isEqualTo("c.txt");
+      assertThat(FileUtil.getFileNameFromFilePath("/")).isEqualTo("");
     }
   }
 

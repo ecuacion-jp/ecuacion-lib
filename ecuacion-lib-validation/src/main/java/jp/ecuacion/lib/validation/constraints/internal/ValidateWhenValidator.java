@@ -48,7 +48,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   public static final String CONDITION_PROPERTY_PATH_ITEM_NAME_KEY =
       "conditionPropertyPathItemNameKey";
   public static final String CONDITION_PROPERTY_PATH_ITEM_NAME = "conditionPropertyPathItemName";
-  public static final String CONDITION_VALUE = "conditionValue";
   public static final String CONDITION_OPERATOR = "conditionOperator";
   public static final String CONDITION_VALUE_STRING = "conditionValueString";
   public static final String CONDITION_VALUE_PROPERTY_PATH = "conditionValuePropertyPath";
@@ -60,11 +59,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   public static final String DISPLAY_STRING_OF_CONDITION_VALUE = "displayStringOfConditionValue";
   public static final String CONDITION_VALUE_PROPERTY_PATH_DISPLAY_STRING_PROPERTY_PATH =
       "conditionValueDisplayStringPropertyPath";
-  // Used as the name of the message parameter "{validatesWhenConditionNotSatisfiedDescription}"
-  // and in the message keys "*.messagePart.validatesWhenConditionNotSatisfied".
-  // They are kept as they are because applications may refer to them in their own messages.
-  public static final String VALIDATES_WHEN_CONDITION_NOT_SATISFIED =
-      "validatesWhenConditionNotSatisfied";
+  // Used as the name of the message parameter "{oppositeWhenConditionNotSatisfiedDescription}"
+  // and in the message keys "*.messagePart.oppositeWhenConditionNotSatisfied".
+  public static final String OPPOSITE_WHEN_CONDITION_NOT_SATISFIED =
+      "oppositeWhenConditionNotSatisfied";
 
   /**
    * Initializes the validator.
@@ -75,17 +73,14 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
    *     or neither, is an error.</p>
    */
   public void initialize(String message, String[] propertyPath, String conditionPropertyPath,
-      ConditionValue conditionPattern, ConditionOperator conditionOperator,
-      String[] conditionValueString, String conditionValuePattern,
-      String conditionValuePropertyPath, boolean[] conditionValueBoolean,
-      ConditionValueState conditionValueState, Condition[] conditions,
-      boolean oppositeWhenConditionNotSatisfied) {
+      ConditionOperator conditionOperator, String[] conditionValueString,
+      String conditionValuePattern, String conditionValuePropertyPath,
+      boolean[] conditionValueBoolean, ConditionValueState conditionValueState,
+      Condition[] conditions, boolean oppositeWhenConditionNotSatisfied) {
     super.initialize(message, propertyPath);
 
-    boolean singleConditionSet = !conditionPropertyPath.isEmpty()
-        || conditionPattern != ConditionValue.UNSPECIFIED || conditionOperator != EQUAL_TO
-        || !Arrays.asList(conditionValueString)
-            .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL)
+    boolean singleConditionSet = !conditionPropertyPath.isEmpty() || conditionOperator != EQUAL_TO
+        || isConditionValueStringSet(conditionValueString)
         || !conditionValuePattern.isEmpty() || !conditionValuePropertyPath.isEmpty()
         || conditionValueBoolean.length > 0
         || conditionValueState != ConditionValueState.UNSPECIFIED;
@@ -97,9 +92,8 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       }
 
       this.conditionEvaluators = Arrays.stream(conditions)
-          .map(c -> new ConditionEvaluator(c.propertyPath(), ConditionValue.UNSPECIFIED,
-              c.operator(), c.valueString(), c.valuePatternRegexp(), c.valuePropertyPath(),
-              c.valueBoolean(), c.valueState()))
+          .map(c -> new ConditionEvaluator(c.propertyPath(), c.operator(), c.valueString(),
+              c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(), c.valueState()))
           .toList();
 
     } else {
@@ -109,7 +103,7 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       }
 
       this.conditionEvaluators = List.of(new ConditionEvaluator(conditionPropertyPath,
-          conditionPattern, conditionOperator, conditionValueString, conditionValuePattern,
+          conditionOperator, conditionValueString, conditionValuePattern,
           conditionValuePropertyPath, conditionValueBoolean, conditionValueState));
     }
 
@@ -117,17 +111,15 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   }
 
   /**
-   * Resolves the effective {@code ConditionValue}, inferring it from whichever of
+   * Resolves the effective {@code ConditionValue} from whichever of
    * {@code conditionValueString} / {@code conditionValuePatternRegexp} /
    * {@code conditionValuePropertyPath} / {@code conditionValueBoolean} /
-   * {@code conditionValueState} is set when the annotation left {@code conditionValue}
-   * unspecified.
+   * {@code conditionValueState} is set.
    *
    * <p>Also used by {@link ValidateWhenValidatorMessageParameterCreator} so that error messages
    *     reflect the same resolution, since {@code ConstraintViolation} attributes carry the
-   *     raw (unresolved) annotation value rather than this validator's resolved field.</p>
+   *     raw annotation values rather than this validator's resolved field.</p>
    *
-   * @param conditionValue the raw {@code conditionValue} annotation element
    * @param conditionValueString the raw {@code conditionValueString} annotation element
    * @param conditionValuePatternRegexp the raw {@code conditionValuePatternRegexp} annotation
    *     element
@@ -137,16 +129,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
    * @param conditionValueState the raw {@code conditionValueState} annotation element
    * @return the resolved, concrete {@code ConditionValue}
    */
-  public static ConditionValue resolveConditionValue(ConditionValue conditionValue,
-      String[] conditionValueString, String conditionValuePatternRegexp,
-      String conditionValuePropertyPath, boolean[] conditionValueBoolean,
-      ConditionValueState conditionValueState) {
-    if (conditionValue != ConditionValue.UNSPECIFIED) {
-      return conditionValue;
-    }
-
-    boolean stringSet = !Arrays.asList(conditionValueString)
-        .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL);
+  public static ConditionValue resolveConditionValue(String[] conditionValueString,
+      String conditionValuePatternRegexp, String conditionValuePropertyPath,
+      boolean[] conditionValueBoolean, ConditionValueState conditionValueState) {
+    boolean stringSet = isConditionValueStringSet(conditionValueString);
     boolean patternSet = !conditionValuePatternRegexp.isEmpty();
     boolean propertyPathSet = !conditionValuePropertyPath.isEmpty();
     boolean booleanSet = conditionValueBoolean.length > 0;
@@ -164,9 +150,17 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
     if (numSet == 0) {
       throw new RuntimeException(
-          "'conditionValue' must be set when none of 'conditionValueString', "
-              + "'conditionValuePatternRegexp', 'conditionValuePropertyPath', "
-              + "'conditionValueBoolean' or 'conditionValueState' is set.");
+          "One of 'conditionValueString', 'conditionValuePatternRegexp', "
+              + "'conditionValuePropertyPath', 'conditionValueBoolean' and "
+              + "'conditionValueState' must be set.");
+    }
+
+    if (conditionValueBoolean.length > 1) {
+      // The datatype is an array only to express "unset". Two or more values are rejected
+      // instead of silently using the first one. ({true, false} would mean "not null",
+      // which is expressed by conditionValueState = NOT_NULL.)
+      throw new RuntimeException("'conditionValueBoolean' cannot have two or more values. "
+          + "Set exactly one value, or use 'conditionValueState' instead.");
     }
 
     if (stringSet) {
@@ -176,13 +170,25 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     } else if (propertyPathSet) {
       return ConditionValue.VALUE_OF_PROPERTY_PATH;
     } else if (booleanSet) {
-      // When both true and false happen to be set, the first element wins.
       return conditionValueBoolean[0] ? ConditionValue.TRUE : ConditionValue.FALSE;
     } else {
       // ConditionValueState constant names are kept identical to their ConditionValue
       // counterparts (NULL / NOT_NULL / EMPTY / NOT_EMPTY) so this mapping is safe.
       return ConditionValue.valueOf(conditionValueState.name());
     }
+  }
+
+  /**
+   * Returns whether {@code conditionValueString} is set, that is, it is not the default value
+   *     {@code {VALIDATOR_PARAMETER_NULL}}.
+   *
+   * <p>{@code VALIDATOR_PARAMETER_NULL} can be one of multiple values to mean {@code null}
+   *     (like {@code {VALIDATOR_PARAMETER_NULL, "a"}}).
+   *     Use {@code conditionValueState = NULL} instead when the value is {@code null} only.</p>
+   */
+  private static boolean isConditionValueStringSet(String[] conditionValueString) {
+    return !(conditionValueString.length == 1
+        && EclibValidationConstants.VALIDATOR_PARAMETER_NULL.equals(conditionValueString[0]));
   }
 
   protected abstract boolean isValid(Object valueOfField);
@@ -210,6 +216,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
   protected boolean isValidForSinglePropertyPath(boolean satisfiesCondition,
       Object valueOfField) {
+    if (emptyValueIsAlwaysValid() && StringUtil.isObjectNullOrEmpty(valueOfField)) {
+      return true;
+    }
+
     if (satisfiesCondition) {
       return isValid(valueOfField);
 
@@ -235,6 +245,23 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   }
 
   /**
+   * Returns whether empty values ({@code null} and {@code ""}) of {@code propertyPath}
+   *     are always valid.
+   *
+   * <p>Validators which check the value itself (like {@code @PatternWhen}) return {@code true},
+   *     so that empty values are valid both when the condition is satisfied and when
+   *     the opposite is validated. In that case {@link #isValid(Object)} and
+   *     {@link #isValidWhenConditionNotSatisfied(Object)} are not called with empty values.
+   *     Validators which check emptiness (like {@code @NotEmptyWhen}) keep the default
+   *     {@code false}.</p>
+   *
+   * @return {@code true} if empty values are always valid
+   */
+  protected boolean emptyValueIsAlwaysValid() {
+    return false;
+  }
+
+  /**
    * Is called when {@code oppositeWhenConditionNotSatisfied} is {@code true}.
    *
    * <p>The default implementation returns {@code !isValid(valueOfField)},
@@ -256,32 +283,25 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     private final ConditionValue conditionPattern;
     private final ConditionOperator conditionOperator;
     private final String[] conditionValueString;
-    private final String conditionValueRegexp;
     // Compiled once here rather than per isValid() call: the regexp itself is annotation
     // (developer) input, immutable after initialize(), so caching it is safe (see
     // ClassValidator's javadoc on why per-call state must not be cached in a field, which does
     // not apply here).
     private final @Nullable Pattern compiledConditionValueRegexp;
     private final String conditionValuePropertyPath;
-    private final boolean[] conditionValueBoolean;
-    private final ConditionValueState conditionValueState;
 
-    ConditionEvaluator(String conditionPropertyPath, ConditionValue conditionPattern,
-        ConditionOperator conditionOperator, String[] conditionValueString,
-        String conditionValuePattern, String conditionValuePropertyPath,
-        boolean[] conditionValueBoolean, ConditionValueState conditionValueState) {
+    ConditionEvaluator(String conditionPropertyPath, ConditionOperator conditionOperator,
+        String[] conditionValueString, String conditionValuePattern,
+        String conditionValuePropertyPath, boolean[] conditionValueBoolean,
+        ConditionValueState conditionValueState) {
       this.conditionPropertyPath = conditionPropertyPath;
-      this.conditionPattern = resolveConditionValue(conditionPattern, conditionValueString,
-          conditionValuePattern, conditionValuePropertyPath, conditionValueBoolean,
-          conditionValueState);
+      this.conditionPattern = resolveConditionValue(conditionValueString, conditionValuePattern,
+          conditionValuePropertyPath, conditionValueBoolean, conditionValueState);
       this.conditionOperator = conditionOperator;
       this.conditionValueString = conditionValueString;
-      this.conditionValueRegexp = conditionValuePattern;
       this.compiledConditionValueRegexp =
           conditionValuePattern.isEmpty() ? null : Pattern.compile(conditionValuePattern);
       this.conditionValuePropertyPath = conditionValuePropertyPath;
-      this.conditionValueBoolean = conditionValueBoolean;
-      this.conditionValueState = conditionValueState;
     }
 
     boolean satisfies(Object instance) {
@@ -296,19 +316,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
         case PATTERN -> checkPattern(valueOfConditionPropertyPath);
         case VALUE_OF_PROPERTY_PATH -> checkValueOfPropertyPath(instance,
             valueOfConditionPropertyPath);
-        // Unreachable: resolveConditionValue() replaces UNSPECIFIED before it is ever stored
-        // in conditionPattern. Kept only because the switch must be exhaustive.
-        case ConditionValue.UNSPECIFIED -> throw new AssertionError(
-            "conditionPattern must have been resolved to a concrete value in initialize().");
       };
     }
 
     private boolean checkNull(@Nullable Object valueOfConditionPropertyPath) {
-      conditionValueStringMustNotSet();
-      conditionValueRegexpMustNotSet();
-      conditionValuePropertyPathMustNotSet();
-      conditionValueBooleanMustNotSet();
-      conditionValueStateMustMatchOrNotSet();
 
       boolean isNull = valueOfConditionPropertyPath == null;
 
@@ -321,11 +332,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     private boolean checkEmpty(@Nullable Object valueOfConditionPropertyPath) {
-      conditionValueStringMustNotSet();
-      conditionValueRegexpMustNotSet();
-      conditionValuePropertyPathMustNotSet();
-      conditionValueBooleanMustNotSet();
-      conditionValueStateMustMatchOrNotSet();
 
       boolean isEmpty = StringUtil.isObjectNullOrEmpty(valueOfConditionPropertyPath);
 
@@ -338,11 +344,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     private boolean checkBoolean(@Nullable Object valueOfConditionPropertyPath) {
-      conditionValueStringMustNotSet();
-      conditionValueRegexpMustNotSet();
-      conditionValuePropertyPathMustNotSet();
-      conditionValueStateMustNotSet();
-      conditionValueBooleanMustMatchOrNotSet();
 
       if (valueOfConditionPropertyPath != null
           && !(valueOfConditionPropertyPath instanceof Boolean)) {
@@ -360,10 +361,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     private boolean checkString(@Nullable Object valueOfConditionPropertyPath) {
-      conditionValueRegexpMustNotSet();
-      conditionValuePropertyPathMustNotSet();
-      conditionValueBooleanMustNotSet();
-      conditionValueStateMustNotSet();
 
       Object conditionValue =
           valueOfConditionPropertyPath == null ? EclibValidationConstants.VALIDATOR_PARAMETER_NULL
@@ -380,42 +377,30 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     private boolean checkPattern(@Nullable Object valueOfConditionPropertyPath) {
-      conditionValueStringMustNotSet();
-      conditionValuePropertyPathMustNotSet();
-      conditionValueBooleanMustNotSet();
-      conditionValueStateMustNotSet();
+      // null and "" are evaluated as ordinary values, since the condition is not an input check
+      // but decides whether the validation runs (ADR-0023).
+      // null does not match any regular expression, and "" is matched as it is.
+      boolean satisfies;
+      if (valueOfConditionPropertyPath == null) {
+        satisfies = false;
 
-      // Condition is considered not to be satisfied when valueOfConditionPropertyPath is null or
-      // blank.
-      // If you want the condition to be satisfied, add one more validator with conditionValue ==
-      // EMPTY.
-      if (StringUtil.isObjectNullOrEmpty(valueOfConditionPropertyPath)) {
-        return false;
+      } else {
+        // datatype of valueOfConditionField must be String.
+        if (!(valueOfConditionPropertyPath instanceof String s)) {
+          throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+        }
+
+        // full match, in the same way as @Pattern and @PatternWithDescription
+        Matcher m = Objects.requireNonNull(compiledConditionValueRegexp).matcher(s);
+        satisfies = m.matches();
       }
 
-      // datatype of valueOfConditionField must be String.
-      if (!(valueOfConditionPropertyPath instanceof String s)) {
-        throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
-      }
-
-      // Pattern must be set.
-      if (conditionValueRegexp.isEmpty()) {
-        throw new RuntimeException("'conditionValuePattern' must be set.");
-      }
-
-      Matcher m = Objects.requireNonNull(compiledConditionValueRegexp).matcher(s);
-
-      boolean satisfies = m.find();
       return (satisfies && conditionOperator == EQUAL_TO)
           || (!satisfies && conditionOperator == NOT_EQUAL_TO);
     }
 
     private boolean checkValueOfPropertyPath(Object instance,
         @Nullable Object valueOfConditionPropertyPath) {
-      conditionValueStringMustNotSet();
-      conditionValueRegexpMustNotSet();
-      conditionValueBooleanMustNotSet();
-      conditionValueStateMustNotSet();
 
       Object valueOfConditionValueField =
           PropertyPathUtil.getValue(instance, conditionValuePropertyPath);
@@ -454,72 +439,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
       return (contains && conditionOperator == EQUAL_TO)
           || (!contains && conditionOperator == NOT_EQUAL_TO);
-    }
-
-    private void conditionValuePropertyPathMustNotSet() {
-      // when prerequisite is satisfied, fieldHoldingConditionValue must be null
-      if (!conditionValuePropertyPath.isEmpty()) {
-        throw new RuntimeException("You cannot set 'conditionValuePropertyPath' when "
-            + "'conditionValue' is not 'VALUE_OF_PROPERTY_PATH'.");
-      }
-    }
-
-    private void conditionValueStringMustNotSet() {
-      // when prerequisite is satisfied, conditionValueIsNotEmpty must be false
-      if (!Arrays.asList(conditionValueString)
-          .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL)) {
-        throw new RuntimeException(
-            "You cannot set 'conditionValueString' when conditionValue is not 'STRING'.");
-      }
-    }
-
-    private void conditionValueRegexpMustNotSet() {
-      if (!conditionValueRegexp.isEmpty()) {
-        throw new RuntimeException(
-            "You cannot set 'conditionValuePattern' when conditionValue is not 'PATTERN'.");
-      }
-    }
-
-    private void conditionValueBooleanMustNotSet() {
-      if (conditionValueBoolean.length > 0) {
-        throw new RuntimeException(
-            "You cannot set 'conditionValueBoolean' when conditionValue is not 'TRUE' or 'FALSE'.");
-      }
-    }
-
-    private void conditionValueStateMustNotSet() {
-      if (conditionValueState != ConditionValueState.UNSPECIFIED) {
-        throw new RuntimeException("You cannot set 'conditionValueState' when conditionValue is "
-            + "'STRING', 'PATTERN', 'VALUE_OF_PROPERTY_PATH', 'TRUE' or 'FALSE'.");
-      }
-    }
-
-    /**
-     * Checked from {@code checkBoolean()}: {@code conditionValueBoolean} corresponds to both
-     * {@code TRUE} and {@code FALSE}, so unlike the other {@code MustNotSet} guards it is allowed
-     * to be set here — it just must agree with the already-resolved {@code conditionPattern}
-     * when it is.
-     */
-    private void conditionValueBooleanMustMatchOrNotSet() {
-      if (conditionValueBoolean.length > 0
-          && conditionValueBoolean[0] != (conditionPattern == TRUE)) {
-        throw new RuntimeException("'conditionValueBoolean' (" + conditionValueBoolean[0]
-            + ") conflicts with 'conditionValue' (" + conditionPattern + ").");
-      }
-    }
-
-    /**
-     * Checked from {@code checkNull()} / {@code checkEmpty()}: {@code conditionValueState}
-     * corresponds to all of {@code NULL} / {@code NOT_NULL} / {@code EMPTY} / {@code NOT_EMPTY},
-     * so unlike the other {@code MustNotSet} guards it is allowed to be set here — it just must
-     * agree with the already-resolved {@code conditionPattern} when it is.
-     */
-    private void conditionValueStateMustMatchOrNotSet() {
-      if (conditionValueState != ConditionValueState.UNSPECIFIED
-          && conditionValueState != ConditionValueState.valueOf(conditionPattern.name())) {
-        throw new RuntimeException("'conditionValueState' (" + conditionValueState
-            + ") conflicts with 'conditionValue' (" + conditionPattern + ").");
-      }
     }
   }
 }

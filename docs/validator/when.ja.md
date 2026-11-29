@@ -67,6 +67,11 @@ When系アノテーションには、次のものがあります。`propertyPath
 | `@ValueOfPropertyPathWhen` | 別フィールドと同値であること | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | 別フィールドと異なること | `valuePropertyPath` |
 
+`@TrueWhen` / `@FalseWhen`、`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` は、
+空の値（`null` と `""`）を valid として扱います。`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
+入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen`（`@TrueWhen` / `@FalseWhen` なら `@NotNullWhen`）を組み合わせてください
+（[null・空文字の扱い](blank-handling.md)を参照）。
+
 ### 使用例
 
 肯定・否定で対になっているもの（`@TrueWhen` と `@FalseWhen` など）は、まとめて1つの例を示します。
@@ -127,6 +132,9 @@ public class AddressForm { ... }
 文言は `ValidationMessagesPatternDescriptions.properties` から探し、キーがなければ指定した文字列をそのまま表示します。
 省略した場合は、正規表現がそのまま表示されます。
 
+`regexp` は、`@Pattern` や `@PatternWithDescription` と同じく、値全体が一致する必要があります（全体一致）。
+値の一部に一致すればよい場合は、`.*` で囲んでください（`.*[0-9]+.*` など）。
+
 `regexp` はエンドユーザー入力に由来しうる値に対してマッチングされます。ネストした量指定子（例：`(a+)+`）のような、
 破滅的バックトラッキングを起こしやすいパターンは避けてください。細工した入力に対してマッチングが指数時間かかることがあります。
 
@@ -143,6 +151,10 @@ public class AddressForm { ... }
 public class ApplicationForm { ... }
 ```
 
+エラーメッセージには `string` の値が表示されます（「〜場合は「BUSINESS」、「ENTERPRISE」のいずれかにしてください」）。
+`valueDisplayStringPropertyPath` を指定すると、[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--条件値の表示名)
+と同じく、代わりにそのフィールドの値が表示されます（`string` の値が、画面ではラベルを表示しているコード値の場合などに使います）。
+
 #### @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
 
 ```java
@@ -155,6 +167,12 @@ public class ApplicationForm { ... }
 )
 public class AccountSettingsForm { ... }
 ```
+
+エラーメッセージには `valuePropertyPath` の値が表示されます（「〜場合は「管理者」にしてください」）。
+`valueDisplayStringPropertyPath` を指定すると、[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--条件値の表示名)
+と同じく、代わりにそのフィールドの値が表示されます（画面ではラベルを表示しているコード値の場合などに使います）。
+`valuePropertyPath` のフィールドが `hideValue()` されている場合（パスワードなど）は、値の代わりに項目名が表示されます
+（「〜場合は「新しいパスワード」と同じ値にしてください」。[Item](../item/item.md) を参照）。
 
 ---
 
@@ -194,6 +212,9 @@ public class AccountSettingsForm { ... }
 `Boolean` の `null` は、`true` でも `false` でもない値として扱います（`conditionValueBoolean = true` なら条件を満たさず、
 `conditionOperator = NOT_EQUAL_TO` を組み合わせると条件を満たします）。`null` であることを条件にする場合は `conditionValueState = ConditionValueState.NULL` を使います。
 
+型が配列なのは「未指定」を表すためだけで、値は1つだけ指定します（`{true, false}` のように2つ以上指定するとエラーになります）。
+`true` か `false`（`null` でない）であることを条件にする場合は `conditionValueState = ConditionValueState.NOT_NULL` を使います。
+
 ```java
 // sendsMail が true のとき、mailAddress は空でないこと
 @NotEmptyWhen(
@@ -227,6 +248,11 @@ public class AccountSettingsForm { ... }
 ### conditionValuePatternRegexp — 正規表現
 
 `conditionPropertyPath` のフィールドは文字列である必要があります。
+値全体が正規表現に一致する必要があります（全体一致）。値の一部に一致すればよい場合は、`.*` で囲んでください。
+
+`null` と `""` は通常の値として評価します。`null` はどの正規表現にも一致せず、`""` はそのまま正規表現と照合します。
+そのため `conditionOperator = NOT_EQUAL_TO` では、値が `null` のときに条件を満たします
+（[null・空文字の扱い](blank-handling.md)を参照）。
 
 ```java
 // phone が携帯電話番号のとき、smsConsentAgreed は true であること
@@ -241,7 +267,11 @@ public class AccountSettingsForm { ... }
 
 `conditionValuePatternDescription` には、エラーメッセージに正規表現の代わりに表示する利用者向けの説明文を指定します。
 省略すると正規表現がそのまま表示されます（上の例なら「電話番号」が「^(070|080|090).*」に合致する場合は〜）。
-役割は `@PatternWithDescription` の `description` と同じです。
+役割は `@PatternWithDescription` の `description` と同じで、
+`ValidationMessagesPatternDescriptions.properties` に定義したキーを指定すると、ロケールに応じた説明文が表示されます。
+キーが存在しない場合は、指定した文字列がそのまま表示されます
+（[@PatternWithDescription](pattern-with-description.md) を参照）。
+`item_names.properties` のキーは使われません。
 
 `regexp` と同じく、破滅的バックトラッキングを起こしやすいパターンは避けてください
 （[@PatternWhen / @NotPatternWhen](#patternwhen--notpatternwhen) を参照）。
@@ -259,6 +289,9 @@ public class AccountSettingsForm { ... }
     conditionValuePropertyPath = "applicationDate"
 )
 ```
+
+エラーメッセージには、別のフィールドの値が表示されます。
+別のフィールドが `hideValue()` されている場合（パスワードなど）は、代わりに項目名が表示されます（[Item](../item/item.md) を参照）。
 
 ---
 
@@ -356,3 +389,6 @@ public class AccountSettingsForm { ... }
 
 条件値が複数ある場合は、表示名のフィールドを条件値と同じ数・同じ順番の配列にします。
 複数の条件値をまとめた表示名を 1 つだけ表示したい場合は、配列にせず 1 つの値にすることもできます。
+表示名の数が条件値の数とも 1 とも異なる場合は、設定の誤りとして、エラーメッセージを作るときに例外になります
+（表示名と条件値の対応、つまり順番まではチェックできません）。
+`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`、`@StringWhen` / `@NotStringWhen` の `valueDisplayStringPropertyPath` も同じです。

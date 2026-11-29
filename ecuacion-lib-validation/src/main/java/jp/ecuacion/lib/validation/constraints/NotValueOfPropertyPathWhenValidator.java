@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import jp.ecuacion.lib.core.util.PropertyPathUtil;
-import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
+import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -38,19 +38,15 @@ public class NotValueOfPropertyPathWhenValidator
    * <p>{@code @Nullable} on the parameter is for Eclipse null analysis compatibility;
    *     see package {@link jp.ecuacion.lib.validation.constraints} for details.</p>
    */
-  // conditionValue() is deprecated but still forwarded here for backward compatibility;
-  // this is the intended internal use, not user misuse.
-  @SuppressWarnings("removal")
   @Override
   public void initialize(@Nullable NotValueOfPropertyPathWhen annotation) {
     Objects.requireNonNull(annotation);
     super.initialize(annotation.message(), annotation.propertyPath(),
-        annotation.conditionPropertyPath(), annotation.conditionValue(),
-        annotation.conditionOperator(), annotation.conditionValueString(),
-        annotation.conditionValuePatternRegexp(), annotation.conditionValuePropertyPath(),
-        annotation.conditionValueBoolean(), annotation.conditionValueState(),
-        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied()
-            || annotation.valueOfPropertyPathWhenConditionNotSatisfied());
+        annotation.conditionPropertyPath(), annotation.conditionOperator(),
+        annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
+        annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
+        annotation.conditionValueState(), annotation.conditions(),
+        annotation.oppositeWhenConditionNotSatisfied());
 
     this.valuePropertyPath = annotation.valuePropertyPath();
   }
@@ -66,9 +62,14 @@ public class NotValueOfPropertyPathWhenValidator
   public boolean internalIsValid(Object instance, Object[] valuesOfPropertyPaths,
       @Nullable ConstraintValidatorContext context) {
     boolean satisfiesCondition = getSatisfiesCondition(instance);
-    List<Object> propertyValues = computePropertyValues(instance);
+    List<@Nullable Object> propertyValues = computePropertyValues(instance);
 
     for (int i = 0; i < propertyPaths.length; i++) {
+      // Empty values are always valid. See emptyValueIsAlwaysValid().
+      if (StringUtil.isObjectNullOrEmpty(valuesOfPropertyPaths[i])) {
+        continue;
+      }
+
       boolean matches = !isValueInPropertyValues(valuesOfPropertyPaths[i], propertyValues);
       boolean result = satisfiesCondition ? matches
           : (oppositeWhenConditionNotSatisfied ? !matches : true);
@@ -81,10 +82,10 @@ public class NotValueOfPropertyPathWhenValidator
     return true;
   }
 
-  private List<Object> computePropertyValues(Object instance) {
+  private List<@Nullable Object> computePropertyValues(Object instance) {
     Object valueOfPropertyValuePath = PropertyPathUtil.getValue(instance, valuePropertyPath);
 
-    List<Object> propertyValues = new ArrayList<>();
+    List<@Nullable Object> propertyValues = new ArrayList<>();
     if (valueOfPropertyValuePath instanceof Object[] arr) {
       for (Object val : arr) {
         propertyValues.add(val);
@@ -93,16 +94,17 @@ public class NotValueOfPropertyPathWhenValidator
       propertyValues.add(valueOfPropertyValuePath);
     }
 
-    propertyValues.replaceAll(
-        x -> x == null ? EclibValidationConstants.VALIDATOR_PARAMETER_NULL : x);
     return propertyValues;
   }
 
-  private boolean isValueInPropertyValues(@Nullable Object valueOfField,
-      List<Object> propertyValues) {
-    return (valueOfField == null
-        && propertyValues.contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL))
-        || (valueOfField != null && propertyValues.contains(valueOfField));
+  private boolean isValueInPropertyValues(Object valueOfField,
+      List<@Nullable Object> propertyValues) {
+    return propertyValues.contains(valueOfField);
+  }
+
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
   }
 
   @Override

@@ -68,6 +68,11 @@ The When annotations are listed below. They differ in what they validate for `pr
 | `@ValueOfPropertyPathWhen` | Must have the same value as another field | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | Must have a different value from another field | `valuePropertyPath` |
 
+`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`
+treat empty values (`null` and `""`) as valid, also when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
+To require a value, combine them with `@NotEmptyWhen` (`@NotNullWhen` for `@TrueWhen` / `@FalseWhen`) with the same condition
+(see [Handling of null and Empty Strings](blank-handling.md)).
+
 ### Examples
 
 Positive and negative pairs (such as `@TrueWhen` and `@FalseWhen`) are shown in one example.
@@ -129,6 +134,9 @@ When `description` is specified, the error message shows it instead of the regul
 It is looked up in `ValidationMessagesPatternDescriptions.properties`, and the specified string itself is shown when the key does not exist.
 When it is omitted, the regular expression itself is shown.
 
+The whole value must match `regexp` (full match), in the same way as `@Pattern` and `@PatternWithDescription`.
+To match a part of the value, wrap it with `.*` (like `.*[0-9]+.*`).
+
 `regexp` is matched against a value that may come from end-user input. Avoid patterns prone to catastrophic
 backtracking (e.g. nested quantifiers like `(a+)+`), which can make matching take exponential time on a crafted input.
 
@@ -145,6 +153,11 @@ backtracking (e.g. nested quantifiers like `(a+)+`), which can make matching tak
 public class ApplicationForm { ... }
 ```
 
+The error message shows the values of `string` (`... needs to be one of 'BUSINESS', 'ENTERPRISE' when ...`).
+When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
+[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
+(useful when the values of `string` are codes whose labels are shown on the screen).
+
 #### @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
 
 ```java
@@ -157,6 +170,13 @@ public class ApplicationForm { ... }
 )
 public class AccountSettingsForm { ... }
 ```
+
+The error message shows the value of `valuePropertyPath` (`... needs to be 'Admin' when ...`).
+When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
+[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
+(useful when the value is a code whose label is shown on the screen).
+When the field of `valuePropertyPath` is set to `hideValue()` (like a password), its item name is shown instead of its value
+(`... needs to be the same value as 'new password' when ...`; see [Item](../item/item.md)).
 
 ---
 
@@ -196,6 +216,9 @@ The `conditionPropertyPath` field must be `boolean` / `Boolean`.
 A `null` `Boolean` is treated as neither `true` nor `false` (with `conditionValueBoolean = true` the condition is not met,
 and with `conditionOperator = NOT_EQUAL_TO` added it is met). To use `null` itself as the condition, use `conditionValueState = ConditionValueState.NULL`.
 
+The datatype is an array only to express "not specified". Specify exactly one value (two or more values, like `{true, false}`, cause an error).
+To use "`true` or `false` (not `null`)" as the condition, use `conditionValueState = ConditionValueState.NOT_NULL`.
+
 ```java
 // When sendsMail is true, mailAddress must not be empty
 @NotEmptyWhen(
@@ -230,6 +253,11 @@ The `conditionPropertyPath` field must be a string.
 ### conditionValuePatternRegexp — Regular Expression
 
 The `conditionPropertyPath` field must be a string.
+The whole value must match the regular expression (full match). To match a part of the value, wrap it with `.*`.
+
+`null` and `""` are evaluated as ordinary values: `null` does not match any regular expression, and `""` is matched as it is.
+So with `conditionOperator = NOT_EQUAL_TO`, the condition is satisfied when the value is `null`
+(see [Handling of null and Empty Strings](blank-handling.md)).
 
 ```java
 // When phone is a mobile phone number, smsConsentAgreed must be true
@@ -244,7 +272,11 @@ The `conditionPropertyPath` field must be a string.
 
 `conditionValuePatternDescription` specifies a user-facing description to display in error messages instead of the regular expression.
 If omitted, the regular expression is displayed as-is (in the example above, "When 'phone number' matches '^(070|080|090).*' ...").
-It plays the same role as `description` of `@PatternWithDescription`.
+It plays the same role as `description` of `@PatternWithDescription`:
+you can also specify a key defined in `ValidationMessagesPatternDescriptions.properties`
+to show a localized description, and the specified string itself is displayed when the key does not exist
+(see [@PatternWithDescription](pattern-with-description.md)).
+Keys in `item_names.properties` are not used.
 
 As with `regexp`, avoid patterns prone to catastrophic backtracking
 (see [@PatternWhen / @NotPatternWhen](#patternwhen--notpatternwhen)).
@@ -264,6 +296,9 @@ the condition is met when the value equals one of its elements.
     conditionValuePropertyPath = "applicationDate"
 )
 ```
+
+The error message shows the value of the other field.
+When the other field is set to `hideValue()` (like a password), its item name is shown instead (see [Item](../item/item.md)).
 
 ---
 
@@ -364,3 +399,6 @@ and the value itself is displayed when the key does not exist.
 When there are multiple condition values, make the display name field an array with the same number of elements
 in the same order as the condition values.
 To display a single display name summarizing all the condition values, you can also use a single value instead of an array.
+When the number of display names is neither the number of condition values nor 1, it is a misconfiguration and an exception is thrown
+when the error message is built (which display name corresponds to which value, that is, the order, cannot be checked).
+The same applies to `valueDisplayStringPropertyPath` of `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` and `@StringWhen` / `@NotStringWhen`.

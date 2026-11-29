@@ -41,7 +41,7 @@ public class ExceptionLogUtil {
    *     may be {@code null} if no {@code additionalMessage} is needed.
    *     In the case of {@code null} no additional message is output.
    * @param locale locale, may be {@code null}
-   *     which is treated as {@code Locale.ENGLISH}.
+   *     which is treated as {@code Locale.ROOT}.
    * @return error log string
    */
   public static String getErrLogString(@Nullable Throwable throwable,
@@ -59,7 +59,7 @@ public class ExceptionLogUtil {
    *     may be {@code null} if no {@code additionalMessage} is needed.
    *     In the case of {@code null} no additional message is output.
    * @param locale locale, may be {@code null}
-   *     which is treated as {@code Locale.ENGLISH}.
+   *     which is treated as {@code Locale.ROOT}.
    * @param packagesShown number of package levels shown in stack traces.
    *     This is used when the log displaying area is small.
    *     {@code 0} shows no packages like {@code "at ..main(ExceptionUtil.java:468)"}.
@@ -74,7 +74,7 @@ public class ExceptionLogUtil {
   private static String getErrLogStringCore(@Nullable Throwable throwable,
       @Nullable String additionalMessage, @Nullable Locale locale,
       @Nullable Integer packagesShown) {
-    locale = (locale == null) ? Locale.ENGLISH : locale;
+    locale = (locale == null) ? Locale.ROOT : locale;
 
     StringBuilder sb = new StringBuilder();
 
@@ -103,7 +103,8 @@ public class ExceptionLogUtil {
    *     issue stays visible. This method never throws.</p>
    *
    * @param th throwable. Cannot be {@code null}.
-   * @param locale locale, may be {@code null} which is treated as the fallback locale.
+   * @param locale locale, may be {@code null} which is treated as {@code Locale.ROOT}
+   *     since the string is for log output.
    * @param showsItemNameAsDefault see
    *     {@link ExceptionUtil#getMessageList(Throwable, Locale, boolean)}.
    * @return the message string; never throws.
@@ -111,7 +112,8 @@ public class ExceptionLogUtil {
   public static String getMessageListStringSafely(Throwable th, @Nullable Locale locale,
       boolean showsItemNameAsDefault) {
     try {
-      return ExceptionUtil.getMessageList(th, locale, showsItemNameAsDefault)
+      return ExceptionUtil.getMessageList(th, locale == null ? Locale.ROOT : locale,
+          showsItemNameAsDefault)
           .toString();
 
     } catch (Throwable messageBuildFailure) {
@@ -126,7 +128,7 @@ public class ExceptionLogUtil {
    *
    * @param sb StringBuilder
    * @param th throwable
-   * @param locale locale, may be {@code null} which is treated as {@code Locale.ENGLISH}
+   * @param locale locale, may be {@code null} which is treated as {@code Locale.ROOT}
    */
   public static void getMessageAndStackTraceStringRecursively(StringBuilder sb,
       @Nullable Throwable th, @Nullable Locale locale) {
@@ -139,7 +141,7 @@ public class ExceptionLogUtil {
    *
    * @param sb StringBuilder
    * @param th throwable
-   * @param locale locale, may be {@code null} which is treated as {@code Locale.ENGLISH}
+   * @param locale locale, may be {@code null} which is treated as {@code Locale.ROOT}
    * @param packagesShown number of package levels shown in stack traces.
    *     See {@link #getErrLogString(Throwable, String, Locale, int)} for details.
    */
@@ -181,7 +183,7 @@ public class ExceptionLogUtil {
    */
   private static void getMessageAndStackTraceString(StringBuilder sb, @Nullable Throwable th,
       @Nullable Locale locale, @Nullable Integer packagesShown) {
-    locale = (locale == null) ? Locale.ENGLISH : locale;
+    locale = (locale == null) ? Locale.ROOT : locale;
 
     String errMsg;
     if (th == null) {

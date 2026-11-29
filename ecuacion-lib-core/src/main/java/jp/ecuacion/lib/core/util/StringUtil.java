@@ -129,6 +129,12 @@ public class StringUtil {
    *     separator. Use {@link #toNumberWithGroupingSeparators(String, Locale)}
    *     to format it in the way of a specific locale.</p>
    *
+   * <p>Unlike the general rule of ecuacion-lib for an omitted locale
+   *     ({@link LocaleUtil#getFallbackLocale()}), {@code Locale.ROOT} is used on purpose,
+   *     so that the result never depends on the runtime environment.
+   *     (The former {@code toCurrencyFormat}, which depended on the default locale,
+   *     was replaced by this method for that reason.)</p>
+   *
    * <p>The number of digits after the decimal point is kept as it is in {@code number}
    *     (for example, {@code "1234.50"} results in {@code "1,234.50"}).</p>
    *
@@ -169,46 +175,37 @@ public class StringUtil {
     return formatter.format(value);
   }
 
-  /**
-   * Returns comma-separated number from number.
-   *
-   * @param number number
-   * @return String comma-separated number.
-   * @throws NumberFormatException NumberFormatException.
-   * @deprecated Use {@link #toNumberWithGroupingSeparators(String)} instead.
-   *     This method depends on the default locale, accepts integers only,
-   *     and its name suggests a currency symbol which it does not add.
-   */
-  @Deprecated(forRemoval = true, since = "16.5.0")
-  public static String toCurrencyFormat(String number) {
-    Objects.requireNonNull(number);
-
-    NumberFormat formatter = NumberFormat.getNumberInstance();
-    return formatter.format(Integer.valueOf(number));
-  }
-
   /* ■□■□ separated values ■□■□ */
 
   /**
    * Returns String with values separated by {@code separator}.
    * 
    * <p>If you set "," as {@code separator}, you'll get csv String.</p>
+   *
+   * <p>{@code null} is not accepted as an argument or as an element of {@code array}.
+   *     Pass {@code ""} when no separator or no enclosing string is needed,
+   *     and convert {@code null} elements explicitly (like {@code x == null ? "" : x})
+   *     before calling this method.</p>
    * 
    * @param array string array
    * @param separator separator string
+   * @param leftHandSideEnclosedBy string put before each element
+   * @param rightHandSideEnclosedBy string put after each element
    * @return String
+   * @throws NullPointerException when an argument or an element of {@code array} is
+   *     {@code null}
    */
   public static String getSeparatedValuesString(String[] array, String separator,
       String leftHandSideEnclosedBy, String rightHandSideEnclosedBy) {
-    Objects.requireNonNull(array);
-
-    separator = separator == null ? "" : separator;
-    leftHandSideEnclosedBy = leftHandSideEnclosedBy == null ? "" : leftHandSideEnclosedBy;
-    rightHandSideEnclosedBy = rightHandSideEnclosedBy == null ? "" : rightHandSideEnclosedBy;
+    Objects.requireNonNull(array, "array");
+    Objects.requireNonNull(separator, "separator");
+    Objects.requireNonNull(leftHandSideEnclosedBy, "leftHandSideEnclosedBy");
+    Objects.requireNonNull(rightHandSideEnclosedBy, "rightHandSideEnclosedBy");
 
     boolean is1stTime = true;
     StringBuilder sb = new StringBuilder();
-    for (String value : array) {
+    for (int i = 0; i < array.length; i++) {
+      String value = Objects.requireNonNull(array[i], "array[" + i + "]");
       if (is1stTime) {
         is1stTime = false;
 
@@ -230,6 +227,7 @@ public class StringUtil {
    * @param collection string collection
    * @param separator separator string
    * @return String
+   * @throws NullPointerException when an argument or an element is {@code null}
    */
   public static String getSeparatedValuesString(Collection<String> collection, String separator,
       String leftHandSideEnclosedBy, String rightHandSideEnclosedBy) {
@@ -246,6 +244,7 @@ public class StringUtil {
    * @param array string array
    * @param separator separator string
    * @return String
+   * @throws NullPointerException when an argument or an element is {@code null}
    */
   public static String getSeparatedValuesString(String[] array, String separator,
       String elementEnclosedBy) {
@@ -261,6 +260,7 @@ public class StringUtil {
    * @param collection string collection
    * @param separator separator string
    * @return String
+   * @throws NullPointerException when an argument or an element is {@code null}
    */
   public static String getSeparatedValuesString(Collection<String> collection, String separator,
       String elementEnclosedBy) {
@@ -277,6 +277,7 @@ public class StringUtil {
    * @param array string array
    * @param separator separator string
    * @return String
+   * @throws NullPointerException when an argument or an element is {@code null}
    */
   public static String getSeparatedValuesString(String[] array, String separator) {
 
@@ -291,6 +292,7 @@ public class StringUtil {
    * 
    * @param collection string collection
    * @return String
+   * @throws NullPointerException when an argument or an element is {@code null}
    */
   public static String getSeparatedValuesString(Collection<@NonNull String> collection,
       String separator) {
@@ -303,6 +305,7 @@ public class StringUtil {
    * 
    * @param array string array
    * @return csv
+   * @throws NullPointerException when an element is {@code null}
    */
   public static String getCsv(String... array) {
     return getSeparatedValuesString(array, ",");
@@ -313,6 +316,7 @@ public class StringUtil {
    * 
    * @param collection collection of string.
    * @return csv.
+   * @throws NullPointerException when an element is {@code null}
    */
   public static String getCsv(Collection<String> collection) {
     return getCsv(collection.toArray(String[]::new));
@@ -325,6 +329,7 @@ public class StringUtil {
    * 
    * @param array list of string.
    * @return csv with spaces after commas.
+   * @throws NullPointerException when an element is {@code null}
    */
   public static String getCsvWithSpace(String... array) {
     return getSeparatedValuesString(array, ", ");
@@ -337,6 +342,7 @@ public class StringUtil {
    * 
    * @param collection collection of string.
    * @return csv with spaces after commas.
+   * @throws NullPointerException when an element is {@code null}
    */
   public static String getCsvWithSpace(Collection<String> collection) {
     return getCsvWithSpace(collection.toArray(String[]::new));

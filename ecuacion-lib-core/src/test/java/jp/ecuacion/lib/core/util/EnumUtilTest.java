@@ -82,6 +82,28 @@ public class EnumUtilTest {
     void nullCodeReturnsFalse() {
       assertThat(EnumUtil.hasEnumFromCode(TestEnum.class, null)).isFalse();
     }
+
+    @Test
+    @SuppressWarnings({"null", "NullAway"})
+    @DisplayName("null enum class throws NullPointerException")
+    void nullEnumClassThrows() {
+      assertThatThrownBy(() -> EnumUtil.hasEnumFromCode(null, "A"))
+          .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    @DisplayName("non-enum class throws IllegalArgumentException")
+    void nonEnumClassThrows() {
+      assertThatThrownBy(() -> EnumUtil.hasEnumFromCode(String.class, "A"))
+          .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("enum without getCode throws RuntimeException")
+    void enumWithoutGetCodeThrows() {
+      assertThatThrownBy(() -> EnumUtil.hasEnumFromCode(PlainEnum.class, "A"))
+          .isInstanceOf(RuntimeException.class);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -170,6 +192,33 @@ public class EnumUtilTest {
     }
 
     @Test
+    @DisplayName("unsupported option key throws IllegalArgumentException with supported keys")
+    void unsupportedOptionKeyThrows() {
+      assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null,
+          "includng=VALUE_A"))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("not supported: 'includng'")
+          .hasMessageContaining("including, excluding, firstCharOfCodeEqualTo, "
+              + "firstCharOfCodeLessThanOrEqualTo, firstCharOfCodeGreaterThanOrEqualTo");
+      // a key with surrounding spaces is not supported either
+      assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null,
+          " including=VALUE_A"))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("not supported: ' including'");
+    }
+
+    @Test
+    @DisplayName("empty segments and an empty options string are ignored")
+    void emptySegmentsAreIgnored() {
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, "including=VALUE_A,"))
+          .extracting(arr -> arr[0]).containsExactly("A");
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, ",including=VALUE_A"))
+          .extracting(arr -> arr[0]).containsExactly("A");
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, ""))
+          .extracting(arr -> arr[0]).containsExactly("A", "B", "C");
+    }
+
+    @Test
     @DisplayName("option without '=' throws IllegalArgumentException with a clear message")
     void optionWithoutValueThrows() {
       assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null, "including"))
@@ -217,5 +266,10 @@ public class EnumUtilTest {
     public String getDisplayName(Locale locale) {
       return name();
     }
+  }
+
+  /** Enum without getCode() / getDisplayName(Locale), to pin the error of a misconfigured enum. */
+  public enum PlainEnum {
+    VALUE_A
   }
 }

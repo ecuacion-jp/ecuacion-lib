@@ -26,9 +26,13 @@ OffsetDateTime odt = OffsetDateTime.parse("2024-01-15T01:30:00+00:00");
 DateTimeApiUtil.getLocalDateTimeDisplayString(odt, ZoneId.of("Asia/Tokyo"));
 // → "2024-01-15 10:30:00"
 
-// null を渡すと ZoneId.systemDefault() を使用
-DateTimeApiUtil.getLocalDateTimeDisplayString(odt, null);
+// JVM のデフォルトのタイムゾーンを使う場合は、ZoneId.systemDefault() を明示的に渡す
+DateTimeApiUtil.getLocalDateTimeDisplayString(odt, ZoneId.systemDefault());
 ```
+
+`zoneId` に `null` を渡すと `NullPointerException` になります（`getOffsetDateTimeDisplayString` も同様）。
+JVM のデフォルトのタイムゾーンは OS の設定や `-Duser.timezone` で決まり、サーバーでは UTC のことも多いため、
+使う場合は `ZoneId.systemDefault()` と明示してください。
 
 `ZoneOffset` は `ZoneId` を継承しているため、そのまま渡すことができます。
 

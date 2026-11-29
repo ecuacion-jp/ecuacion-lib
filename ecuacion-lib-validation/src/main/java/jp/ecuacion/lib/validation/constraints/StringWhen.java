@@ -26,12 +26,17 @@ import java.lang.annotation.Target;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.StringWhen.StringWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 
 /**
  * Checks if specified {@code propertyPath} matches one of the specified strings
  *     only when condition is satisfied.
+ *
+ * <p>Empty values ({@code null} and {@code ""}) of {@code propertyPath} are always valid,
+ *     both when the condition is satisfied and when the opposite is validated
+ *     ({@code oppositeWhenConditionNotSatisfied}), in the same way as the other validators
+ *     checking the format of a value. To require a value while the condition is satisfied,
+ *     add {@link NotEmptyWhen} with the same condition.</p>
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -66,6 +71,26 @@ public @interface StringWhen {
   String[] string();
 
   /**
+   * Specifies the property path whose value is shown in the error message
+   *     instead of the values of {@code string}.
+   *
+   * <p>Use it when the values of {@code string} are not understandable for users,
+   *     like code values whose labels are shown on the screen.
+   *     The value is resolved as a key of {@code messages}, {@code item_names},
+   *     {@code enum_names} and {@code constants}, and is shown as it is
+   *     when the key does not exist.</p>
+   *
+   * <p>It can be an array holding multiple display strings. The number of the display strings
+   *     must be the same as the number of the values of {@code string}
+   *     (one display string for each value, in the same order), or 1 (one display string
+   *     for all the values).
+   *     Otherwise an exception is thrown when the error message is built.</p>
+   *
+   * @return property path
+   */
+  String valueDisplayStringPropertyPath() default "";
+
+  /**
    * Is a field, whose value determines whether the validation is executed or not.
    *
    * <p>Its name is {@code conditionPropertyPath}, not {@code conditionField}
@@ -77,40 +102,14 @@ public @interface StringWhen {
    * <p>It must be set unless {@code conditions} is set.
    *     To specify multiple conditions, use {@code conditions} instead.</p>
    *
+   * <p>The condition value is specified by exactly one of
+   *     {@code conditionValueString}, {@code conditionValuePatternRegexp},
+   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} and
+   *     {@code conditionValueState}.</p>
+   *
    * @return conditionPropertyPath
    */
   String conditionPropertyPath() default "";
-
-  /**
-   * Specifies a value used for determination whether validation is executed or not.
-   *
-   * <p>ConditionValue has several types of values.<br><br>
-   *     Values which designate fixed values (such as EMPTY, TRUE, FALSE) means
-   *     the same as empty (null for all datatypes and "" for String)
-   *     and boolean true / false.<br>
-   *     Values such as STRING, PATTERN and VALUE_OF_PROPERTY_PATH does not
-   *     directly express fixed values. So they need additional parameters to specify
-   *     a variety of values.
-   *     </p>
-   *
-   * <p>This element can be omitted when it is unambiguous which one is meant: if exactly
-   *     one of {@code conditionValueString}, {@code conditionValuePatternRegexp},
-   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} or
-   *     {@code conditionValueState} is set, {@code conditionValue} is inferred from it:
-   *     {@code STRING}, {@code PATTERN}, {@code VALUE_OF_PROPERTY_PATH}, {@code TRUE} /
-   *     {@code FALSE} (from the boolean value), or the value of {@code conditionValueState}
-   *     itself, respectively. It is an error to set more than one of those five elements,
-   *     and it is an error to omit this element while setting none of them. Explicitly
-   *     setting this element is always allowed and is checked against whichever of the
-   *     five elements is set.</p>
-   *
-   * @return ConditionPattern
-   * @deprecated Use {@link #conditionValueString()}, {@link #conditionValuePatternRegexp()},
-   *     {@link #conditionValuePropertyPath()}, {@link #conditionValueBoolean()} or
-   *     {@link #conditionValueState()} instead.
-   */
-  @Deprecated(forRemoval = true, since = "16.1")
-  ConditionValue conditionValue() default ConditionValue.UNSPECIFIED;
 
   /**
    * Specifies the operator applied between the value of a condition field and the condition value
@@ -123,15 +122,11 @@ public @interface StringWhen {
   /**
    * Specifies condition value string.
    *
-   * <p>This is used when {@code ConditionValue} is {@code STRING}. Otherwise it must be unset.</p>
-   *
    * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
    *     one of the values of this field is equal to the value of conditionPropertyPath.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>You can use {@code ConditionValue == STRING}
-   *     only when the datatype of conditionField is string.
-   *     Otherwise you need to choose other choice.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
    *
    * @return an array of string values
    */
@@ -140,15 +135,21 @@ public @interface StringWhen {
   /**
    * Specifies condition regular expression.
    *
-   * <p>This is used when {@code ConditionValue} is {@code PATTERN}. Otherwise it must be unset.</p>
-   *
    * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
    *     the value of conditionPropertyPath satisfies the regular expression.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>You can use {@code ConditionValue == Pattern}
-   *     only when the datatype of conditionField is string.
-   *     Otherwise you need to choose other choice.</p>
+   * <p>The whole value must match the regular expression (full match), in the same way as
+   *     {@code @Pattern}. To match a part of the value, wrap it with {@code .*}
+   *     (like {@code .*[0-9]+.*}).</p>
+   *
+   * <p>{@code null} and {@code ""} are evaluated as ordinary values:
+   *     {@code null} does not match any regular expression, and {@code ""} is matched as it is.
+   *     So with {@code NOT_EQUAL_TO}, the condition is satisfied when the value is {@code null}.
+   *     To skip the validation when the value is empty, add the condition
+   *     {@code conditionValueState = NOT_EMPTY} to {@code conditions}.</p>
+   *
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
    *
    * @return regular expression
    */
@@ -156,14 +157,19 @@ public @interface StringWhen {
 
   /**
    * Specifies description for condition regular expression.
+   *
+   * <p>It is shown in the error message instead of {@code conditionValuePatternRegexp}.
+   *     It is resolved as a key of {@code ValidationMessagesPatternDescriptions.properties}
+   *     in the same way as {@code description} of {@link PatternWithDescription},
+   *     and the specified string itself is shown when the key does not exist.
+   *     When it is empty, {@code conditionValuePatternRegexp} itself is shown.</p>
+   *
+   * @return description
    */
   String conditionValuePatternDescription() default "";
 
   /**
    * Specifies condition value field.
-   *
-   * <p>This is used when {@code ConditionValue} is {@code VALUE_OF_PROPERTY_PATH}.
-   *     Otherwise it must be unset.</p>
    *
    * <p>The datatype of {@code conditionValuePropertyPath} can be the same as
    *     that of {@code conditionPropertyPath}, or its array.
@@ -174,6 +180,10 @@ public @interface StringWhen {
    *     {@code conditionValuePropertyPath}.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
+   * <p>Its value is shown in the error message. When the item of
+   *     {@code conditionValuePropertyPath} is set to {@code hideValue()} (like a password),
+   *     its item name is shown instead.</p>
+   *
    * @return an array of string values
    */
   String conditionValuePropertyPath() default "";
@@ -181,12 +191,9 @@ public @interface StringWhen {
   /**
    * Specifies condition value boolean.
    *
-   * <p>This is used when {@code ConditionValue} is {@code TRUE} or {@code FALSE}: setting
-   *     it to {@code true} infers {@code ConditionValue.TRUE}, {@code false} infers
-   *     {@code ConditionValue.FALSE}. Otherwise it must be unset.</p>
-   *
    * <p>The datatype is an array only so that "unset" can be expressed (an empty array);
-   *     set exactly one value, e.g. {@code conditionValueBoolean = true}.</p>
+   *     set exactly one value, e.g. {@code conditionValueBoolean = true}.
+   *     Setting two or more values throws an exception.</p>
    *
    * @return an array holding at most one boolean value
    */
@@ -195,25 +202,30 @@ public @interface StringWhen {
   /**
    * Specifies condition value state.
    *
-   * <p>This is used when {@code ConditionValue} is {@code NULL}, {@code NOT_NULL},
-   *     {@code EMPTY} or {@code NOT_EMPTY}: none of these have a value of their own to
-   *     distinguish them, so this element's value directly names which one applies.
-   *     Otherwise it must be unset.</p>
+   * <p>It is one of {@code NULL}, {@code NOT_NULL}, {@code EMPTY} and
+   *     {@code NOT_EMPTY}, which have no value of their own.</p>
    *
    * @return ConditionValueState
    */
   ConditionValueState conditionValueState() default ConditionValueState.UNSPECIFIED;
 
   /**
-   * Specifies the display string of the condition value.
+   * Specifies the property path whose value is shown in the error message
+   *     instead of the condition value.
    *
-   * <p>It can be used when conditionValue == STRING or VALUE_OF_PROPERTY_PATH.</p>
+   * <p>It can be used when {@code conditionValueString} or
+   *     {@code conditionValuePropertyPath} is set. Use it when the condition value is not
+   *     understandable for users, like a code value whose label is shown on the screen.
+   *     The value is resolved as a key of {@code messages}, {@code item_names},
+   *     {@code enum_names} and {@code constants}, and is shown as it is
+   *     when the key does not exist.</p>
    *
-   * <p>It can be an array datatype which has multiple values.<br>
-   *     When the value is new String[] {""}, the conditionValue specified is displayed
-   *     as a part of an error message.</p>
+   * <p>It can be an array holding multiple display strings. The number of the display strings
+   *     must be the same as the number of the condition values (one display string for each
+   *     value, in the same order), or 1 (one display string for all the values).
+   *     Otherwise an exception is thrown when the error message is built.</p>
    *
-   * @return String
+   * @return property path
    */
   String conditionValueDisplayStringPropertyPath() default "";
 
@@ -245,18 +257,6 @@ public @interface StringWhen {
    * @return boolean
    */
   boolean oppositeWhenConditionNotSatisfied() default false;
-
-  /**
-   * Validates the opposite when the condition is not satisfied.
-   *
-   * <p>This has the same meaning as {@link #oppositeWhenConditionNotSatisfied()}.
-   *     When either of them is {@code true}, the opposite is validated.</p>
-   *
-   * @return boolean
-   * @deprecated Use {@link #oppositeWhenConditionNotSatisfied()} instead.
-   */
-  @Deprecated(forRemoval = true, since = "16.5.0")
-  boolean notStringWhenConditionNotSatisfied() default false;
 
   /**
    * Returns message ID.

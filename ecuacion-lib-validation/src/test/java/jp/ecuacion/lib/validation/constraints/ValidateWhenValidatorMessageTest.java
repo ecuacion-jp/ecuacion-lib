@@ -16,6 +16,7 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -24,13 +25,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
+import jp.ecuacion.lib.core.item.Item;
+import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ValidatorMessageParameterCreator;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -53,7 +55,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * </ul>
  */
 @DisplayName("ValidateWhen validators - message content")
-@SuppressWarnings({"ArrayRecordComponent", "removal"})
+@SuppressWarnings("ArrayRecordComponent")
 public class ValidateWhenValidatorMessageTest {
 
   private Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -91,15 +93,15 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new FalseWhenTest(),
             "needs to be false when 'condition field' is ON"),
         Arguments.of(new StringWhenTest(),
-            "needs to be a specific value when 'condition field' is ON"),
+            "needs to be 'expected' when 'condition field' is ON"),
         Arguments.of(new NotStringWhenTest(),
-            "needs to not be a specific value when 'condition field' is ON"),
+            "needs to be other than 'forbidden' when 'condition field' is ON"),
         Arguments.of(new PatternWhenTest(),
             "needs to match the pattern \"\\d+\" when 'condition field' is ON"),
         Arguments.of(new NotPatternWhenTest(),
             "needs to not match the pattern \"\\d+\" when 'condition field' is ON"),
         Arguments.of(new ValueOfPropertyPathWhenTest(),
-            "needs to be the value of a specific field when 'condition field' is ON")
+            "needs to be 'xyz' when 'condition field' is ON")
     );
   }
 
@@ -249,16 +251,24 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new PatternEqualToWithDescNonResolvedBean(null, "test"),
             p2 + "matches the pattern: notExistBean.test"),
         Arguments.of(new PatternEqualToWithDescResolvedBean(null, "test"),
-            p2 + "matches the pattern: the string which contains 'test'"),
+            p2 + "matches the pattern: alphanumeric, \".\", \"-\" and \"_\""),
+        // a key of item_names is not resolved: description is not an item name
+        Arguments.of(new PatternEqualToWithItemNameKeyDescBean(null, "test"),
+            p2 + "matches the pattern: bean.test"),
         // PATTERN, NOT_EQUAL_TO
         Arguments.of(new PatternNotEqualToBean(null, "a"),
             p2 + "does not match the pattern: .*test.*"),
         Arguments.of(new PatternNotEqualToWithDescNonResolvedBean(null, "a"),
             p2 + "does not match the pattern: notExistBean.test"),
         Arguments.of(new PatternNotEqualToWithDescResolvedBean(null, "a"),
-            p2 + "does not match the pattern: the string which contains 'test'"),
+            p2 + "does not match the pattern: alphanumeric, \".\", \"-\" and \"_\""),
         // VALUE_OF_PROPERTY_PATH, EQUAL_TO: no displayString
         Arguments.of(new PropertyPathEqualToSinBean(null, "abc", "abc"), p2 + "is 'abc'"),
+        // VALUE_OF_PROPERTY_PATH: the item name is shown when the item is set to hideValue()
+        Arguments.of(new PropertyPathEqualToHiddenBean(null, "abc", "abc"),
+            p2 + "is the same value as 'equal value'"),
+        Arguments.of(new PropertyPathNotEqualToHiddenBean(null, "abc", "xyz"),
+            p2 + "is not the same value as 'equal value'"),
         Arguments.of(new PropertyPathEqualToMulBean(null, "abc", new String[]{"abc", "def"}),
             p2 + "is one of 'abc', 'def'"),
         // VALUE_OF_PROPERTY_PATH, EQUAL_TO: displayString not in properties file
@@ -362,7 +372,7 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("whenInnerBean")
   @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "conditionField",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class WhenInner {
     private String field = "";
@@ -374,7 +384,7 @@ public class ValidateWhenValidatorMessageTest {
   // -------------------------------------------------------------------------
 
   @EmptyWhen(propertyPath = "field", conditionPropertyPath = "conditionField",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class EmptyWhenTest {
     private String field = "test";
@@ -382,7 +392,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "conditionField",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class NotEmptyWhenTest {
     private String field = "";
@@ -390,7 +400,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @TrueWhen(propertyPath = "field", conditionPropertyPath = "conditionField",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class TrueWhenTest {
     private Boolean field = false;
@@ -398,7 +408,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @FalseWhen(propertyPath = "field", conditionPropertyPath = "conditionField",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class FalseWhenTest {
     private Boolean field = true;
@@ -406,7 +416,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @StringWhen(propertyPath = "field", string = {"expected"},
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class StringWhenTest {
     private String field = "wrong";
@@ -414,7 +424,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @NotStringWhen(propertyPath = "field", string = {"forbidden"},
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class NotStringWhenTest {
     private String field = "forbidden";
@@ -422,7 +432,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @PatternWhen(propertyPath = "field", regexp = "\\d+",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class PatternWhenTest {
     private String field = "abc";
@@ -430,7 +440,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @NotPatternWhen(propertyPath = "field", regexp = "\\d+",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class NotPatternWhenTest {
     private String field = "123";
@@ -439,7 +449,7 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("PatternWhenTest")
   @PatternWhen(propertyPath = "field", regexp = "\\d+", description = "digits only",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class PatternWhenWithDescTest {
     private String field = "abc";
@@ -448,7 +458,7 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("PatternWhenTest")
   @PatternWhen(propertyPath = "field", regexp = "\\d{3}",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class PatternWhenWithBracesTest {
     private String field = "abc";
@@ -457,7 +467,7 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("PatternWhenTest")
   @PatternWhen(propertyPath = "field", regexp = "\\d+", description = "embeddedParameter",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class PatternWhenWithResolvedDescTest {
     private String field = "abc";
@@ -466,7 +476,7 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("NotPatternWhenTest")
   @NotPatternWhen(propertyPath = "field", regexp = "\\d+", description = "digits only",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class NotPatternWhenWithDescTest {
     private String field = "123";
@@ -474,7 +484,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
-      conditionPropertyPath = "conditionField", conditionValue = ConditionValue.TRUE)
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
   @SuppressWarnings("unused")
   private static class ValueOfPropertyPathWhenTest {
     private String field = "abc";
@@ -483,160 +493,421 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   // -------------------------------------------------------------------------
+  // valueDescription of @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
+  // -------------------------------------------------------------------------
+
+  @ParameterizedTest(name = "{1}")
+  @MethodSource("valueDescriptionAndExpectedMessage")
+  @DisplayName("the value of valuePropertyPath is shown in the message")
+  void valueDescriptionTest(Object bean, String expectedMessage) {
+    assertThat(getMessage(bean)).isEqualTo(expectedMessage);
+  }
+
+  static Stream<@NonNull Arguments> valueDescriptionAndExpectedMessage() {
+    String postfix = " when 'condition field' is ON";
+    return Stream.of(
+        // the value itself
+        Arguments.of(new ValueOfPropertyPathWhenTest(), "needs to be 'xyz'" + postfix),
+        Arguments.of(new NotValueOfPropertyPathWhenTest(),
+            "needs to be other than 'abc'" + postfix),
+        // multiple values
+        Arguments.of(new ValueOfMultipleTest(), "needs to be one of 'x', 'y'" + postfix),
+        // valueDisplayStringPropertyPath, resolved from the properties files
+        Arguments.of(new ValueOfDisplayStringTest(), "needs to be 'some value 1'" + postfix),
+        // hideValue(): the item name is shown instead of the value
+        Arguments.of(new ValueOfHiddenTest(),
+            "needs to be the same value as 'other field'" + postfix),
+        Arguments.of(new NotValueOfHiddenTest(),
+            "needs to be a different value from 'other field'" + postfix),
+        // oppositeWhenConditionNotSatisfied
+        Arguments.of(new ValueOfOppositeTest(),
+            "needs to be 'abc' when 'condition field' is ON"
+                + ", and a different value when otherwise"),
+        // the values of string of @StringWhen / @NotStringWhen
+        Arguments.of(new StringWhenMultipleTest(),
+            "needs to be one of 'A', 'B'" + postfix),
+        Arguments.of(new NotStringWhenMultipleTest(),
+            "needs to be other than one of 'A', 'B'" + postfix),
+        Arguments.of(new StringWhenDisplayStringTest(),
+            "needs to be one of 'some value 1', 'some value 2'" + postfix),
+        Arguments.of(new StringWhenOneDisplayStringTest(),
+            "needs to be 'some value'" + postfix),
+        Arguments.of(new StringWhenOppositeTest(),
+            "needs to be 'A' when 'condition field' is ON"
+                + ", and a different value when otherwise"));
+  }
+
+  @Test
+  @DisplayName("the values of string of @StringWhen / @NotStringWhen are shown in Japanese")
+  void stringWhenInJapaneseTest() {
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new StringWhenMultipleTest()),
+        Locale.JAPANESE).get(0)).endsWith("場合は「A」、「B」のいずれかにしてください");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new NotStringWhenMultipleTest()),
+        Locale.JAPANESE).get(0)).endsWith("場合は「A」、「B」のいずれか以外にしてください");
+  }
+
+  @Test
+  @DisplayName("throws when the number of display strings of @StringWhen does not match")
+  void stringWhenNumberOfDisplayStringsMismatch() {
+    assertThatThrownBy(() -> getMessage(new StringWhenDisplayStringMismatchTest()))
+        .hasStackTraceContaining("The number of the display strings in 'fieldLabels' (3)"
+            + " must be 1 or the same as the number of the values (2).");
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"A", "B"},
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenMultipleTest {
+    private String field = "C";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("NotStringWhenTest")
+  @NotStringWhen(propertyPath = "field", string = {"A", "B"},
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class NotStringWhenMultipleTest {
+    private String field = "A";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"1", "2"},
+      valueDisplayStringPropertyPath = "fieldLabels",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenDisplayStringTest {
+    private String field = "3";
+    private String[] fieldLabels = {"value.from.item_names.1", "value.from.item_names.2"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"8", "9"},
+      valueDisplayStringPropertyPath = "fieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenOneDisplayStringTest {
+    private String field = "3";
+    private String fieldLabel = "value.from.enum_names";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"1", "2"},
+      valueDisplayStringPropertyPath = "fieldLabels",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenDisplayStringMismatchTest {
+    private String field = "3";
+    private String[] fieldLabels = {"a", "b", "c"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"A"}, oppositeWhenConditionNotSatisfied = true,
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenOppositeTest {
+    private String field = "C";
+    private boolean conditionField = true;
+  }
+
+  @Test
+  @DisplayName("one display string can summarize all the condition values")
+  void oneDisplayStringForAllValues() {
+    assertThat(getMessage(new StringEqualToWithDisplayStringMulBean(null, "test1",
+        new String[]{"some value"}))).endsWith("is 'some value'");
+    assertThat(getMessage(new PropertyPathEqualToWithDisplayStringMulBean(null, "abc",
+        new String[]{"abc", "def"}, new String[]{"some value"}))).endsWith("is 'some value'");
+  }
+
+  @Test
+  @DisplayName("throws when the number of display strings does not match the values")
+  void numberOfDisplayStringsMismatch() {
+    String msg = "The number of the display strings in 'condEqualDisplay' (3) must be 1 "
+        + "or the same as the number of the values (2).";
+    assertThatThrownBy(() -> getMessage(new StringEqualToWithDisplayStringMulBean(null,
+        "test1", new String[]{"a", "b", "c"}))).hasStackTraceContaining(msg);
+    assertThatThrownBy(() -> getMessage(new PropertyPathEqualToWithDisplayStringMulBean(null,
+        "abc", new String[]{"abc", "def"}, new String[]{"a", "b", "c"})))
+        .hasStackTraceContaining(msg);
+    assertThatThrownBy(() -> getMessage(new ValueOfDisplayStringMismatchTest()))
+        .hasStackTraceContaining("The number of the display strings in 'otherFieldLabel' (2)"
+            + " must be 1 or the same as the number of the values (1).");
+  }
+
+  @Test
+  @DisplayName("the item name of a hidden item is shown in Japanese")
+  void valueDescriptionInJapaneseTest() {
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new ValueOfHiddenTest()),
+        Locale.JAPANESE).get(0)).endsWith("と同じ値にしてください");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new NotValueOfHiddenTest()),
+        Locale.JAPANESE).get(0)).endsWith("と異なる値にしてください");
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class NotValueOfPropertyPathWhenTest {
+    private String field = "abc";
+    private String otherField = "abc";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfMultipleTest {
+    private String field = "abc";
+    private String[] otherField = {"x", "y"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      valueDisplayStringPropertyPath = "otherFieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfDisplayStringMismatchTest {
+    private String field = "abc";
+    private String otherField = "1";
+    private String[] otherFieldLabel = {"a", "b"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      valueDisplayStringPropertyPath = "otherFieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfDisplayStringTest {
+    private String field = "abc";
+    private String otherField = "1";
+    private String otherFieldLabel = "value.from.item_names.1";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  public static class ValueOfHiddenTest implements ItemContainer {
+    private String field = "abc";
+    private String otherField = "secret";
+    private boolean conditionField = true;
+
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("otherField").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  public static class NotValueOfHiddenTest implements ItemContainer {
+    private String field = "secret";
+    private String otherField = "secret";
+    private boolean conditionField = true;
+
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("otherField").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfOppositeTest {
+    private String field = "abc";
+    private String otherField = "abc";
+    private boolean conditionField = false;
+  }
+
+  // -------------------------------------------------------------------------
   // Beans for ConditionValue × ConditionOperator combinations
   // -------------------------------------------------------------------------
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.EMPTY)
+      conditionValueState = ConditionValueState.EMPTY)
   public static record EmptyEqualToBean(@Nullable String value, @Nullable String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.EMPTY)
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueState = ConditionValueState.EMPTY)
   public static record EmptyNotEqualToBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NOT_EMPTY)
+      conditionValueState = ConditionValueState.NOT_EMPTY)
   public static record NotEmptyEqualToBean(@Nullable String value, @Nullable String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionOperator = ConditionOperator.NOT_EQUAL_TO,
-      conditionValue = ConditionValue.NOT_EMPTY)
+      conditionValueState = ConditionValueState.NOT_EMPTY)
   public static record NotEmptyNotEqualToBean(@Nullable String value,
       @Nullable String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.TRUE)
+      conditionValueBoolean = true)
   public static record TrueEqualToBean(@Nullable String value, boolean condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.TRUE)
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueBoolean = true)
   public static record TrueNotEqualToBean(@Nullable String value, Boolean condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.FALSE)
+      conditionValueBoolean = false)
   public static record FalseEqualToBean(@Nullable String value, boolean condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.FALSE)
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueBoolean = false)
   public static record FalseNotEqualToBean(@Nullable String value, Boolean condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.STRING, conditionValueString = {"test"})
+      conditionValueString = {"test"})
   public static record StringEqualToSinBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.STRING, conditionValueString = {"test1", "test2"})
+      conditionValueString = {"test1", "test2"})
   public static record StringEqualToMulBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.STRING, conditionValueString = {"test"},
+      conditionValueString = {"test"},
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record StringEqualToWithDisplayStringSinBean(@Nullable String value,
       String condValue, String condEqualDisplay) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.STRING, conditionValueString = {"test1", "test2"},
+      conditionValueString = {"test1", "test2"},
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record StringEqualToWithDisplayStringMulBean(@Nullable String value,
       String condValue, String[] condEqualDisplay) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.STRING,
-      conditionValueString = {"test"})
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueString = {"test"})
   public static record StringNotEqualToSinBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.STRING,
-      conditionValueString = {"test1", "test2"})
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueString = {"test1", "test2"})
   public static record StringNotEqualToMulBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.STRING,
-      conditionValueString = {"test"},
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueString = {"test"},
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record StringNotEqualToWithDisplayStringSinBean(@Nullable String value,
       String condValue, String condEqualDisplay) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.STRING,
-      conditionValueString = {"test1", "test2"},
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueString = {"test1", "test2"},
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record StringNotEqualToWithDisplayStringMulBean(@Nullable String value,
       String condValue, String[] condEqualDisplay) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.PATTERN, conditionValuePatternRegexp = ".*test.*")
+      conditionValuePatternRegexp = ".*test.*")
   public static record PatternEqualToBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.PATTERN, conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternRegexp = ".*test.*",
       conditionValuePatternDescription = "notExistBean.test")
   public static record PatternEqualToWithDescNonResolvedBean(@Nullable String value,
       String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.PATTERN, conditionValuePatternRegexp = ".*test.*",
-      conditionValuePatternDescription = "bean.test")
+      conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternDescription = "embeddedParameter")
   public static record PatternEqualToWithDescResolvedBean(@Nullable String value,
       String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.PATTERN,
-      conditionValuePatternRegexp = ".*test.*")
+      conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternDescription = "bean.test")
+  public static record PatternEqualToWithItemNameKeyDescBean(@Nullable String value,
+      String condValue) {}
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValuePatternRegexp = ".*test.*")
   public static record PatternNotEqualToBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.PATTERN,
-      conditionValuePatternRegexp = ".*test.*",
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValuePatternRegexp = ".*test.*",
       conditionValuePatternDescription = "notExistBean.test")
   public static record PatternNotEqualToWithDescNonResolvedBean(@Nullable String value,
       String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.PATTERN,
-      conditionValuePatternRegexp = ".*test.*", conditionValuePatternDescription = "bean.test")
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternDescription = "embeddedParameter")
   public static record PatternNotEqualToWithDescResolvedBean(@Nullable String value,
       String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual")
   public static record PropertyPathEqualToSinBean(@Nullable String value, String condValue,
       String condEqual) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
+      conditionValuePropertyPath = "condEqual")
+  public static record PropertyPathEqualToHiddenBean(@Nullable String value, String condValue,
+      String condEqual) implements ItemContainer {
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("condEqual").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO,
+      conditionValuePropertyPath = "condEqual")
+  public static record PropertyPathNotEqualToHiddenBean(@Nullable String value,
+      String condValue, String condEqual) implements ItemContainer {
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("condEqual").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionValuePropertyPath = "condEqual")
   public static record PropertyPathEqualToMulBean(@Nullable String value, String condValue,
       String[] condEqual) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual",
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record PropertyPathEqualToWithDisplayStringSinBean(@Nullable String value,
@@ -644,7 +915,6 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual",
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record PropertyPathEqualToWithDisplayStringMulBean(@Nullable String value,
@@ -653,7 +923,6 @@ public class ValidateWhenValidatorMessageTest {
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionOperator = ConditionOperator.NOT_EQUAL_TO,
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual")
   public static record PropertyPathNotEqualToSinBean(@Nullable String value, String condValue,
       String condEqual) {}
@@ -661,7 +930,6 @@ public class ValidateWhenValidatorMessageTest {
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionOperator = ConditionOperator.NOT_EQUAL_TO,
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual")
   public static record PropertyPathNotEqualToMulBean(@Nullable String value, String condValue,
       String[] condEqual) {}
@@ -669,7 +937,6 @@ public class ValidateWhenValidatorMessageTest {
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionOperator = ConditionOperator.NOT_EQUAL_TO,
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual",
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record PropertyPathNotEqualToWithDisplayStringSinBean(@Nullable String value,
@@ -678,7 +945,6 @@ public class ValidateWhenValidatorMessageTest {
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionOperator = ConditionOperator.NOT_EQUAL_TO,
-      conditionValue = ConditionValue.VALUE_OF_PROPERTY_PATH,
       conditionValuePropertyPath = "condEqual",
       conditionValueDisplayStringPropertyPath = "condEqualDisplay")
   public static record PropertyPathNotEqualToWithDisplayStringMulBean(@Nullable String value,
@@ -686,27 +952,27 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NULL)
+      conditionValueState = ConditionValueState.NULL)
   public static record NullEqualToBean(@Nullable String value, @Nullable String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.NULL)
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueState = ConditionValueState.NULL)
   public static record NullNotEqualToBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NOT_NULL)
+      conditionValueState = ConditionValueState.NOT_NULL)
   public static record NotNullEqualToBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValue = ConditionValue.NOT_NULL)
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValueState = ConditionValueState.NOT_NULL)
   public static record NotNullNotEqualToBean(@Nullable String value, @Nullable String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.EMPTY, oppositeWhenConditionNotSatisfied = true)
+      conditionValueState = ConditionValueState.EMPTY, oppositeWhenConditionNotSatisfied = true)
   public static record EmptyWhenConditionNotSatisfiedBean(@Nullable String value,
       @Nullable String condValue) {}
 

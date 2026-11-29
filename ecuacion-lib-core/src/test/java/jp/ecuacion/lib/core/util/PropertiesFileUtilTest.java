@@ -47,6 +47,62 @@ public class PropertiesFileUtilTest {
   }
 
   // -------------------------------------------------------------------------
+  // null locale
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("null locale is treated as LocaleUtil#getFallbackLocale()")
+  class NullLocale {
+
+    // jp.ecuacion.locale.use-root is not set in the tests,
+    // so the fallback locale is the JVM default locale.
+    // PERSON=John in messages_lib-core-test.properties, PERSON=Hans in the _de file.
+    // KEY_IN_MSG=Hi, #{messages:PERSON}. exists only in the file without a locale.
+
+    @Test
+    @DisplayName("properties file is selected with the fallback locale")
+    void fileSelection() {
+      Locale prev = Locale.getDefault();
+      try {
+        Locale.setDefault(Locale.GERMAN);
+        assertThat(PropertiesFileUtil.getMessage((Locale) null, "PERSON")).isEqualTo("Hans");
+        assertThat(PropertiesFileUtil.getMessage("PERSON")).isEqualTo("Hans");
+        // Locale.ROOT selects the file without a locale
+        assertThat(PropertiesFileUtil.getMessage(Locale.ROOT, "PERSON")).isEqualTo("John");
+      } finally {
+        Locale.setDefault(prev);
+      }
+    }
+
+    @Test
+    @DisplayName("#{...} references are resolved with the fallback locale")
+    void crossReference() {
+      Locale prev = Locale.getDefault();
+      try {
+        Locale.setDefault(Locale.GERMAN);
+        assertThat(PropertiesFileUtil.getMessage((Locale) null, "KEY_IN_MSG"))
+            .isEqualTo("Hi, Hans.");
+        assertThat(PropertiesFileUtil.getMessage(Locale.ROOT, "KEY_IN_MSG"))
+            .isEqualTo("Hi, John.");
+      } finally {
+        Locale.setDefault(prev);
+      }
+    }
+
+    @Test
+    @DisplayName("application.properties is not affected")
+    void application() {
+      Locale prev = Locale.getDefault();
+      try {
+        Locale.setDefault(Locale.GERMAN);
+        assertThat(PropertiesFileUtil.getApplication("TEST_KEY")).isEqualTo("TEST_APP");
+      } finally {
+        Locale.setDefault(prev);
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // application.properties
   // -------------------------------------------------------------------------
 

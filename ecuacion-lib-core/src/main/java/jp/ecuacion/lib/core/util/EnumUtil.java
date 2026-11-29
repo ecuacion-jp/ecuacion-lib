@@ -86,26 +86,24 @@ public class EnumUtil {
   /**
    * Returns true if the argument code exists in the enum class.
    *
-   * <p>It returns {@code false} when {@code code} is {@code null},
-   *     since {@code null} is not a code of any enum value.</p>
-   * 
+   * <p>{@code null} code returns false: null is not a code of any enum value. Programming and
+   * configuration mistakes are not hidden: {@code null} enumClass throws {@link
+   * NullPointerException}, a non-enum class throws {@link IllegalArgumentException}, and an enum
+   * without {@code getCode()} / {@code getDisplayName(Locale)} throws {@link RuntimeException},
+   * the same as {@link #getEnumInfo(Class)}.</p>
+   *
    * @param <T> any enum class
    * @param enumClass enum class
-   * @param code code, may be {@code null}
-   * @return {@code true} if the code exists in the enum class
+   * @param code code
+   * @return true if the code exists in the enum class
    */
   public static <T> boolean hasEnumFromCode(Class<@NonNull T> enumClass, @Nullable String code) {
-    if (code == null) {
-      return false;
+    for (EnumValueInfo<T> enumValue : getEnumInfo(enumClass).valueList) {
+      if (enumValue.getCode().equals(code)) {
+        return true;
+      }
     }
-
-    try {
-      T anEnum = getEnumFromCode(enumClass, code);
-      return anEnum != null;
-
-    } catch (RuntimeException ex) {
-      return false;
-    }
+    return false;
   }
 
   /**
@@ -137,6 +135,21 @@ public class EnumUtil {
    * 
    * <p>You can use only 1 option from the above. you cannot use multiple options at once. 
    *     "|" is the separator of values.</p>
+   *
+   * <p>Option keys are accepted both in lower camel case ({@code including})
+   *     and in upper snake case ({@code INCLUDING}). An unsupported option key
+   *     (like a misspelled one) throws {@link IllegalArgumentException}.
+   *     Empty segments (like a trailing comma in {@code "including=VALUE_A,"})
+   *     and {@code null} / {@code ""} as {@code optionsString} are ignored.</p>
+   *
+   * @param <T> any enum
+   * @param enumClass enum class
+   * @param locale locale of the display names, may be {@code null}
+   *     which is treated as {@link LocaleUtil#getFallbackLocale()}
+   * @param optionsString options, may be {@code null}
+   * @return list of pairs of a code and a display name
+   * @throws IllegalArgumentException when an unsupported option key is specified,
+   *     or the value of an option is not specified
    */
   public static <T> List<String[]> getListForHtmlSelect(Class<@NonNull T> enumClass,
       @Nullable Locale locale, @Nullable String optionsString) {
@@ -147,14 +160,23 @@ public class EnumUtil {
     // Create the map which stores optionKey, optionValue
     Map<String, String> optionMap = new HashMap<>();
     for (String option : options) {
+      // Empty segments (like a trailing comma) are ignored
+      // since an option string is often built conditionally in templates.
+      if (option.isEmpty()) {
+        continue;
+      }
+
       String[] parts = option.split("=", -1);
       String optionKey = parts[0];
       String optionValue = parts.length == 1 ? null : parts[1];
 
-      // Store the only keys contained in ListForHtmlSelectOptionEnum to the Map
-      if (ListForHtmlSelectOptionEnum.getNameSet().contains(optionKey)) {
-        optionMap.put(optionKey, optionValue);
+      if (!ListForHtmlSelectOptionEnum.getNameSet().contains(optionKey)) {
+        throw new IllegalArgumentException("The option key is not supported: '" + optionKey
+            + "'. Supported keys: " + ListForHtmlSelectOptionEnum.getLowerCamelNames()
+            + " (upper snake case like 'INCLUDING' is also accepted)");
       }
+
+      optionMap.put(optionKey, optionValue);
     }
 
     if (optionMap.size() > 1) {
@@ -213,7 +235,8 @@ public class EnumUtil {
   }
 
   /**
-   * Returns enum class info. {@code Locale.ROOT} is used for display name of the enum.
+   * Returns enum class info. {@link LocaleUtil#getFallbackLocale()} is used
+   *     for display name of the enum.
    * 
    * @param <T> any enum
    * @param enumClass enum class
@@ -228,13 +251,14 @@ public class EnumUtil {
    * 
    * @param <T> any enum
    * @param enumClass enum class
-   * @param locale locale
+   * @param locale locale of the display names, may be {@code null}
+   *     which is treated as {@link LocaleUtil#getFallbackLocale()}
    * @return EnumClassInfo 
    */
   public static <T> EnumUtil.EnumClassInfo<T> getEnumInfo(Class<@NonNull T> enumClass,
       @Nullable Locale locale) {
     Objects.requireNonNull(enumClass);
-    locale = locale == null ? Locale.ROOT : locale;
+    locale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
 
     List<EnumUtil.EnumValueInfo<T>> valueList = new ArrayList<>();
     String enumClassName = enumClass.getSimpleName();
@@ -284,6 +308,11 @@ public class EnumUtil {
       }
 
       return rtnSet;
+    }
+
+    static String getLowerCamelNames() {
+      return StringUtil.getCsvWithSpace(Arrays.stream(ListForHtmlSelectOptionEnum.values())
+          .map(anEnum -> StringUtil.getLowerCamelFromSnake(anEnum.name())).toList());
     }
   }
 

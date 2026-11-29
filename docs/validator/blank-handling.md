@@ -1,9 +1,22 @@
-# Handling of Empty Strings in ecuacion-lib Validators
+# Handling of null and Empty Strings in ecuacion-lib Validators
 
 ## Overview
 
-The validators in `ecuacion-lib-validation` treat empty strings (`""`) as **valid** (i.e., no validation error occurs).
-This is a different design from the Jakarta Validation standard.
+The validators in `ecuacion-lib-validation` follow these rules for empty values (`null` and `""`).
+
+| Validator | Empty values (`null` / `""`) |
+| --- | --- |
+| Validators that check the format or the value itself (`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.) | **valid** |
+| Conditional validators (`@XxxWhen`) that check the value itself (`@TrueWhen` / `@FalseWhen`, `@PatternWhen`, `@StringWhen`, `@ValueOfPropertyPathWhen` and their `Not` counterparts) | **valid** (both when the condition is satisfied and when the opposite is validated) |
+| Validators whose purpose is to check emptiness (`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`, `@AllOrNoneEmpty`, etc.) | validated as their purpose |
+
+To require a value, combine the validator with `@NotEmpty` (or `@NotEmptyWhen` / `@NotNullWhen` with the same condition for the conditional validators).
+
+On the condition side of the conditional validators, `null` and `""` are evaluated as ordinary values
+(see [Condition Side of Conditional Validators](#condition-side-of-conditional-validators)).
+
+Treating `""` as valid is a different design from the Jakarta Validation standard.
+The reasons are described below.
 
 ---
 
@@ -55,20 +68,38 @@ Treating empty strings as valid lets you handle both situations through combinat
 
 ---
 
-## Validators That Treat Empty Strings as Valid
+## Conditional Validators (@XxxWhen)
 
-The custom validators of `ecuacion-lib-validation` treat empty strings as valid
-(`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.).
+The conditional validators (`@XxxWhen`) that validate the value itself treat empty values (`null` and `""`) as valid in the same way:
+`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.
+This applies both when the condition is satisfied and when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
+`@TrueWhen` / `@FalseWhen` treat `null` as valid in the same way as `@AssertTrue` / `@AssertFalse` of Jakarta Validation.
 
-However, among the conditional validators (`@XxxWhen`), the ones that validate the value itself
-handle empty values (`null` and `""`) differently from one validator to another
-when the condition is satisfied.
+To require a value while the condition is satisfied, combine the validator with `@NotEmptyWhen` with the same condition
+(`@NotNullWhen` for `@TrueWhen` / `@FalseWhen`).
+An empty input then gets the "required" message instead of a message like "must be one of ...".
 
-| Validator | Empty values (`null` / `""`) |
-| --- | --- |
-| `@PatternWhen` / `@StringWhen` | invalid |
-| `@NotPatternWhen` / `@NotStringWhen` | valid |
-| `@ValueOfPropertyPathWhen` | valid when equal to the compared value (`null` and `""` are compared as different values) |
-| `@NotValueOfPropertyPathWhen` | valid when different from the compared value |
+```java
+@StringWhen(propertyPath = "accountType", string = {"ADMIN", "OPERATOR"},
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+@NotEmptyWhen(propertyPath = "accountType",
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+```
 
 `@NotEmptyWhen` / `@EmptyWhen` and the like are not included here, since their purpose is to check whether the value is empty.
+
+---
+
+## Condition Side of Conditional Validators
+
+The rules above are for the validated values.
+On the condition side of the conditional validators (`conditionPropertyPath`), `null` and `""` are **not** treated specially,
+and they are evaluated as ordinary values.
+The condition is not an input check but decides whether the validation runs, so the reasons above do not apply.
+
+- `conditionValueString`: `null` and `""` are compared as ordinary values.
+- `conditionValueBoolean`: `null` is neither `true` nor `false`.
+- `conditionValuePatternRegexp`: `null` does not match any regular expression, and `""` is matched as it is.
+
+To make an empty value a condition, specify it explicitly with `conditionValueState = NULL` / `EMPTY`.
+To skip the validation when the condition value is empty, add the condition `conditionValueState = NOT_EMPTY` to `conditions`.

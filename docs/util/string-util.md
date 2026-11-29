@@ -53,13 +53,11 @@ StringUtil.toNumberWithGroupingSeparators("1234567.50", Locale.GERMANY); // "1.2
 ```
 
 Without a locale, the grouping separator is always `,` and the decimal separator is `.`, regardless of the default locale.
+Unlike the general rule for an omitted locale ([`LocaleUtil.getFallbackLocale()` is used](locale-util.md)), `Locale.ROOT` is used on purpose so that the result does not change with the runtime environment.
 With a locale, the grouping separator and the decimal separator of that locale are used.
 
 Both integers and decimals are supported, with no limit on the number of digits.
 The digits after the decimal point are kept as they are in the input (not rounded).
-
-The former `toCurrencyFormat` is deprecated.
-Since it depends on the default locale and supports integers (within the range of `int`) only, use `toNumberWithGroupingSeparators` instead.
 
 ---
 
@@ -84,6 +82,11 @@ StringUtil.getSeparatedValuesString(items, ", ", "[", "]");
 ```
 
 Overloads that take an array (`String[]`) as an argument have the same signature.
+
+Passing `null` as the delimiter or the surrounding characters, or including a `null` element, results in a `NullPointerException`
+(a `null` element is not joined as an empty string like `StringUtils#join` does, since it would hide missing data).
+Pass `""` when no delimiter or surrounding characters are needed, and when a `null` element should be treated as empty,
+convert it explicitly before calling (like `x == null ? "" : x`). The same applies to `getCsv` / `getCsvWithSpace`.
 
 ### CSV
 

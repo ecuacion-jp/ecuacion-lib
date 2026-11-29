@@ -18,7 +18,6 @@ package jp.ecuacion.lib.validation.constraints;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -35,29 +34,21 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
    * <p>{@code @Nullable} on the parameter is for Eclipse null analysis compatibility;
    *     see package {@link jp.ecuacion.lib.validation.constraints} for details.</p>
    */
-  // conditionValue() is deprecated but still forwarded here for backward compatibility;
-  // this is the intended internal use, not user misuse.
-  @SuppressWarnings("removal")
   @Override
   public void initialize(@Nullable NotPatternWhen annotation) {
     Objects.requireNonNull(annotation);
     super.initialize(annotation.message(), annotation.propertyPath(),
-        annotation.conditionPropertyPath(), annotation.conditionValue(),
-        annotation.conditionOperator(), annotation.conditionValueString(),
-        annotation.conditionValuePatternRegexp(), annotation.conditionValuePropertyPath(),
-        annotation.conditionValueBoolean(), annotation.conditionValueState(),
-        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied()
-            || annotation.patternWhenConditionNotSatisfied());
+        annotation.conditionPropertyPath(), annotation.conditionOperator(),
+        annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
+        annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
+        annotation.conditionValueState(), annotation.conditions(),
+        annotation.oppositeWhenConditionNotSatisfied());
 
     this.regexp = annotation.regexp();
   }
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (StringUtil.isObjectNullOrEmpty(valueOfField)) {
-      return true;
-    }
-
     if (!(valueOfField instanceof String s)) {
       throw new RuntimeException("The data type of propertyPath must be String.");
     }
@@ -65,7 +56,13 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
     Pattern p = Pattern.compile(regexp);
     Matcher m = p.matcher(s);
 
-    return !m.find();
+    // full match, in the same way as @Pattern and @PatternWithDescription
+    return !m.matches();
+  }
+
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
   }
 
 }

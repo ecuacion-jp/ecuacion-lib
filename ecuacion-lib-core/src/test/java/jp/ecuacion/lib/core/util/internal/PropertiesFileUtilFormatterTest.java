@@ -86,14 +86,17 @@ public class PropertiesFileUtilFormatterTest {
     }
 
     @Test
-    @DisplayName("null value in map: replaced with empty string")
+    @DisplayName("null value in map: placeholder is left as it is, as Hibernate Validator does")
     void nullValue() {
       Map<@NonNull String, @Nullable Object> map = new HashMap<>();
       map.put("val", null);
       assertThat(PropertiesFileUtilFormatter.formatWithNamedArgs("[{val}]", map, false))
-          .isEqualTo("[]");
-      assertThat(PropertiesFileUtilFormatter.formatWithNamedArgs("[{val}]", map, true))
-          .isEqualTo("[]");
+          .isEqualTo("[{val}]");
+      // escaped so that MessageFormat afterwards does not fail and shows it as it is
+      String formatted = PropertiesFileUtilFormatter.formatWithNamedArgs("{0}: [{val}]", map, true);
+      assertThat(formatted).isEqualTo("{0}: ['{val}']");
+      assertThat(PropertiesFileUtilFormatter.formatWithArgs(null, formatted,
+          new Object[] {"item"})).isEqualTo("item: [{val}]");
     }
 
     @Test

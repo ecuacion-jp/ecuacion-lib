@@ -79,20 +79,14 @@ public class ValidateWhenValidatorMessageParameterCreator
     result.put(ValidateWhenValidator.CONDITION_DESCRIPTION, conditionDescription);
 
     // oppositeWhenConditionNotSatisfied
-    // (message parameter: validatesWhenConditionNotSatisfiedDescription)
-    // Each When-validator annotation has "oppositeWhenConditionNotSatisfied" and
-    // a deprecated validator-specific parameter (like "falseWhenConditionNotSatisfied").
-    // Both end with "WhenConditionNotSatisfied", and the opposite is validated
-    // when either of them is true.
-    boolean bl = paramMap.entrySet().stream()
-        .filter(e -> e.getKey().endsWith("WhenConditionNotSatisfied"))
-        .anyMatch(e -> Boolean.TRUE.equals(e.getValue()));
+    // (message parameter: oppositeWhenConditionNotSatisfiedDescription)
+    boolean bl = Boolean.TRUE.equals(paramMap.get("oppositeWhenConditionNotSatisfied"));
 
-    String paramKey = ValidateWhenValidator.VALIDATES_WHEN_CONDITION_NOT_SATISFIED + "Description";
+    String paramKey = ValidateWhenValidator.OPPOSITE_WHEN_CONDITION_NOT_SATISFIED + "Description";
     if (bl) {
       result.put(paramKey,
           Arg.message(paramMap.get("annotation") + ".messagePart."
-              + ValidateWhenValidator.VALIDATES_WHEN_CONDITION_NOT_SATISFIED));
+              + ValidateWhenValidator.OPPOSITE_WHEN_CONDITION_NOT_SATISFIED));
     } else {
       result.put(paramKey, "");
     }
@@ -104,9 +98,9 @@ public class ValidateWhenValidatorMessageParameterCreator
    * Obtains conditions from {@code conditions} if it is set,
    *     or from {@code conditionPropertyPath} and other {@code condition*} parameters otherwise.
    *
-   * <p>paramMap carries the raw (possibly UNSPECIFIED) annotation attribute, not the validator's
-   *     resolved field, so {@code conditionValue} is resolved the same way
-   *     {@link ValidateWhenValidator#initialize} does.</p>
+   * <p>paramMap carries the raw annotation attributes, not the validator's resolved field,
+   *     so the condition value is resolved the same way {@link ValidateWhenValidator#initialize}
+   *     does.</p>
    */
   private List<@NonNull ConditionAttributes> getConditionAttributesList(
       Map<@NonNull String, @Nullable Object> paramMap) {
@@ -115,9 +109,9 @@ public class ValidateWhenValidatorMessageParameterCreator
     if (conditions != null && conditions.length > 0) {
       return Arrays.stream(conditions)
           .map(c -> new ConditionAttributes(c.propertyPath(),
-              ValidateWhenValidator.resolveConditionValue(ConditionValue.UNSPECIFIED,
-                  c.valueString(), c.valuePatternRegexp(), c.valuePropertyPath(),
-                  c.valueBoolean(), c.valueState()),
+              ValidateWhenValidator.resolveConditionValue(c.valueString(),
+                  c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(),
+                  c.valueState()),
               c.operator(), List.of(c.valueString()), c.valuePatternRegexp(),
               c.valuePatternDescription(), c.valuePropertyPath(),
               c.valueDisplayStringPropertyPath()))
@@ -131,8 +125,6 @@ public class ValidateWhenValidatorMessageParameterCreator
     String conditionValuePropertyPath = (String) Objects
         .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_PROPERTY_PATH));
     ConditionValue conditionValue = ValidateWhenValidator.resolveConditionValue(
-        (ConditionValue) Objects
-            .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE)),
         conditionValueString, conditionValuePatternRegexp, conditionValuePropertyPath,
         (boolean[]) Objects
             .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_BOOLEAN)),
@@ -165,46 +157,128 @@ public class ValidateWhenValidatorMessageParameterCreator
       ConditionAttributes condition, boolean isConjunctive) {
     ConditionValue conditionPtn = condition.conditionValue();
     Object displayStringOfConditionValueArg = "";
+    // The item name of conditionValuePropertyPath is shown instead of its value
+    // when the item is set to hideValue().
+    boolean showsItemName = false;
 
     if (conditionPtn == VALUE_OF_PROPERTY_PATH) {
-      Object values = PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
-
-      displayStringOfConditionValueArg =
-          displayStringCommon(cv, condition, Objects.requireNonNull(values));
-
-    } else if (conditionPtn == STRING) {
-      displayStringOfConditionValueArg =
-          displayStringCommon(cv, condition, condition.valueString().toArray(String[]::new));
-
-    } else if (conditionPtn == ConditionValue.PATTERN) {
-      String description = condition.valuePatternDescription();
-
-      if (description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL)
-          || description.isEmpty()) {
-        displayStringOfConditionValueArg = condition.valuePatternRegexp();
+      if (isValueHidden(cv, condition.valuePropertyPath())) {
+        showsItemName = true;
+        displayStringOfConditionValueArg = itemNameParam(cv, condition.valuePropertyPath());
 
       } else {
-        displayStringOfConditionValueArg = Arg.itemName(description);
+        Object values =
+            PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
+        displayStringOfConditionValueArg =
+            displayStringOfValues(cv, condition.valueDisplayStringPropertyPath(), values);
       }
+
+    } else if (conditionPtn == STRING) {
+      displayStringOfConditionValueArg = displayStringOfValues(cv,
+          condition.valueDisplayStringPropertyPath(),
+          condition.valueString().toArray(String[]::new));
+
+    } else if (conditionPtn == ConditionValue.PATTERN) {
+      // Resolved from ValidationMessagesPatternDescriptions in the same way as
+      // description of @PatternWithDescription.
+      String description = condition.valuePatternDescription();
+      displayStringOfConditionValueArg = PatternDescriptionParameter.of(
+          condition.valuePatternRegexp(),
+          description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL) ? ""
+              : description);
     }
 
     String propKey = COMMON_MESSAGE_PREFIX + ".messagePart."
         + StringUtil.getLowerCamelFromSnake(conditionPtn.toString()) + "."
+        + (showsItemName ? "itemName." : "")
         + StringUtil.getLowerCamelFromSnake(condition.operator().toString())
         + (isConjunctive ? ".conjunctive" : "");
     return Arg.message(propKey, displayStringOfConditionValueArg);
   }
 
-  private Arg displayStringCommon(ConstraintViolation<?> cv, ConditionAttributes condition,
-      Object values) {
-    String displayStringPp = condition.valueDisplayStringPropertyPath();
+  /**
+   * Returns the message parameter which describes the value of {@code valuePropertyPath}
+   *     of {@code @ValueOfPropertyPathWhen} / {@code @NotValueOfPropertyPathWhen}.
+   *
+   * <p>The value is shown in the same way as {@code conditionValuePropertyPath}:
+   *     the value of {@code valueDisplayStringPropertyPath} is shown instead when it is specified,
+   *     and the item name is shown instead when the item is set to {@code hideValue()}.</p>
+   *
+   * @param cv ConstraintViolation
+   * @param paramMap the attributes of the annotation
+   * @return the message parameter
+   */
+  protected Arg valueDescription(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap) {
+    String annotation = (String) Objects.requireNonNull(paramMap.get("annotation"));
+    String valuePropertyPath = (String) Objects.requireNonNull(paramMap.get("valuePropertyPath"));
 
+    if (isValueHidden(cv, valuePropertyPath)) {
+      return Arg.message(annotation + ".messagePart.value.itemName",
+          itemNameParam(cv, valuePropertyPath));
+    }
+
+    return valueDescription(cv, paramMap,
+        PropertyPathUtil.getValue(cv.getLeafBean(), valuePropertyPath));
+  }
+
+  /**
+   * Returns the message parameter which describes {@code values}, the values
+   *     the validated field is compared with, like the values of {@code string}
+   *     of {@code @StringWhen} / {@code @NotStringWhen}.
+   *
+   * <p>The values are shown in the same way as {@code conditionValueString}:
+   *     the value of {@code valueDisplayStringPropertyPath} is shown instead
+   *     when it is specified.</p>
+   *
+   * @param cv ConstraintViolation
+   * @param paramMap the attributes of the annotation
+   * @param values the values, an array or a single value
+   * @return the message parameter
+   */
+  protected Arg valueDescription(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap, @Nullable Object values) {
+    String annotation = (String) Objects.requireNonNull(paramMap.get("annotation"));
+    String displayStringPp =
+        (String) Objects.requireNonNull(paramMap.get("valueDisplayStringPropertyPath"));
+    return Arg.message(annotation + ".messagePart.value",
+        displayStringOfValues(cv, displayStringPp, values));
+  }
+
+  private boolean isValueHidden(ConstraintViolation<?> cv, String propertyPath) {
+    return !ItemUtil.resolveItem(cv, propertyPath).getShowsValue();
+  }
+
+  private ItemNameParam itemNameParam(ConstraintViolation<?> cv, String propertyPath) {
+    return new ItemNameParam(List.of(ItemUtil.resolveItem(cv, propertyPath)), cv.getRootBean());
+  }
+
+  /**
+   * Returns the display string of {@code values}, or of the value of
+   *     {@code displayStringPropertyPath} when it is not empty.
+   *
+   * <p>{@code null} values are shown as empty strings.</p>
+   *
+   * <p>The number of the display strings must be the same as the number of {@code values}
+   *     (one display string for each value, in the same order) or 1 (one display string
+   *     for all the values). Otherwise an exception is thrown, since it is a misconfiguration.
+   *     The order cannot be checked.</p>
+   */
+  private Arg displayStringOfValues(ConstraintViolation<?> cv, String displayStringPp,
+      @Nullable Object values) {
     Object displayStringObj = displayStringPp.isEmpty() ? values
-        : Objects.requireNonNull(PropertyPathUtil.getValue(cv.getLeafBean(), displayStringPp));
+        : PropertyPathUtil.getValue(cv.getLeafBean(), displayStringPp);
 
-    List<@NonNull String> displayStringList =
-        displayStringObj instanceof Object[] arr ? Arrays.stream(arr).map(Object::toString).toList()
-            : List.of(Objects.requireNonNull(displayStringObj).toString());
+    List<@NonNull String> displayStringList = toStringList(displayStringObj);
+
+    if (!displayStringPp.isEmpty()) {
+      int numOfValues = toStringList(values).size();
+      if (displayStringList.size() != 1 && displayStringList.size() != numOfValues) {
+        throw new RuntimeException("The number of the display strings in '" + displayStringPp
+            + "' (" + displayStringList.size() + ") must be 1 or the same as the number of "
+            + "the values (" + numOfValues + ").");
+      }
+    }
 
     Arg valueArg = displayStringPp.isEmpty()
         ? MessageUtil.formatValues(displayStringList.toArray(String[]::new))
@@ -213,6 +287,12 @@ public class ValidateWhenValidatorMessageParameterCreator
     return displayStringList.size() > 1
         ? Arg.message(COMMON_MESSAGE_PREFIX + ".messagePart.string.multiple", valueArg)
         : valueArg;
+  }
+
+  private static List<@NonNull String> toStringList(@Nullable Object obj) {
+    return obj instanceof Object[] arr
+        ? Arrays.stream(arr).map(v -> v == null ? "" : v.toString()).toList()
+        : List.of(obj == null ? "" : obj.toString());
   }
 
   /**

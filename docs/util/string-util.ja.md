@@ -52,11 +52,10 @@ StringUtil.toNumberWithGroupingSeparators("1234567.50", Locale.GERMANY); // "1.2
 ```
 
 ロケールを指定しない場合は、デフォルトロケールによらず、桁区切りは `,`、小数点は `.` になります。
+ロケールを省略したときの一般的なルール（[`LocaleUtil.getFallbackLocale()` を使う](locale-util.md)）とは異なり、実行環境によって結果が変わらないよう、あえて `Locale.ROOT` に固定しています。
 ロケールを指定すると、そのロケールの桁区切り・小数点を使います。
 
 整数・小数のどちらも扱え、桁数の上限はありません。小数点以下の桁数は入力のまま保持します（丸めません）。
-
-以前の `toCurrencyFormat` は非推奨です。デフォルトロケールに依存し、整数（`int` の範囲）しか扱えないため、`toNumberWithGroupingSeparators` を使用してください。
 
 ---
 
@@ -81,6 +80,11 @@ StringUtil.getSeparatedValuesString(items, ", ", "[", "]");
 ```
 
 配列（`String[]`）を引数に取るオーバーロードも同様のシグネチャで使用できます。
+
+区切り文字・囲み文字に `null` を渡したり、要素に `null` が含まれていたりすると `NullPointerException` になります
+（`StringUtils#join` のように `null` の要素を空文字として結合したりはしません。データの欠落に気づけなくなるためです）。
+区切り文字・囲み文字が不要な場合は `""` を渡し、`null` の要素を空として扱いたい場合は、呼び出す前に
+`x == null ? "" : x` のように明示的に変換してください。`getCsv` / `getCsvWithSpace` も同様です。
 
 ### CSV
 
