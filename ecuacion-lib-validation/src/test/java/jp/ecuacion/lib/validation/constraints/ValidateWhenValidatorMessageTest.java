@@ -248,14 +248,17 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new PatternEqualToWithDescNonResolvedBean(null, "test"),
             p2 + "matches the pattern: notExistBean.test"),
         Arguments.of(new PatternEqualToWithDescResolvedBean(null, "test"),
-            p2 + "matches the pattern: the string which contains 'test'"),
+            p2 + "matches the pattern: alphanumeric, \".\", \"-\" and \"_\""),
+        // a key of item_names is not resolved: description is not an item name
+        Arguments.of(new PatternEqualToWithItemNameKeyDescBean(null, "test"),
+            p2 + "matches the pattern: bean.test"),
         // PATTERN, NOT_EQUAL_TO
         Arguments.of(new PatternNotEqualToBean(null, "a"),
             p2 + "does not match the pattern: .*test.*"),
         Arguments.of(new PatternNotEqualToWithDescNonResolvedBean(null, "a"),
             p2 + "does not match the pattern: notExistBean.test"),
         Arguments.of(new PatternNotEqualToWithDescResolvedBean(null, "a"),
-            p2 + "does not match the pattern: the string which contains 'test'"),
+            p2 + "does not match the pattern: alphanumeric, \".\", \"-\" and \"_\""),
         // VALUE_OF_PROPERTY_PATH, EQUAL_TO: no displayString
         Arguments.of(new PropertyPathEqualToSinBean(null, "abc", "abc"), p2 + "is 'abc'"),
         Arguments.of(new PropertyPathEqualToMulBean(null, "abc", new String[]{"abc", "def"}),
@@ -590,8 +593,15 @@ public class ValidateWhenValidatorMessageTest {
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionValuePatternRegexp = ".*test.*",
-      conditionValuePatternDescription = "bean.test")
+      conditionValuePatternDescription = "embeddedParameter")
   public static record PatternEqualToWithDescResolvedBean(@Nullable String value,
+      String condValue) {}
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternDescription = "bean.test")
+  public static record PatternEqualToWithItemNameKeyDescBean(@Nullable String value,
       String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
@@ -608,7 +618,8 @@ public class ValidateWhenValidatorMessageTest {
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValuePatternRegexp = ".*test.*", conditionValuePatternDescription = "bean.test")
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO, conditionValuePatternRegexp = ".*test.*",
+      conditionValuePatternDescription = "embeddedParameter")
   public static record PatternNotEqualToWithDescResolvedBean(@Nullable String value,
       String condValue) {}
 

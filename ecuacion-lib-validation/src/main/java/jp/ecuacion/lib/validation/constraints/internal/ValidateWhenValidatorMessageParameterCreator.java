@@ -169,15 +169,13 @@ public class ValidateWhenValidatorMessageParameterCreator
           displayStringCommon(cv, condition, condition.valueString().toArray(String[]::new));
 
     } else if (conditionPtn == ConditionValue.PATTERN) {
+      // Resolved from ValidationMessagesPatternDescriptions in the same way as
+      // description of @PatternWithDescription.
       String description = condition.valuePatternDescription();
-
-      if (description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL)
-          || description.isEmpty()) {
-        displayStringOfConditionValueArg = condition.valuePatternRegexp();
-
-      } else {
-        displayStringOfConditionValueArg = Arg.itemName(description);
-      }
+      displayStringOfConditionValueArg = PatternDescriptionParameter.of(
+          condition.valuePatternRegexp(),
+          description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL) ? ""
+              : description);
     }
 
     String propKey = COMMON_MESSAGE_PREFIX + ".messagePart."

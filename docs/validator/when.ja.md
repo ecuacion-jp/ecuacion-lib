@@ -246,7 +246,11 @@ public class AccountSettingsForm { ... }
 
 `conditionValuePatternDescription` には、エラーメッセージに正規表現の代わりに表示する利用者向けの説明文を指定します。
 省略すると正規表現がそのまま表示されます（上の例なら「電話番号」が「^(070|080|090).*」に合致する場合は〜）。
-役割は `@PatternWithDescription` の `description` と同じです。
+役割は `@PatternWithDescription` の `description` と同じで、
+`ValidationMessagesPatternDescriptions.properties` に定義したキーを指定すると、ロケールに応じた説明文が表示されます。
+キーが存在しない場合は、指定した文字列がそのまま表示されます
+（[@PatternWithDescription](pattern-with-description.md) を参照）。
+`item_names.properties` のキーは使われません。
 
 `regexp` と同じく、破滅的バックトラッキングを起こしやすいパターンは避けてください
 （[@PatternWhen / @NotPatternWhen](#patternwhen--notpatternwhen) を参照）。

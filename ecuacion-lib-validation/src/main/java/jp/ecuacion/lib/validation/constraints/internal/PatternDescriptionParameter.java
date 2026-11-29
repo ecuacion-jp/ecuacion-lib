@@ -22,7 +22,8 @@ import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
  * Creates the message parameter that describes a regular expression.
  *
  * <p>It is used for {@code description} of {@code @PatternWithDescription},
- *     {@code @PatternWhen} and {@code @NotPatternWhen}.
+ *     {@code @PatternWhen} and {@code @NotPatternWhen}, and for
+ *     {@code conditionValuePatternDescription} of the {@code When} validators.
  *     When {@code description} is empty, the regular expression itself is used.
  *     Otherwise it is resolved from {@code ValidationMessagesPatternDescriptions.properties},
  *     and the specified string itself is used when the key does not exist.</p>
