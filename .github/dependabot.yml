@@ -13,3 +13,36 @@ updates:
           - "*"
     ignore:
       - dependency-name: "jp.ecuacion.*:*"
+
+  # Actions pinned by commit SHA (like codecov and ghaction-import-gpg) are updated
+  # together with their "# vX" comment.
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"                  # .github/workflows/*
+      - "/.github/actions/*" # composite actions
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 20 * *"
+      timezone: "Asia/Tokyo"
+    target-branch: "develop"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/docs"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 20 * *"
+      timezone: "Asia/Tokyo"
+    target-branch: "develop"
+    groups:
+      docs-dependencies:
+        patterns:
+          - "*"
+    ignore:
+      # MkDocs 2.0 drops the plugin system that mkdocs-static-i18n relies on.
+      - dependency-name: "mkdocs"
+        update-types:
+          - "version-update:semver-major"
