@@ -49,6 +49,12 @@ import org.jspecify.annotations.Nullable;
  *     but its feature is not used because it makes difficult to manage the number of 
  *     messages with the same string and so on. One ConstraintViolation 
  *     for one validator is easier to manipulate.</p>
+ *
+ * <p>The items a violation is linked to are the ones specified at {@code propertyPath}.
+ *     But when an implementation builds a violation with
+ *     {@code ConstraintViolationBuilder.addPropertyNode(...)}, the violation is linked only to
+ *     that property (like a value of {@code baselinePropertyPath} which has a wrong format).
+ *     See {@link jp.ecuacion.lib.core.util.ItemUtil#getItemPropertyPaths}.</p>
  */
 public abstract class ClassValidator<A extends Annotation, T>
     extends MultiplePropertyPathsValidator<A, T> implements ConstraintValidator<A, T> {

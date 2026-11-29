@@ -18,14 +18,12 @@ package jp.ecuacion.lib.core.jakartavalidation.internal;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.metadata.ConstraintDescriptor;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import jp.ecuacion.lib.core.item.Item;
-import jp.ecuacion.lib.core.jakartavalidation.constraints.MultiplePropertyPathsValidator;
 import jp.ecuacion.lib.core.util.ItemUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
 import jp.ecuacion.lib.core.util.StringUtil;
@@ -42,7 +40,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  *   <li>{@code itemList} expands a single violation into multiple property paths
- *       for {@code MultiplePropertyPathsValidator} (class- / method-level validators).</li>
+ *       for {@code MultiplePropertyPathsValidator} (class- / method-level validators).
+ *       The property paths are decided by
+ *       {@link ItemUtil#getItemPropertyPaths(ConstraintViolation)}.</li>
  *   <li>{@code embeddedParamMap} is the constraint descriptor's attributes
  *       cleaned of {@code groups}, {@code message}, {@code payload},
  *       and augmented with {@code annotation}, {@code itemAttributes},
@@ -146,30 +146,16 @@ public class ConstraintViolationBean<T> {
     embeddedParamMap.remove("message");
     embeddedParamMap.remove("payload");
 
-    // validatorClass
-    Class<?> validatorClass = cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0);
-
-    boolean isMultiplePropertyPathsValidator =
-        MultiplePropertyPathsValidator.class.isAssignableFrom(validatorClass);
-
     // propertyPathList
-    String cvPp = cv.getPropertyPath() == null ? "" : cv.getPropertyPath().toString();
-    List<@NonNull String> ppList = null;
-    if (isMultiplePropertyPathsValidator) {
-      ppList = Arrays.stream((String[]) embeddedParamMap.get("propertyPath"))
-          .map(p -> ItemUtil.getFullPropertyPath(cv, p)).toList();
-
-    } else {
-      ppList = new ArrayList<>();
-      ppList.add(cvPp);
-    }
+    @NonNull
+    String[] ppArr = ItemUtil.getItemPropertyPaths(cv);
 
     ConstraintViolationBean<U> rtnCv = new ConstraintViolationBean<>(
         Objects.requireNonNull(Objects.requireNonNull(cv.getConstraintDescriptor()).getAnnotation())
             .annotationType().getName(),
         cv.getRootBean(), cv.getLeafBean(), cv.getInvalidValue(), cv.getMessageTemplate(),
         embeddedParamMap, cv.getPropertyPath().toString(), cv.getMessage(),
-        cv.getConstraintDescriptor(), ppList.toArray(String[]::new));
+        cv.getConstraintDescriptor(), ppArr);
 
     return rtnCv;
   }

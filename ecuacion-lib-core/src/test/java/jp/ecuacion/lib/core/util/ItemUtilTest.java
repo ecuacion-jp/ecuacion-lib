@@ -20,6 +20,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
+import jakarta.validation.constraints.NotNull;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
@@ -27,6 +29,8 @@ import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassAlwaysFalse;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.MethodAlwaysFalse;
+import jp.ecuacion.lib.core.jakartavalidation.constraintvalidator.CreateMultipleConstraintViolationsConstraintValidatorFactory;
+import jp.ecuacion.lib.core.jakartavalidation.internal.ConstraintViolationBean;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -383,6 +387,112 @@ public class ItemUtilTest {
 
       assertThat(item.getPropertyPath()).isEqualTo("child.name");
       assertThat(item.getItemNameKey()).isEqualTo("child.name");
+    }
+  }
+
+  @ClassAlwaysFalse(propertyPath = {"name", "code"})
+  static class CvTwoPaths {
+    @SuppressWarnings("unused")
+    private @Nullable String name;
+    @SuppressWarnings("unused")
+    private @Nullable String code;
+  }
+
+  static class CvTwoPathsRoot {
+    @SuppressWarnings("unused")
+    @Valid
+    private CvTwoPaths child = new CvTwoPaths();
+  }
+
+  static class CvFieldConstraint {
+    @SuppressWarnings("unused")
+    @NotNull
+    private @Nullable String name;
+  }
+
+  /*
+   * Validates with CreateMultipleConstraintViolationsConstraintValidatorFactory,
+   * whose validators build a violation for each propertyPath with addPropertyNode(...).
+   */
+  private static List<ConstraintViolation<?>> violationsWithDesignatedProperties(Object bean) {
+    return Validation.byDefaultProvider().configure()
+        .constraintValidatorFactory(new CreateMultipleConstraintViolationsConstraintValidatorFactory())
+        .buildValidatorFactory().getValidator().validate(bean).stream()
+        .<ConstraintViolation<?>>map(cv -> cv)
+        .sorted(Comparator.comparing(cv -> cv.getPropertyPath().toString())).toList();
+  }
+
+  @Nested
+  @DisplayName("getItemPropertyPaths")
+  class GetItemPropertyPaths {
+
+    @Test
+    @DisplayName("class constraint at the root bean: propertyPath attribute")
+    void classConstraintAtRoot() {
+      ConstraintViolation<?> cv = violationOf(new CvTwoPaths(), ClassAlwaysFalse.class);
+
+      assertThat(ItemUtil.getItemPropertyPaths(cv)).containsExactly("name", "code");
+    }
+
+    @Test
+    @DisplayName("class constraint at a nested bean: propertyPath attribute prefixed with the path")
+    void classConstraintAtNestedBean() {
+      ConstraintViolation<?> cv = violationOf(new CvTwoPathsRoot(), ClassAlwaysFalse.class);
+
+      assertThat(ItemUtil.getItemPropertyPaths(cv)).containsExactly("child.name", "child.code");
+    }
+
+    @Test
+    @DisplayName("method constraint: propertyPath attribute prefixed with the path to the bean")
+    void methodConstraint() {
+      ConstraintViolation<?> cv = violationOf(new CvRoot(), MethodAlwaysFalse.class);
+
+      assertThat(ItemUtil.getItemPropertyPaths(cv)).containsExactly("child.name");
+    }
+
+    @Test
+    @DisplayName("field constraint: the propertyPath of the violation")
+    void fieldConstraint() {
+      ConstraintViolation<?> cv = violationOf(new CvFieldConstraint(), NotNull.class);
+
+      assertThat(ItemUtil.getItemPropertyPaths(cv)).containsExactly("name");
+    }
+
+    @Test
+    @DisplayName("property designated by a class validator at the root bean: only that property")
+    void designatedPropertyAtRoot() {
+      List<ConstraintViolation<?>> cvs = violationsWithDesignatedProperties(new CvTwoPaths());
+
+      assertThat(cvs).hasSize(2);
+      assertThat(ItemUtil.getItemPropertyPaths(cvs.get(0))).containsExactly("code");
+      assertThat(ItemUtil.getItemPropertyPaths(cvs.get(1))).containsExactly("name");
+    }
+
+    @Test
+    @DisplayName("property designated by a class validator at a nested bean: only that property")
+    void designatedPropertyAtNestedBean() {
+      List<ConstraintViolation<?>> cvs = violationsWithDesignatedProperties(new CvTwoPathsRoot());
+
+      assertThat(cvs).hasSize(2);
+      assertThat(ItemUtil.getItemPropertyPaths(cvs.get(0))).containsExactly("child.code");
+      assertThat(ItemUtil.getItemPropertyPaths(cvs.get(1))).containsExactly("child.name");
+
+      // ConstraintViolationBean (used to build messages) links the violation to the same item
+      assertThat(ConstraintViolationBean.createConstraintViolationBean(cvs.get(0)).getItemList())
+          .extracting(Item::getPropertyPath).containsExactly("child.code");
+    }
+
+    @Test
+    @DisplayName("getFullPropertyPath: the base is the bean even when a property is designated")
+    void fullPropertyPathWithDesignatedProperty() {
+      ConstraintViolation<?> cvAtRoot = violationsWithDesignatedProperties(new CvTwoPaths()).get(0);
+      ConstraintViolation<?> cvAtNested =
+          violationsWithDesignatedProperties(new CvTwoPathsRoot()).get(0);
+
+      assertThat(ItemUtil.getFullPropertyPath(cvAtRoot, "name")).isEqualTo("name");
+      assertThat(ItemUtil.getFullPropertyPath(cvAtNested, "name")).isEqualTo("child.name");
+      assertThat(ItemUtil.resolveItem(cvAtNested, "name").getItemNameKey())
+          .isEqualTo("child.name");
     }
   }
 

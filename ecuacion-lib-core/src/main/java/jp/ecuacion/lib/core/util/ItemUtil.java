@@ -16,12 +16,16 @@
 package jp.ecuacion.lib.core.util;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ElementKind;
+import jakarta.validation.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
 import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
+import jp.ecuacion.lib.core.jakartavalidation.constraints.MultiplePropertyPathsValidator;
 import jp.ecuacion.lib.core.util.PropertyPathUtil.ElementOfCollectionCannotBeObtainedException;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
@@ -134,14 +138,79 @@ public class ItemUtil {
    */
   public static String getFullPropertyPath(ConstraintViolation<?> cv, String propertyPath) {
     String cvPp = cv.getPropertyPath() == null ? "" : cv.getPropertyPath().toString();
-    boolean isClassValidator = ClassValidator.class.isAssignableFrom(
-        cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
 
     // Base differs class from method.
-    int lastDotPos = PropertyPathUtil.maskBracketContents(cvPp).lastIndexOf('.');
-    String cvPpBase = isClassValidator ? cvPp
-        : (lastDotPos >= 0 ? cvPp.substring(0, lastDotPos) : "");
+    // For a constraint placed at a class, cvPp refers to the bean unless the validator
+    // designated a property (see isPropertyDesignatedByClassValidator).
+    String cvPpBase = isClassValidator(cv) && !isPropertyDesignatedByClassValidator(cv) ? cvPp
+        : getParentPath(cvPp);
     return (StringUtils.isEmpty(cvPpBase) ? "" : cvPpBase + ".") + propertyPath;
+  }
+
+  /**
+   * Returns the property paths, relative to the root bean of {@code cv},
+   *     of the items {@code cv} is linked to.
+   *
+   * <p>The items are decided as follows:</p>
+   *
+   * <ul>
+   * <li>A constraint placed at a class whose validator extends {@link ClassValidator}:
+   *     the {@code propertyPath} attribute of the annotation, converted by
+   *     {@link #getFullPropertyPath(ConstraintViolation, String)}.
+   *     But when the validator designated a property by
+   *     {@code ConstraintViolationBuilder.addPropertyNode(...)}, only that property
+   *     ({@code cv.getPropertyPath()} itself) is used.
+   *     It allows a validator to link a violation to one of the properties,
+   *     like a value of {@code baselinePropertyPath} which cannot be converted.</li>
+   * <li>Other constraints with {@code propertyPath} attribute (like the ones placed at a method)
+   *     : the {@code propertyPath} attribute, converted in the same way.</li>
+   * <li>The others (like a constraint placed at a field): {@code cv.getPropertyPath()}.</li>
+   * </ul>
+   *
+   * @param cv ConstraintViolation
+   * @return property paths relative to the root bean
+   */
+  public static @NonNull String[] getItemPropertyPaths(ConstraintViolation<?> cv) {
+    String cvPp = cv.getPropertyPath() == null ? "" : cv.getPropertyPath().toString();
+    boolean isMultiplePropertyPathsValidator = MultiplePropertyPathsValidator.class
+        .isAssignableFrom(cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
+
+    if (!isMultiplePropertyPathsValidator || isPropertyDesignatedByClassValidator(cv)) {
+      return new @NonNull String[] {cvPp};
+    }
+
+    Object annotationPropertyPaths =
+        cv.getConstraintDescriptor().getAttributes().get("propertyPath");
+    return Arrays.stream((String[]) Objects.requireNonNull(annotationPropertyPaths))
+        .map(p -> getFullPropertyPath(cv, p)).toArray(String[]::new);
+  }
+
+  private static boolean isClassValidator(ConstraintViolation<?> cv) {
+    return ClassValidator.class.isAssignableFrom(
+        cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
+  }
+
+  /*
+   * For a constraint placed at a class, the last node of cv.getPropertyPath() is a BEAN node
+   * (which refers to the bean the constraint is placed on).
+   * It becomes a PROPERTY node only when the validator added it by addPropertyNode(...).
+   */
+  private static boolean isPropertyDesignatedByClassValidator(ConstraintViolation<?> cv) {
+    if (!isClassValidator(cv) || cv.getPropertyPath() == null) {
+      return false;
+    }
+
+    Path.Node lastNode = null;
+    for (Path.Node node : cv.getPropertyPath()) {
+      lastNode = node;
+    }
+
+    return lastNode != null && lastNode.getKind() == ElementKind.PROPERTY;
+  }
+
+  private static String getParentPath(String path) {
+    int lastDotPos = PropertyPathUtil.maskBracketContents(path).lastIndexOf('.');
+    return lastDotPos >= 0 ? path.substring(0, lastDotPos) : "";
   }
 
   /**
