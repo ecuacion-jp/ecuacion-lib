@@ -135,6 +135,20 @@ public class EnumUtil {
    * 
    * <p>You can use only 1 option from the above. you cannot use multiple options at once. 
    *     "|" is the separator of values.</p>
+   *
+   * <p>Option keys are accepted both in lower camel case ({@code including})
+   *     and in upper snake case ({@code INCLUDING}). An unsupported option key
+   *     (like a misspelled one) throws {@link IllegalArgumentException}.
+   *     Empty segments (like a trailing comma in {@code "including=VALUE_A,"})
+   *     and {@code null} / {@code ""} as {@code optionsString} are ignored.</p>
+   *
+   * @param <T> any enum
+   * @param enumClass enum class
+   * @param locale locale of the display names, {@code Locale.ROOT} is used when {@code null}
+   * @param optionsString options, may be {@code null}
+   * @return list of pairs of a code and a display name
+   * @throws IllegalArgumentException when an unsupported option key is specified,
+   *     or the value of an option is not specified
    */
   public static <T> List<String[]> getListForHtmlSelect(Class<@NonNull T> enumClass,
       @Nullable Locale locale, @Nullable String optionsString) {
@@ -145,14 +159,23 @@ public class EnumUtil {
     // Create the map which stores optionKey, optionValue
     Map<String, String> optionMap = new HashMap<>();
     for (String option : options) {
+      // Empty segments (like a trailing comma) are ignored
+      // since an option string is often built conditionally in templates.
+      if (option.isEmpty()) {
+        continue;
+      }
+
       String[] parts = option.split("=", -1);
       String optionKey = parts[0];
       String optionValue = parts.length == 1 ? null : parts[1];
 
-      // Store the only keys contained in ListForHtmlSelectOptionEnum to the Map
-      if (ListForHtmlSelectOptionEnum.getNameSet().contains(optionKey)) {
-        optionMap.put(optionKey, optionValue);
+      if (!ListForHtmlSelectOptionEnum.getNameSet().contains(optionKey)) {
+        throw new IllegalArgumentException("The option key is not supported: '" + optionKey
+            + "'. Supported keys: " + ListForHtmlSelectOptionEnum.getLowerCamelNames()
+            + " (upper snake case like 'INCLUDING' is also accepted)");
       }
+
+      optionMap.put(optionKey, optionValue);
     }
 
     if (optionMap.size() > 1) {
@@ -282,6 +305,11 @@ public class EnumUtil {
       }
 
       return rtnSet;
+    }
+
+    static String getLowerCamelNames() {
+      return StringUtil.getCsvWithSpace(Arrays.stream(ListForHtmlSelectOptionEnum.values())
+          .map(anEnum -> StringUtil.getLowerCamelFromSnake(anEnum.name())).toList());
     }
   }
 

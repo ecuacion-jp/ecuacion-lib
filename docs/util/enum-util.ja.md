@@ -71,6 +71,10 @@ List<String[]> items = EnumUtil.getListForHtmlSelect(
 | `firstCharOfCodeGreaterThanOrEqualTo=X` | コードの先頭文字が X 以上 | `firstCharOfCodeGreaterThanOrEqualTo=2` |
 
 オプションは1種類のみ指定可能です。複数指定するとエラーになります。
+オプション名は `including` のほか `INCLUDING` のような大文字スネークケースでも指定できます。
+上記以外のオプション名（スペルミスなど）を指定すると、`IllegalArgumentException` になります
+（エラーにせず無視すると、全要素が返ってきて誤りに気づきにくいため）。
+オプション文字列が `null` / `""` の場合や、末尾のカンマのような空の区切りは無視します（テンプレートで条件付きで組み立てることが多いため）。
 
 ```java
 // ACTIVE のみ

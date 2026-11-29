@@ -71,6 +71,10 @@ to narrow down the elements to statuses at or above (or at or below) a certain l
 | `firstCharOfCodeGreaterThanOrEqualTo=X` | Only elements where the first character of code is X or greater | `firstCharOfCodeGreaterThanOrEqualTo=2` |
 
 Only one option can be specified at a time. Specifying multiple options results in an error.
+Option names can also be written in upper snake case like `INCLUDING`.
+An option name other than the above (like a misspelled one) results in an `IllegalArgumentException`
+(if it were ignored, all the elements would be returned and the mistake would be hard to notice).
+A `null` / `""` option string and empty segments like a trailing comma are ignored, since option strings are often built conditionally in templates.
 
 ```java
 // Only ACTIVE
