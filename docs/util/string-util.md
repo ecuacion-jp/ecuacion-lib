@@ -82,6 +82,11 @@ StringUtil.getSeparatedValuesString(items, ", ", "[", "]");
 
 Overloads that take an array (`String[]`) as an argument have the same signature.
 
+Passing `null` as the delimiter or the surrounding characters, or including a `null` element, results in a `NullPointerException`
+(a `null` element is not joined as an empty string like `StringUtils#join` does, since it would hide missing data).
+Pass `""` when no delimiter or surrounding characters are needed, and when a `null` element should be treated as empty,
+convert it explicitly before calling (like `x == null ? "" : x`). The same applies to `getCsv` / `getCsvWithSpace`.
+
 ### CSV
 
 ```java

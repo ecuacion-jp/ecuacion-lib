@@ -80,6 +80,11 @@ StringUtil.getSeparatedValuesString(items, ", ", "[", "]");
 
 配列（`String[]`）を引数に取るオーバーロードも同様のシグネチャで使用できます。
 
+区切り文字・囲み文字に `null` を渡したり、要素に `null` が含まれていたりすると `NullPointerException` になります
+（`StringUtils#join` のように `null` の要素を空文字として結合したりはしません。データの欠落に気づけなくなるためです）。
+区切り文字・囲み文字が不要な場合は `""` を渡し、`null` の要素を空として扱いたい場合は、呼び出す前に
+`x == null ? "" : x` のように明示的に変換してください。`getCsv` / `getCsvWithSpace` も同様です。
+
 ### CSV
 
 ```java
