@@ -164,6 +164,12 @@ public class ApplicationForm { ... }
 public class AccountSettingsForm { ... }
 ```
 
+エラーメッセージには `valuePropertyPath` の値が表示されます（「〜場合は「管理者」にしてください」）。
+`valueDisplayStringPropertyPath` を指定すると、[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--条件値の表示名)
+と同じく、代わりにそのフィールドの値が表示されます（画面ではラベルを表示しているコード値の場合などに使います）。
+`valuePropertyPath` のフィールドが `hideValue()` されている場合（パスワードなど）は、値の代わりに項目名が表示されます
+（「〜場合は「新しいパスワード」と同じ値にしてください」。[Item](../item/item.md) を参照）。
+
 ---
 
 ## 条件値の指定
@@ -276,6 +282,9 @@ public class AccountSettingsForm { ... }
     conditionValuePropertyPath = "applicationDate"
 )
 ```
+
+エラーメッセージには、別のフィールドの値が表示されます。
+別のフィールドが `hideValue()` されている場合（パスワードなど）は、代わりに項目名が表示されます（[Item](../item/item.md) を参照）。
 
 ---
 

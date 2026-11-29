@@ -53,6 +53,14 @@ password must have a size between 8 and 20. (input: (hidden))
 
 The default is to show the value (`showsValue = true`).
 
+The value is also hidden when the field is compared by another field: when it is specified as `valuePropertyPath` of
+`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` or as `conditionValuePropertyPath` of the conditional validators,
+the error message shows its item name instead of its value.
+
+```
+'confirm password' needs to be the same value as 'password' when 'change password' is ON.
+```
+
 ### itemNameKey()
 
 For details, see [ItemNameKey](item-name-key.md).

@@ -157,16 +157,26 @@ public class ValidateWhenValidatorMessageParameterCreator
       ConditionAttributes condition, boolean isConjunctive) {
     ConditionValue conditionPtn = condition.conditionValue();
     Object displayStringOfConditionValueArg = "";
+    // The item name of conditionValuePropertyPath is shown instead of its value
+    // when the item is set to hideValue().
+    boolean showsItemName = false;
 
     if (conditionPtn == VALUE_OF_PROPERTY_PATH) {
-      Object values = PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
+      if (isValueHidden(cv, condition.valuePropertyPath())) {
+        showsItemName = true;
+        displayStringOfConditionValueArg = itemNameParam(cv, condition.valuePropertyPath());
 
-      displayStringOfConditionValueArg =
-          displayStringCommon(cv, condition, Objects.requireNonNull(values));
+      } else {
+        Object values =
+            PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
+        displayStringOfConditionValueArg =
+            displayStringOfValues(cv, condition.valueDisplayStringPropertyPath(), values);
+      }
 
     } else if (conditionPtn == STRING) {
-      displayStringOfConditionValueArg =
-          displayStringCommon(cv, condition, condition.valueString().toArray(String[]::new));
+      displayStringOfConditionValueArg = displayStringOfValues(cv,
+          condition.valueDisplayStringPropertyPath(),
+          condition.valueString().toArray(String[]::new));
 
     } else if (conditionPtn == ConditionValue.PATTERN) {
       // Resolved from ValidationMessagesPatternDescriptions in the same way as
@@ -180,21 +190,63 @@ public class ValidateWhenValidatorMessageParameterCreator
 
     String propKey = COMMON_MESSAGE_PREFIX + ".messagePart."
         + StringUtil.getLowerCamelFromSnake(conditionPtn.toString()) + "."
+        + (showsItemName ? "itemName." : "")
         + StringUtil.getLowerCamelFromSnake(condition.operator().toString())
         + (isConjunctive ? ".conjunctive" : "");
     return Arg.message(propKey, displayStringOfConditionValueArg);
   }
 
-  private Arg displayStringCommon(ConstraintViolation<?> cv, ConditionAttributes condition,
-      Object values) {
-    String displayStringPp = condition.valueDisplayStringPropertyPath();
+  /**
+   * Returns the message parameter which describes the value of {@code valuePropertyPath}
+   *     of {@code @ValueOfPropertyPathWhen} / {@code @NotValueOfPropertyPathWhen}.
+   *
+   * <p>The value is shown in the same way as {@code conditionValuePropertyPath}:
+   *     the value of {@code valueDisplayStringPropertyPath} is shown instead when it is specified,
+   *     and the item name is shown instead when the item is set to {@code hideValue()}.</p>
+   *
+   * @param cv ConstraintViolation
+   * @param paramMap the attributes of the annotation
+   * @return the message parameter
+   */
+  protected Arg valueDescription(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap) {
+    String annotation = (String) Objects.requireNonNull(paramMap.get("annotation"));
+    String valuePropertyPath = (String) Objects.requireNonNull(paramMap.get("valuePropertyPath"));
+    String displayStringPp =
+        (String) Objects.requireNonNull(paramMap.get("valueDisplayStringPropertyPath"));
 
+    if (isValueHidden(cv, valuePropertyPath)) {
+      return Arg.message(annotation + ".messagePart.value.itemName",
+          itemNameParam(cv, valuePropertyPath));
+    }
+
+    Object values = PropertyPathUtil.getValue(cv.getLeafBean(), valuePropertyPath);
+    return Arg.message(annotation + ".messagePart.value",
+        displayStringOfValues(cv, displayStringPp, values));
+  }
+
+  private boolean isValueHidden(ConstraintViolation<?> cv, String propertyPath) {
+    return !ItemUtil.resolveItem(cv, propertyPath).getShowsValue();
+  }
+
+  private ItemNameParam itemNameParam(ConstraintViolation<?> cv, String propertyPath) {
+    return new ItemNameParam(List.of(ItemUtil.resolveItem(cv, propertyPath)), cv.getRootBean());
+  }
+
+  /**
+   * Returns the display string of {@code values}, or of the value of
+   *     {@code displayStringPropertyPath} when it is not empty.
+   *
+   * <p>{@code null} values are shown as empty strings.</p>
+   */
+  private Arg displayStringOfValues(ConstraintViolation<?> cv, String displayStringPp,
+      @Nullable Object values) {
     Object displayStringObj = displayStringPp.isEmpty() ? values
-        : Objects.requireNonNull(PropertyPathUtil.getValue(cv.getLeafBean(), displayStringPp));
+        : PropertyPathUtil.getValue(cv.getLeafBean(), displayStringPp);
 
-    List<@NonNull String> displayStringList =
-        displayStringObj instanceof Object[] arr ? Arrays.stream(arr).map(Object::toString).toList()
-            : List.of(Objects.requireNonNull(displayStringObj).toString());
+    List<@NonNull String> displayStringList = displayStringObj instanceof Object[] arr
+        ? Arrays.stream(arr).map(v -> v == null ? "" : v.toString()).toList()
+        : List.of(displayStringObj == null ? "" : displayStringObj.toString());
 
     Arg valueArg = displayStringPp.isEmpty()
         ? MessageUtil.formatValues(displayStringList.toArray(String[]::new))
