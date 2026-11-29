@@ -50,4 +50,9 @@ public class FalseWhenValidator extends ValidateWhenValidator<FalseWhen, Object>
     return Boolean.FALSE.equals(valueOfField);
   }
 
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
+  }
+
 }
