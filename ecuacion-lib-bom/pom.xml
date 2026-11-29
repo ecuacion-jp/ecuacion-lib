@@ -52,7 +52,7 @@
 		<org.glassfish.expressly.expressly.version>6.0.0</org.glassfish.expressly.expressly.version>
 		<!-- jakarta validation -->
 		<jakarta.validation.jakarta.validation-api.version>3.1.1</jakarta.validation.jakarta.validation-api.version>
-		<org.hibernate.validator.hibernate-validator.version>9.1.6.Final</org.hibernate.validator.hibernate-validator.version>
+		<org.hibernate.validator.hibernate-validator.version>9.2.0.Final</org.hibernate.validator.hibernate-validator.version>
 		<!-- apache commons -->
 		<org.apache.commons.commons-lang3.version>3.22.0</org.apache.commons.commons-lang3.version>
 	</properties>
