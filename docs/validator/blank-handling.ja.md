@@ -1,9 +1,19 @@
-# ecuacion-libのvalidatorにおける空文字の扱い
+# ecuacion-libのvalidatorにおけるnull・空文字の扱い
 
 ## 概要
 
-`ecuacion-lib-validation` のバリデータは、空文字（`""`）を **valid** として扱います（＝validation エラーにならない）。
-これは Jakarta Validation 標準とは異なる設計です。
+`ecuacion-lib-validation` のバリデータは、空の値（`null` と `""`）を次のルールで扱います。
+
+| バリデータ | 空の値（`null` / `""`） |
+| --- | --- |
+| 形式や値そのものを検証するバリデータ（`@PatternWithDescription`、`@IntegerString`、`@LessThan` など） | **valid** |
+| 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するもの（`@PatternWhen`、`@StringWhen`、`@ValueOfPropertyPathWhen` と、それぞれの `Not` 版） | **valid**（条件を満たすときも、反対を検証するときも） |
+| `@TrueWhen` / `@FalseWhen` | 条件を満たすとき、`null` は `true` でも `false` でもないため **invalid** |
+| 空かどうかを検証することが目的のバリデータ（`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`、`@AllOrNoneEmpty` など） | 目的どおりに検証する |
+
+入力を必須にしたい場合は、`@NotEmpty`（条件付きバリデータなら、同じ条件の `@NotEmptyWhen`）を組み合わせてください。
+
+`""` を valid として扱うのは、Jakarta Validation 標準とは異なる設計です。理由は以下のとおりです。
 
 ---
 
@@ -55,10 +65,7 @@ private String code;  // "" → @Size の違反、null → valid
 
 ---
 
-## 空文字を valid として扱うバリデータ
-
-`ecuacion-lib-validation` の独自バリデータは、空文字を valid として扱います
-（`@PatternWithDescription`、`@IntegerString`、`@LessThan` など）。
+## 条件付きバリデータ（@XxxWhen）
 
 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものも、同じく空の値（`null` と `""`）を valid として扱います。
 対象は `@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` です。

@@ -1,9 +1,20 @@
-# Handling of Empty Strings in ecuacion-lib Validators
+# Handling of null and Empty Strings in ecuacion-lib Validators
 
 ## Overview
 
-The validators in `ecuacion-lib-validation` treat empty strings (`""`) as **valid** (i.e., no validation error occurs).
-This is a different design from the Jakarta Validation standard.
+The validators in `ecuacion-lib-validation` follow these rules for empty values (`null` and `""`).
+
+| Validator | Empty values (`null` / `""`) |
+| --- | --- |
+| Validators that check the format or the value itself (`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.) | **valid** |
+| Conditional validators (`@XxxWhen`) that check the value itself (`@PatternWhen`, `@StringWhen`, `@ValueOfPropertyPathWhen` and their `Not` counterparts) | **valid** (both when the condition is satisfied and when the opposite is validated) |
+| `@TrueWhen` / `@FalseWhen` | `null` is **invalid** when the condition is satisfied, since it is neither `true` nor `false` |
+| Validators whose purpose is to check emptiness (`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`, `@AllOrNoneEmpty`, etc.) | validated as their purpose |
+
+To require a value, combine the validator with `@NotEmpty` (or `@NotEmptyWhen` with the same condition for the conditional validators).
+
+Treating `""` as valid is a different design from the Jakarta Validation standard.
+The reasons are described below.
 
 ---
 
@@ -55,10 +66,7 @@ Treating empty strings as valid lets you handle both situations through combinat
 
 ---
 
-## Validators That Treat Empty Strings as Valid
-
-The custom validators of `ecuacion-lib-validation` treat empty strings as valid
-(`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.).
+## Conditional Validators (@XxxWhen)
 
 The conditional validators (`@XxxWhen`) that validate the value itself treat empty values (`null` and `""`) as valid in the same way:
 `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.

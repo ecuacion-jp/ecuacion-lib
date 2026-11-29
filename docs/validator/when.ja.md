@@ -70,7 +70,7 @@ When系アノテーションには、次のものがあります。`propertyPath
 `@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` は、
 空の値（`null` と `""`）を valid として扱います。`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
 入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen` を組み合わせてください
-（[空文字の扱い](blank-handling.md)を参照）。
+（[null・空文字の扱い](blank-handling.md)を参照）。
 
 ### 使用例
 
