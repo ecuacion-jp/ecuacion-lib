@@ -249,7 +249,11 @@ The `conditionPropertyPath` field must be a string.
 
 `conditionValuePatternDescription` specifies a user-facing description to display in error messages instead of the regular expression.
 If omitted, the regular expression is displayed as-is (in the example above, "When 'phone number' matches '^(070|080|090).*' ...").
-It plays the same role as `description` of `@PatternWithDescription`.
+It plays the same role as `description` of `@PatternWithDescription`:
+you can also specify a key defined in `ValidationMessagesPatternDescriptions.properties`
+to show a localized description, and the specified string itself is displayed when the key does not exist
+(see [@PatternWithDescription](pattern-with-description.md)).
+Keys in `item_names.properties` are not used.
 
 As with `regexp`, avoid patterns prone to catastrophic backtracking
 (see [@PatternWhen / @NotPatternWhen](#patternwhen--notpatternwhen)).

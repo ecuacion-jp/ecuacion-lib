@@ -110,6 +110,14 @@ public @interface FalseWhen {
 
   /**
    * Specifies description for condition regular expression.
+   *
+   * <p>It is shown in the error message instead of {@code conditionValuePatternRegexp}.
+   *     It is resolved as a key of {@code ValidationMessagesPatternDescriptions.properties}
+   *     in the same way as {@code description} of {@link PatternWithDescription},
+   *     and the specified string itself is shown when the key does not exist.
+   *     When it is empty, {@code conditionValuePatternRegexp} itself is shown.</p>
+   *
+   * @return description
    */
   String conditionValuePatternDescription() default "";
 
