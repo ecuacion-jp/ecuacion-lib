@@ -46,14 +46,13 @@
 		<org.eclipse.angus.angus-mail.version>2.0.5</org.eclipse.angus.angus-mail.version>
 		<org.slf4j.slf4j-api.version>2.0.20</org.slf4j.slf4j-api.version>
 		<tools.jackson.core.jackson-databind.version>3.3.0</tools.jackson.core.jackson-databind.version>
-		<!-- jakarta-el -->
-		<org.glassfish.jakarta.el.version>4.0.2</org.glassfish.jakarta.el.version>
+		<!-- jakarta-el: API and its implementation (Eclipse Expressly, the successor of
+		     org.glassfish:jakarta.el). hibernate-validator 9.1.6.Final+ requires Jakarta EL 6.0. -->
+		<jakarta.el.jakarta.el-api.version>6.0.1</jakarta.el.jakarta.el-api.version>
+		<org.glassfish.expressly.expressly.version>6.0.0</org.glassfish.expressly.expressly.version>
 		<!-- jakarta validation -->
 		<jakarta.validation.jakarta.validation-api.version>3.1.1</jakarta.validation.jakarta.validation-api.version>
-		<!-- Held at 9.1.5.Final until 16.5.0: 9.1.6.Final requires Jakarta EL 6.0, which needs the EL
-		     implementation above to be switched to org.glassfish.expressly:expressly (a breaking change
-		     for users of this BOM). Also excluded in .github/dependabot.yml. -->
-		<org.hibernate.validator.hibernate-validator.version>9.1.5.Final</org.hibernate.validator.hibernate-validator.version>
+		<org.hibernate.validator.hibernate-validator.version>9.1.6.Final</org.hibernate.validator.hibernate-validator.version>
 		<!-- apache commons -->
 		<org.apache.commons.commons-lang3.version>3.22.0</org.apache.commons.commons-lang3.version>
 	</properties>
@@ -87,9 +86,14 @@
 				<version>${tools.jackson.core.jackson-databind.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.glassfish</groupId>
-				<artifactId>jakarta.el</artifactId>
-				<version>${org.glassfish.jakarta.el.version}</version>
+				<groupId>jakarta.el</groupId>
+				<artifactId>jakarta.el-api</artifactId>
+				<version>${jakarta.el.jakarta.el-api.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.glassfish.expressly</groupId>
+				<artifactId>expressly</artifactId>
+				<version>${org.glassfish.expressly.expressly.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>jakarta.validation</groupId>

@@ -420,9 +420,11 @@ public class PropertiesFileUtilResolver {
           sb.append(tuple.getRight());
 
         } else {
-          sb.append(expressionFactory
+          // getValue is generic since Jakarta EL 6.0, so the type is given by the variable.
+          String value = expressionFactory
               .createValueExpression(elContext, "${" + tuple.getRight() + "}", String.class)
-              .getValue(elContext));
+              .getValue(elContext);
+          sb.append(value);
         }
       }
     }

@@ -44,6 +44,15 @@ boolean exists = EnumUtil.hasEnumFromCode(StatusEnum.class, "99"); // false
 
 コードが存在しない場合、`getEnumFromCode` は `RuntimeException` をスローします。
 
+`hasEnumFromCode` は、`code` に `null` を渡すと `false` を返します（`null` はどの enum 値のコードでもないため）。
+一方、プログラムや設定の誤りは隠さず、次の場合は例外をスローします（`getEnumInfo` と同じ）。
+
+| 場合 | 例外 |
+| ---- | ---- |
+| `enumClass` が `null` | `NullPointerException` |
+| `enumClass` が enum ではない | `IllegalArgumentException` |
+| enum に `getCode()` / `getDisplayName(Locale)` がない（[上記のフォーマット](#ecuacion-の各種モジュールにおける-enum-フォーマット)に従っていない） | `RuntimeException` |
+
 ---
 
 ## HTML の select 要素用リスト

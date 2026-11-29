@@ -119,8 +119,8 @@ ecuacion-lib と重複するモジュールのバージョンを ecuacion-lib �
 
 ## セットアップ
 
-`ecuacion-lib-core`・`ecuacion-lib-validation` は `hibernate-validator`・`jakarta.el`（validation
-機能を使う場合に必要）、`org.eclipse.angus:angus-mail`（`MailUtil` を使う場合に必要）に
+`ecuacion-lib-core`・`ecuacion-lib-validation` は `hibernate-validator`・Jakarta EL の実装 `org.glassfish.expressly:expressly`（validation
+機能を使う場合に必要。17.0.0 から、`org.glassfish:jakarta.el` の後継の Expressly を使います）、`org.eclipse.angus:angus-mail`（`MailUtil` を使う場合に必要）に
 `provided` スコープで依存しています。`provided` は推移的に伝播しないため、これらはアプリ側で明示的に追加する必要があります。これらのライブラリ、および `ecuacion-lib-xxx` 自体のバージョンをどこまで自動管理したいかによって、以下の2パターンがあります。
 
 ### パターン1: BOM をインポートせず、直接バージョンを指定する
@@ -139,8 +139,8 @@ ecuacion-lib と重複するモジュールのバージョンを ecuacion-lib �
     <version>（バージョン）</version>
 </dependency>
 <dependency>
-    <groupId>org.glassfish</groupId>
-    <artifactId>jakarta.el</artifactId>
+    <groupId>org.glassfish.expressly</groupId>
+    <artifactId>expressly</artifactId>
     <version>（バージョン）</version>
 </dependency>
 ```
@@ -175,15 +175,15 @@ ecuacion-lib と重複するモジュールのバージョンを ecuacion-lib �
         <artifactId>hibernate-validator</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.glassfish</groupId>
-        <artifactId>jakarta.el</artifactId>
+        <groupId>org.glassfish.expressly</groupId>
+        <artifactId>expressly</artifactId>
     </dependency>
 </dependencies>
 ```
 
 `ecuacion-lib-bom` は `ecuacion-lib-parent` を親 POM としており、BOM インポートは親の
 dependencyManagement も引き継ぐため、`ecuacion-lib-bom` だけをインポートすれば
-`ecuacion-lib-validation`・`hibernate-validator`・`jakarta.el` のいずれもバージョン指定が不要になります。`ecuacion-lib-parent` を別途インポートする必要はありません。
+`ecuacion-lib-validation`・`hibernate-validator`・`expressly` のいずれもバージョン指定が不要になります。`ecuacion-lib-parent` を別途インポートする必要はありません。
 
 !!! warning "Spring Boot アプリケーションで使う場合"
     `ecuacion-lib-bom` は `hibernate-validator` など、Spring Boot も管理している外部ライブラリのバージョンを固定します。

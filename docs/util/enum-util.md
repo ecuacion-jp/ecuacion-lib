@@ -43,6 +43,15 @@ boolean exists = EnumUtil.hasEnumFromCode(StatusEnum.class, "99"); // false
 
 If the code does not exist, `getEnumFromCode` throws a `RuntimeException`.
 
+`hasEnumFromCode` returns `false` when `null` is passed as `code` (`null` is not a code of any enum value).
+On the other hand, programming and configuration mistakes are not hidden: it throws an exception in the following cases (the same as `getEnumInfo`).
+
+| Case | Exception |
+| ---- | ---- |
+| `enumClass` is `null` | `NullPointerException` |
+| `enumClass` is not an enum | `IllegalArgumentException` |
+| The enum has no `getCode()` / `getDisplayName(Locale)` (it does not follow [the format above](#enum-format-in-ecuacion-modules)) | `RuntimeException` |
+
 ---
 
 ## List for HTML Select Elements
