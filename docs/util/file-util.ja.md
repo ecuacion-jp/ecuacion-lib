@@ -12,10 +12,26 @@
 パストラバーサルを防ぐため、2つ以上連続した `.` も `__dots__` に置換します。
 また、改行などの制御文字は除去します。
 
+さらに、結果がどの OS（Windows を含む）でもファイルとして保存でき、ディレクトリのパスと連結してもディレクトリ自身を指さないように、以下も変換します。変換は実行中の OS に関係なく常に行います。
+
+- Windows の予約デバイス名（`CON`, `PRN`, `AUX`, `NUL`, `COM0`〜`COM9`, `LPT0`〜`LPT9`、これらの上付き数字版、`CONIN$`, `CONOUT$`, `CLOCK$`）は、先頭に `_` を付けます。
+  最初の `.` より前の部分（末尾の空白は無視）が予約名と一致する場合（大文字小文字は区別しない）に予約名とみなします。`NUL`、`nul.txt`、`NUL .txt` などが該当します。
+  Windows ではこれらの名前はどのディレクトリでもデバイスを指し、例えば `NUL.txt` に書き込んだデータは黙って捨てられます。
+  `CONDITION.txt` のように予約名を一部に含むだけの名前は変換しません。
+- Windows が黙って取り除く末尾の `.` と空白は、1文字ずつ `__dot__`、`__space__` に置換します（`.` 単体は `__dot__` になります）。
+- 結果が空文字になる場合（制御文字だけの入力など）は `__empty__` を返します。
+
 ```java
 FileUtil.getFileSavableName("report: 2024/01/15");
 // → "report__colon__ 2024__slash__01__slash__15"
+
+FileUtil.getFileSavableName("NUL.txt");       // → "_NUL.txt"
+FileUtil.getFileSavableName("CONDITION.txt"); // → "CONDITION.txt"
+FileUtil.getFileSavableName("report.");       // → "report__dot__"
+FileUtil.getFileSavableName("");              // → "__empty__"
 ```
+
+置換後の文字列（`a__slash__b` など）を元から含む名前と区別できないため、変換は元に戻せません。
 
 ### パスの連結
 
