@@ -153,6 +153,11 @@ backtracking (e.g. nested quantifiers like `(a+)+`), which can make matching tak
 public class ApplicationForm { ... }
 ```
 
+The error message shows the values of `string` (`... needs to be one of 'BUSINESS', 'ENTERPRISE' when ...`).
+When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
+[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
+(useful when the values of `string` are codes whose labels are shown on the screen).
+
 #### @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
 
 ```java
@@ -396,4 +401,4 @@ in the same order as the condition values.
 To display a single display name summarizing all the condition values, you can also use a single value instead of an array.
 When the number of display names is neither the number of condition values nor 1, it is a misconfiguration and an exception is thrown
 when the error message is built (which display name corresponds to which value, that is, the order, cannot be checked).
-The same applies to `valueDisplayStringPropertyPath` of `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.
+The same applies to `valueDisplayStringPropertyPath` of `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` and `@StringWhen` / `@NotStringWhen`.

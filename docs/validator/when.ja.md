@@ -151,6 +151,10 @@ public class AddressForm { ... }
 public class ApplicationForm { ... }
 ```
 
+エラーメッセージには `string` の値が表示されます（「〜場合は「BUSINESS」、「ENTERPRISE」のいずれかにしてください」）。
+`valueDisplayStringPropertyPath` を指定すると、[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--条件値の表示名)
+と同じく、代わりにそのフィールドの値が表示されます（`string` の値が、画面ではラベルを表示しているコード値の場合などに使います）。
+
 #### @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
 
 ```java
@@ -387,4 +391,4 @@ public class AccountSettingsForm { ... }
 複数の条件値をまとめた表示名を 1 つだけ表示したい場合は、配列にせず 1 つの値にすることもできます。
 表示名の数が条件値の数とも 1 とも異なる場合は、設定の誤りとして、エラーメッセージを作るときに例外になります
 （表示名と条件値の対応、つまり順番まではチェックできません）。
-`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` の `valueDisplayStringPropertyPath` も同じです。
+`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`、`@StringWhen` / `@NotStringWhen` の `valueDisplayStringPropertyPath` も同じです。

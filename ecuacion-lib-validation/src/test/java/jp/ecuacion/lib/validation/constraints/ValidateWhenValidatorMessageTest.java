@@ -93,9 +93,9 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new FalseWhenTest(),
             "needs to be false when 'condition field' is ON"),
         Arguments.of(new StringWhenTest(),
-            "needs to be a specific value when 'condition field' is ON"),
+            "needs to be 'expected' when 'condition field' is ON"),
         Arguments.of(new NotStringWhenTest(),
-            "needs to not be a specific value when 'condition field' is ON"),
+            "needs to be other than 'forbidden' when 'condition field' is ON"),
         Arguments.of(new PatternWhenTest(),
             "needs to match the pattern \"\\d+\" when 'condition field' is ON"),
         Arguments.of(new NotPatternWhenTest(),
@@ -522,7 +522,96 @@ public class ValidateWhenValidatorMessageTest {
         // oppositeWhenConditionNotSatisfied
         Arguments.of(new ValueOfOppositeTest(),
             "needs to be 'abc' when 'condition field' is ON"
+                + ", and a different value when otherwise"),
+        // the values of string of @StringWhen / @NotStringWhen
+        Arguments.of(new StringWhenMultipleTest(),
+            "needs to be one of 'A', 'B'" + postfix),
+        Arguments.of(new NotStringWhenMultipleTest(),
+            "needs to be other than one of 'A', 'B'" + postfix),
+        Arguments.of(new StringWhenDisplayStringTest(),
+            "needs to be one of 'some value 1', 'some value 2'" + postfix),
+        Arguments.of(new StringWhenOneDisplayStringTest(),
+            "needs to be 'some value'" + postfix),
+        Arguments.of(new StringWhenOppositeTest(),
+            "needs to be 'A' when 'condition field' is ON"
                 + ", and a different value when otherwise"));
+  }
+
+  @Test
+  @DisplayName("the values of string of @StringWhen / @NotStringWhen are shown in Japanese")
+  void stringWhenInJapaneseTest() {
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new StringWhenMultipleTest()),
+        Locale.JAPANESE).get(0)).endsWith("場合は「A」、「B」のいずれかにしてください");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new NotStringWhenMultipleTest()),
+        Locale.JAPANESE).get(0)).endsWith("場合は「A」、「B」のいずれか以外にしてください");
+  }
+
+  @Test
+  @DisplayName("throws when the number of display strings of @StringWhen does not match")
+  void stringWhenNumberOfDisplayStringsMismatch() {
+    assertThatThrownBy(() -> getMessage(new StringWhenDisplayStringMismatchTest()))
+        .hasStackTraceContaining("The number of the display strings in 'fieldLabels' (3)"
+            + " must be 1 or the same as the number of the values (2).");
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"A", "B"},
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenMultipleTest {
+    private String field = "C";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("NotStringWhenTest")
+  @NotStringWhen(propertyPath = "field", string = {"A", "B"},
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class NotStringWhenMultipleTest {
+    private String field = "A";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"1", "2"},
+      valueDisplayStringPropertyPath = "fieldLabels",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenDisplayStringTest {
+    private String field = "3";
+    private String[] fieldLabels = {"value.from.item_names.1", "value.from.item_names.2"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"8", "9"},
+      valueDisplayStringPropertyPath = "fieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenOneDisplayStringTest {
+    private String field = "3";
+    private String fieldLabel = "value.from.enum_names";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"1", "2"},
+      valueDisplayStringPropertyPath = "fieldLabels",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenDisplayStringMismatchTest {
+    private String field = "3";
+    private String[] fieldLabels = {"a", "b", "c"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("StringWhenTest")
+  @StringWhen(propertyPath = "field", string = {"A"}, oppositeWhenConditionNotSatisfied = true,
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class StringWhenOppositeTest {
+    private String field = "C";
+    private boolean conditionField = true;
   }
 
   @Test

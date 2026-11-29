@@ -71,6 +71,26 @@ public @interface NotStringWhen {
   String[] string();
 
   /**
+   * Specifies the property path whose value is shown in the error message
+   *     instead of the values of {@code string}.
+   *
+   * <p>Use it when the values of {@code string} are not understandable for users,
+   *     like code values whose labels are shown on the screen.
+   *     The value is resolved as a key of {@code messages}, {@code item_names},
+   *     {@code enum_names} and {@code constants}, and is shown as it is
+   *     when the key does not exist.</p>
+   *
+   * <p>It can be an array holding multiple display strings. The number of the display strings
+   *     must be the same as the number of the values of {@code string}
+   *     (one display string for each value, in the same order), or 1 (one display string
+   *     for all the values).
+   *     Otherwise an exception is thrown when the error message is built.</p>
+   *
+   * @return property path
+   */
+  String valueDisplayStringPropertyPath() default "";
+
+  /**
    * Is a field, whose value determines whether the validation is executed or not.
    *
    * <p>Its name is {@code conditionPropertyPath}, not {@code conditionField}
