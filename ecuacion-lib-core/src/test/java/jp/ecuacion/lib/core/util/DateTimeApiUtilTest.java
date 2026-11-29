@@ -19,7 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -162,11 +164,13 @@ public class DateTimeApiUtilTest {
   }
 
   @Test
-  @DisplayName("getLocalDateTimeDisplayString(OffsetDateTime, null) uses system default zone")
+  @DisplayName("getLocalDateTimeDisplayString(OffsetDateTime, null) throws NullPointerException")
+  @SuppressWarnings({"null", "NullAway"})
   public void getLocalDateTimeDisplayString_offsetDateTime_nullZone() {
     OffsetDateTime dateTime =
         OffsetDateTime.of(LocalDateTime.of(2001, 1, 1, 1, 1, 1), ZoneOffset.UTC);
-    assertThat(DateTimeApiUtil.getLocalDateTimeDisplayString(dateTime, null)).isNotNull();
+    assertThatThrownBy(() -> DateTimeApiUtil.getLocalDateTimeDisplayString(dateTime, null))
+        .isInstanceOf(NullPointerException.class).hasMessage("zoneId");
   }
 
   @Test
@@ -178,11 +182,25 @@ public class DateTimeApiUtilTest {
   }
 
   @Test
-  @DisplayName("getOffsetDateTimeDisplayString(OffsetDateTime, null) uses system default zone")
+  @DisplayName("getOffsetDateTimeDisplayString(OffsetDateTime, null) throws NullPointerException")
+  @SuppressWarnings({"null", "NullAway"})
   public void getOffsetDateTimeDisplayString_nullZone() {
     OffsetDateTime dateTime =
         OffsetDateTime.of(LocalDateTime.of(2001, 1, 1, 1, 1, 1), ZoneOffset.UTC);
-    assertThat(DateTimeApiUtil.getOffsetDateTimeDisplayString(dateTime, null)).isNotNull();
+    assertThatThrownBy(() -> DateTimeApiUtil.getOffsetDateTimeDisplayString(dateTime, null))
+        .isInstanceOf(NullPointerException.class).hasMessage("zoneId");
+  }
+
+  @Test
+  @DisplayName("ZoneId.systemDefault() can be passed explicitly")
+  public void displayStringsWithSystemDefaultZone() {
+    OffsetDateTime dateTime =
+        OffsetDateTime.of(LocalDateTime.of(2001, 1, 1, 1, 1, 1), ZoneOffset.UTC);
+    assertThat(DateTimeApiUtil.getLocalDateTimeDisplayString(dateTime, ZoneId.systemDefault()))
+        .isEqualTo(dateTime.atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+    assertThat(DateTimeApiUtil.getOffsetDateTimeDisplayString(dateTime, ZoneId.systemDefault()))
+        .isNotEmpty();
   }
 
   @Test
