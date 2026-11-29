@@ -68,6 +68,10 @@ public @interface NotPatternWhen {
   /**
    * Specifies the regular expression that {@code propertyPath} must not match.
    *
+   * <p>The whole value is matched against it (full match), in the same way as
+   *     {@code @Pattern} and {@link PatternWithDescription}. To match a part of the value,
+   *     wrap it with {@code .*} (like {@code .*[0-9]+.*}).</p>
+   *
    * @return regular expression
    */
   String regexp();
@@ -132,6 +136,16 @@ public @interface NotPatternWhen {
    * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
    *     the value of conditionPropertyPath satisfies the regular expression.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
+   *
+   * <p>The whole value must match the regular expression (full match), in the same way as
+   *     {@code @Pattern}. To match a part of the value, wrap it with {@code .*}
+   *     (like {@code .*[0-9]+.*}).</p>
+   *
+   * <p>{@code null} and {@code ""} are evaluated as ordinary values:
+   *     {@code null} does not match any regular expression, and {@code ""} is matched as it is.
+   *     So with {@code NOT_EQUAL_TO}, the condition is satisfied when the value is {@code null}.
+   *     To skip the validation when the value is empty, add the condition
+   *     {@code conditionValueState = NOT_EMPTY} to {@code conditions}.</p>
    *
    * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
    *

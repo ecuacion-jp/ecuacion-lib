@@ -134,6 +134,9 @@ When `description` is specified, the error message shows it instead of the regul
 It is looked up in `ValidationMessagesPatternDescriptions.properties`, and the specified string itself is shown when the key does not exist.
 When it is omitted, the regular expression itself is shown.
 
+The whole value must match `regexp` (full match), in the same way as `@Pattern` and `@PatternWithDescription`.
+To match a part of the value, wrap it with `.*` (like `.*[0-9]+.*`).
+
 `regexp` is matched against a value that may come from end-user input. Avoid patterns prone to catastrophic
 backtracking (e.g. nested quantifiers like `(a+)+`), which can make matching take exponential time on a crafted input.
 
@@ -235,6 +238,11 @@ The `conditionPropertyPath` field must be a string.
 ### conditionValuePatternRegexp — Regular Expression
 
 The `conditionPropertyPath` field must be a string.
+The whole value must match the regular expression (full match). To match a part of the value, wrap it with `.*`.
+
+`null` and `""` are evaluated as ordinary values: `null` does not match any regular expression, and `""` is matched as it is.
+So with `conditionOperator = NOT_EQUAL_TO`, the condition is satisfied when the value is `null`
+(see [Handling of null and Empty Strings](blank-handling.md)).
 
 ```java
 // When phone is a mobile phone number, smsConsentAgreed must be true

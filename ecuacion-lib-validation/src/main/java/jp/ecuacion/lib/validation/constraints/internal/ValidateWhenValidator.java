@@ -371,23 +371,24 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     private boolean checkPattern(@Nullable Object valueOfConditionPropertyPath) {
+      // null and "" are evaluated as ordinary values, since the condition is not an input check
+      // but decides whether the validation runs (ADR-0023).
+      // null does not match any regular expression, and "" is matched as it is.
+      boolean satisfies;
+      if (valueOfConditionPropertyPath == null) {
+        satisfies = false;
 
-      // Condition is considered not to be satisfied when valueOfConditionPropertyPath is null or
-      // blank.
-      // If you want the condition to be satisfied, add one more validator with
-      // conditionValueState = EMPTY.
-      if (StringUtil.isObjectNullOrEmpty(valueOfConditionPropertyPath)) {
-        return false;
+      } else {
+        // datatype of valueOfConditionField must be String.
+        if (!(valueOfConditionPropertyPath instanceof String s)) {
+          throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+        }
+
+        // full match, in the same way as @Pattern and @PatternWithDescription
+        Matcher m = Objects.requireNonNull(compiledConditionValueRegexp).matcher(s);
+        satisfies = m.matches();
       }
 
-      // datatype of valueOfConditionField must be String.
-      if (!(valueOfConditionPropertyPath instanceof String s)) {
-        throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
-      }
-
-      Matcher m = Objects.requireNonNull(compiledConditionValueRegexp).matcher(s);
-
-      boolean satisfies = m.find();
       return (satisfies && conditionOperator == EQUAL_TO)
           || (!satisfies && conditionOperator == NOT_EQUAL_TO);
     }

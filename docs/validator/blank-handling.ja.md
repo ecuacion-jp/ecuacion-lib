@@ -12,6 +12,9 @@
 
 入力を必須にしたい場合は、`@NotEmpty`（条件付きバリデータなら、同じ条件の `@NotEmptyWhen` / `@NotNullWhen`）を組み合わせてください。
 
+条件付きバリデータの条件側では、`null` と `""` を通常の値として評価します
+（[条件付きバリデータの条件側](#条件付きバリデータの条件側)を参照）。
+
 `""` を valid として扱うのは、Jakarta Validation 標準とは異なる設計です。理由は以下のとおりです。
 
 ---
@@ -82,3 +85,18 @@ private String code;  // "" → @Size の違反、null → valid
 ```
 
 `@NotEmptyWhen` / `@EmptyWhen` などは、空かどうかを検証することが目的なので、ここには含みません。
+
+---
+
+## 条件付きバリデータの条件側
+
+ここまでのルールは、検証対象の値についてのものです。
+条件付きバリデータの条件側（`conditionPropertyPath`）では、`null` と `""` を特別扱い**せず**、通常の値として評価します。
+条件は入力値の検証ではなく、検証を行うかどうかを決めるものなので、上の理由は当てはまらないためです。
+
+- `conditionValueString`：`null` と `""` を通常の値として比べます。
+- `conditionValueBoolean`：`null` は `true` でも `false` でもありません。
+- `conditionValuePatternRegexp`：`null` はどの正規表現にも一致せず、`""` はそのまま正規表現と照合します。
+
+空の値を条件にしたい場合は、`conditionValueState = NULL` / `EMPTY` で明示してください。
+条件側の値が空のときは検証しないようにしたい場合は、`conditions` に `conditionValueState = NOT_EMPTY` の条件を追加してください。

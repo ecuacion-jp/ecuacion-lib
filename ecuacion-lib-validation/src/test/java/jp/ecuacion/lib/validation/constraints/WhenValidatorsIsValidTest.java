@@ -287,6 +287,12 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
+    @DisplayName("field matching only a part of the pattern fails (full match)")
+    void partialMatchFails() {
+      assertThat(validator.validate(new Bean("abc123", true))).hasSize(1);
+    }
+
+    @Test
     @DisplayName("null field passes (empty values are always valid)")
     void nullPasses() {
       assertThat(validator.validate(new Bean(null, true))).isEmpty();
@@ -321,6 +327,12 @@ public class WhenValidatorsIsValidTest {
     @DisplayName("field matching the pattern fails")
     void matchingFails() {
       assertThat(validator.validate(new Bean("123", true))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("field matching only a part of the pattern passes (full match)")
+    void partialMatchPasses() {
+      assertThat(validator.validate(new Bean("abc123", true))).isEmpty();
     }
 
     @Test
