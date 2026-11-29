@@ -79,14 +79,14 @@ public class ValidateWhenValidatorMessageParameterCreator
     result.put(ValidateWhenValidator.CONDITION_DESCRIPTION, conditionDescription);
 
     // oppositeWhenConditionNotSatisfied
-    // (message parameter: validatesWhenConditionNotSatisfiedDescription)
+    // (message parameter: oppositeWhenConditionNotSatisfiedDescription)
     boolean bl = Boolean.TRUE.equals(paramMap.get("oppositeWhenConditionNotSatisfied"));
 
-    String paramKey = ValidateWhenValidator.VALIDATES_WHEN_CONDITION_NOT_SATISFIED + "Description";
+    String paramKey = ValidateWhenValidator.OPPOSITE_WHEN_CONDITION_NOT_SATISFIED + "Description";
     if (bl) {
       result.put(paramKey,
           Arg.message(paramMap.get("annotation") + ".messagePart."
-              + ValidateWhenValidator.VALIDATES_WHEN_CONDITION_NOT_SATISFIED));
+              + ValidateWhenValidator.OPPOSITE_WHEN_CONDITION_NOT_SATISFIED));
     } else {
       result.put(paramKey, "");
     }
