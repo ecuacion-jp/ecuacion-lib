@@ -129,6 +129,12 @@ public class StringUtil {
    *     separator. Use {@link #toNumberWithGroupingSeparators(String, Locale)}
    *     to format it in the way of a specific locale.</p>
    *
+   * <p>Unlike the general rule of ecuacion-lib for an omitted locale
+   *     ({@link LocaleUtil#getFallbackLocale()}), {@code Locale.ROOT} is used on purpose,
+   *     so that the result never depends on the runtime environment.
+   *     (The former {@code toCurrencyFormat}, which depended on the default locale,
+   *     was replaced by this method for that reason.)</p>
+   *
    * <p>The number of digits after the decimal point is kept as it is in {@code number}
    *     (for example, {@code "1234.50"} results in {@code "1,234.50"}).</p>
    *

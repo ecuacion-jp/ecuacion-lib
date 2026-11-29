@@ -26,8 +26,10 @@ Java 標準の `ResourceBundle` をベースに、各種機能を追加してい
 `ValidationMessages` 系の3種類は引数の形式が他と異なります。
 詳細は [ValidationMessages](validation-messages.md) を参照してください。
 
-Locale 列に ✓ があるメソッドは、Locale 引数を省略するか `null` を渡した場合、`Locale.ROOT` として扱われます（`messages.properties` のようなロケールなしのファイルから取得します）。
-ただし、引数の数値・日付などのフォーマットには `LocaleUtil.getFallbackLocale()` のロケールが使われます。
+Locale 列に ✓ があるメソッドは、Locale 引数を省略するか `null` を渡した場合、`LocaleUtil.getFallbackLocale()` のロケールとして扱われます。
+ファイルの選択（`messages_ja.properties` など）、引数の数値・日付などのフォーマット、`#{...}` の参照の解決のすべてに使われます
+（[ロケール未指定時の扱い](../util/locale-util.md)）。
+ロケールなしのファイル（`messages.properties` など）から取得したい場合は、`Locale.ROOT` を明示的に渡してください。
 
 `hasXxx(...)` によるキーの存在確認は、ロケールなしのファイルに対して行います。
 ロケール付きのファイル（`messages_ja.properties` など）は、ロケールなしのファイルと同じキーを持つ前提です。
@@ -70,7 +72,7 @@ boolean exists = PropertiesFileUtil.hasConstant("common.app-name");
 // ロケールを指定して取得
 String msg = PropertiesFileUtil.getMessage(Locale.JAPANESE, "error.required");
 
-// ロケール指定なし（Locale.ROOT を使用）
+// ロケール指定なし（LocaleUtil.getFallbackLocale() を使用）
 String msg = PropertiesFileUtil.getMessage("error.required");
 
 // キーの存在確認
@@ -91,7 +93,7 @@ boolean exists = PropertiesFileUtil.hasMessage("error.required");
 // ロケール指定
 String msg = PropertiesFileUtil.getMessageWithItemName(Locale.JAPANESE, "error.required");
 
-// ロケール指定なし（Locale.ROOT を使用）
+// ロケール指定なし（LocaleUtil.getFallbackLocale() を使用）
 String msg = PropertiesFileUtil.getMessageWithItemName("error.required");
 
 boolean exists = PropertiesFileUtil.hasMessageWithItemName("error.required");
@@ -125,7 +127,7 @@ boolean exists = PropertiesFileUtil.hasMessageWithItemName("error.required");
 // ロケール指定
 String itemName = PropertiesFileUtil.getItemName(Locale.JAPANESE, "user.name");
 
-// ロケール指定なし（Locale.ROOT を使用）
+// ロケール指定なし（LocaleUtil.getFallbackLocale() を使用）
 String itemName = PropertiesFileUtil.getItemName("user.name");
 
 boolean exists = PropertiesFileUtil.hasItemName("user.name");
@@ -144,7 +146,7 @@ Enum 値のローカライズ済み表示名を格納するファイルです。
 // ロケール指定
 String enumName = PropertiesFileUtil.getEnumName(Locale.JAPANESE, "Status.ACTIVE");
 
-// ロケール指定なし（Locale.ROOT を使用）
+// ロケール指定なし（LocaleUtil.getFallbackLocale() を使用）
 String enumName = PropertiesFileUtil.getEnumName("Status.ACTIVE");
 
 boolean exists = PropertiesFileUtil.hasEnumName("Status.ACTIVE");

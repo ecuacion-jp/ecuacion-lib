@@ -106,7 +106,7 @@ public class ConstraintViolationBean<T> {
     this.constraintDescriptor = constraintDescriptor;
     // Pass annotation attributes so that ${...} EL expressions in the message
     // (like ${inclusive == true ? ...}) can be evaluated.
-    String msg = PropertiesFileUtil.getValidationMessage(Locale.ENGLISH,
+    String msg = PropertiesFileUtil.getValidationMessage(Locale.ROOT,
         messageTemplate.replace("{", "").replace("}", ""), new HashMap<>(embeddedParameterMap));
     this.message = msg;
     this.messageTemplate = messageTemplate;

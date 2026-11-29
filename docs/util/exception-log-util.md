@@ -7,7 +7,7 @@ You can use it when you want to build your own log output or error mail.
 Since the information about the original error is lost if logging itself fails, no exception is thrown because of the content of the passed exception or a failure in building messages.
 
 - When `null` is passed as `throwable`, `ExceptionLogUtil.NULL_THROWABLE_MESSAGE` (`(throwable argument is null)`) is output instead of the exception information.
-- `getErrLogString` and `getMessageAndStackTraceStringRecursively` treat a `null` `locale` as `Locale.ENGLISH`.
+- Since the strings are for log output, a `null` `locale` is treated as `Locale.ROOT` ([Handling of an Unspecified Locale](locale-util.md)).
 
 ---
 
@@ -75,4 +75,4 @@ String messages = ExceptionLogUtil.getMessageListStringSafely(throwable, Locale.
 // → "[For input string: \"abc\"]"
 ```
 
-`null` cannot be passed as `throwable`. When `locale` is `null`, the locale of `LocaleUtil.getFallbackLocale()` is used.
+`null` cannot be passed as `throwable`. When `locale` is `null`, `Locale.ROOT` is used.

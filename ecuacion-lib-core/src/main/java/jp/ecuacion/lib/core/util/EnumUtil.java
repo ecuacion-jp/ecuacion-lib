@@ -144,7 +144,8 @@ public class EnumUtil {
    *
    * @param <T> any enum
    * @param enumClass enum class
-   * @param locale locale of the display names, {@code Locale.ROOT} is used when {@code null}
+   * @param locale locale of the display names, may be {@code null}
+   *     which is treated as {@link LocaleUtil#getFallbackLocale()}
    * @param optionsString options, may be {@code null}
    * @return list of pairs of a code and a display name
    * @throws IllegalArgumentException when an unsupported option key is specified,
@@ -234,7 +235,8 @@ public class EnumUtil {
   }
 
   /**
-   * Returns enum class info. {@code Locale.ROOT} is used for display name of the enum.
+   * Returns enum class info. {@link LocaleUtil#getFallbackLocale()} is used
+   *     for display name of the enum.
    * 
    * @param <T> any enum
    * @param enumClass enum class
@@ -249,13 +251,14 @@ public class EnumUtil {
    * 
    * @param <T> any enum
    * @param enumClass enum class
-   * @param locale locale
+   * @param locale locale of the display names, may be {@code null}
+   *     which is treated as {@link LocaleUtil#getFallbackLocale()}
    * @return EnumClassInfo 
    */
   public static <T> EnumUtil.EnumClassInfo<T> getEnumInfo(Class<@NonNull T> enumClass,
       @Nullable Locale locale) {
     Objects.requireNonNull(enumClass);
-    locale = locale == null ? Locale.ROOT : locale;
+    locale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
 
     List<EnumUtil.EnumValueInfo<T>> valueList = new ArrayList<>();
     String enumClassName = enumClass.getSimpleName();

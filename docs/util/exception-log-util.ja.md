@@ -7,7 +7,7 @@
 ログ出力そのものが失敗すると元のエラーの情報が失われるため、渡された例外の内容やメッセージの組み立ての失敗によって例外がスローされることはありません。
 
 - `throwable` に `null` を渡すと、例外情報の代わりに `ExceptionLogUtil.NULL_THROWABLE_MESSAGE`（`(throwable argument is null)`）を出力します。
-- `getErrLogString` と `getMessageAndStackTraceStringRecursively` は、`locale` に `null` を渡すと `Locale.ENGLISH` として扱います。
+- ログ出力用の文字列なので、`locale` に `null` を渡すと `Locale.ROOT` として扱います（[ロケール未指定時の扱い](locale-util.md)）。
 
 ---
 
@@ -75,4 +75,4 @@ String messages = ExceptionLogUtil.getMessageListStringSafely(throwable, Locale.
 // → "[For input string: \"abc\"]"
 ```
 
-`throwable` に `null` は渡せません。`locale` が `null` の場合は `LocaleUtil.getFallbackLocale()` のロケールが使われます。
+`throwable` に `null` は渡せません。`locale` が `null` の場合は `Locale.ROOT` が使われます。

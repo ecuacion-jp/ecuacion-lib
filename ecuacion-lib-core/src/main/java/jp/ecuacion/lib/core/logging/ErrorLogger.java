@@ -96,7 +96,7 @@ public class ErrorLogger extends AbstractLogger {
 
     } else {
       throwableMessage = throwable.getClass().getName() + " - "
-          + ExceptionLogUtil.getMessageListStringSafely(throwable, Locale.ENGLISH, false)
+          + ExceptionLogUtil.getMessageListStringSafely(throwable, Locale.ROOT, false)
               .replace("\n", " ");
     }
 
