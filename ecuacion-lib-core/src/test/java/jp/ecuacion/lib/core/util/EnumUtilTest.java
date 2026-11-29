@@ -192,6 +192,33 @@ public class EnumUtilTest {
     }
 
     @Test
+    @DisplayName("unsupported option key throws IllegalArgumentException with supported keys")
+    void unsupportedOptionKeyThrows() {
+      assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null,
+          "includng=VALUE_A"))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("not supported: 'includng'")
+          .hasMessageContaining("including, excluding, firstCharOfCodeEqualTo, "
+              + "firstCharOfCodeLessThanOrEqualTo, firstCharOfCodeGreaterThanOrEqualTo");
+      // a key with surrounding spaces is not supported either
+      assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null,
+          " including=VALUE_A"))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("not supported: ' including'");
+    }
+
+    @Test
+    @DisplayName("empty segments and an empty options string are ignored")
+    void emptySegmentsAreIgnored() {
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, "including=VALUE_A,"))
+          .extracting(arr -> arr[0]).containsExactly("A");
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, ",including=VALUE_A"))
+          .extracting(arr -> arr[0]).containsExactly("A");
+      assertThat(EnumUtil.getListForHtmlSelect(TestEnum.class, null, ""))
+          .extracting(arr -> arr[0]).containsExactly("A", "B", "C");
+    }
+
+    @Test
     @DisplayName("option without '=' throws IllegalArgumentException with a clear message")
     void optionWithoutValueThrows() {
       assertThatThrownBy(() -> EnumUtil.getListForHtmlSelect(TestEnum.class, null, "including"))
