@@ -80,10 +80,16 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <p><b>{@code null} locale</b> — when {@code locale} is {@code null} or omitted,
- *     properties files are selected with {@code Locale.ROOT}
- *     (like {@code messages.properties}),
- *     while arguments (numbers, dates, ...) are formatted with
- *     {@link LocaleUtil#getFallbackLocale()}.</p>
+ *     {@link LocaleUtil#getFallbackLocale()} is used both for selecting properties files
+ *     (like {@code messages_ja.properties}) and for formatting arguments (numbers, dates, ...),
+ *     since the values can be shown to users.
+ *     It is the JVM default locale by default, and {@code Locale.ROOT}
+ *     (like {@code messages.properties}) when {@code jp.ecuacion.locale.use-root=true} is set,
+ *     which is recommended for server-side applications.
+ *     Pass {@code Locale.ROOT} explicitly to obtain the values without a locale
+ *     (like for log output).<br>
+ *     {@code application.properties} and the existence check ({@code has*()}) are not
+ *     affected since they have no locale.</p>
  *
  * <p><b>Existence check</b> — {@code has*()} methods check the files without a locale only.
  *     Files with a locale (like {@code messages_ja.properties}) are supposed to have
@@ -144,7 +150,7 @@ public class PropertiesFileUtil {
    * Returns the localized value in messages_xxx.properties.
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param args message arguments; {@link Arg} instances and plain {@code Object}s may be mixed
    * @return the value (message) of the property key (message ID)
@@ -156,7 +162,7 @@ public class PropertiesFileUtil {
   }
 
   /**
-   * Returns the value in messages_xxx.properties with {@code Locale.ROOT}.
+   * Returns the value in messages_xxx.properties with the fallback locale.
    *
    * @param key the key of the property
    * @param args message arguments; {@link Arg} instances and plain {@code Object}s may be mixed
@@ -176,7 +182,7 @@ public class PropertiesFileUtil {
    *     {@link java.text.MessageFormat}.</p>
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param namedArgs named placeholder map (e.g., {@code "item_name"} to item display name)
    * @param positionalArgs positional arguments for {@link java.text.MessageFormat};
@@ -209,7 +215,7 @@ public class PropertiesFileUtil {
    * Returns the localized value in messagesWithItemNames_xxx.properties.
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param args message arguments; {@link Arg} instances and plain {@code Object}s may be mixed
    * @return the value (message) of the property key (message ID)
@@ -222,7 +228,7 @@ public class PropertiesFileUtil {
   }
 
   /**
-   * Returns the value in messagesWithItemNames_xxx.properties with {@code Locale.ROOT}.
+   * Returns the value in messagesWithItemNames_xxx.properties with the fallback locale.
    *
    * @param key the key of the property
    * @param args message arguments; {@link Arg} instances and plain {@code Object}s may be mixed
@@ -245,7 +251,7 @@ public class PropertiesFileUtil {
    *     in {@code messages_with_item_names.properties}.</p>
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param namedArgs named placeholder map (e.g., {@code "item_name"} to item display name)
    * @param positionalArgs positional arguments for {@link java.text.MessageFormat};
@@ -305,7 +311,7 @@ public class PropertiesFileUtil {
    * Returns the localized item name in item_names_xxx.properties.
    * 
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @return the value of the property
    */
@@ -314,7 +320,7 @@ public class PropertiesFileUtil {
   }
 
   /**
-   * Returns the localized item name in item_names_xxx.properties with {@code Locale.ROOT}.
+   * Returns the localized item name in item_names_xxx.properties with the fallback locale.
    *
    * @param key the key of the property
    * @return the value of the property
@@ -342,7 +348,7 @@ public class PropertiesFileUtil {
    *     in {@code enum_names.properties}.</p>
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @return the value of the property
    */
@@ -351,7 +357,7 @@ public class PropertiesFileUtil {
   }
 
   /**
-   * Returns the localized enum name in enum_names_xxx.properties with {@code Locale.ROOT}.
+   * Returns the localized enum name in enum_names_xxx.properties with the fallback locale.
    *
    * @param key the key of the property
    * @return the value of the property
@@ -376,7 +382,7 @@ public class PropertiesFileUtil {
    * Returns the localized value in ValidationMessages[_locale].properties.
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param argMap annotation attribute map used for named placeholder substitution
    * @return the value of the property
@@ -388,7 +394,7 @@ public class PropertiesFileUtil {
   }
 
   /**
-   * Returns the value in ValidationMessages[_locale].properties with {@code Locale.ROOT}.
+   * Returns the value in ValidationMessages[_locale].properties with the fallback locale.
    *
    * @param key the key of the property
    * @param argMap annotation attribute map used for placeholder substitution
@@ -455,7 +461,7 @@ public class PropertiesFileUtil {
    *     in {@code ValidationMessagesWithItemNames.properties}.</p>
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @param argMap annotation attribute map used for named placeholder substitution
    * @return the value of the property. Return the key string when the key does not exist.
@@ -468,7 +474,7 @@ public class PropertiesFileUtil {
 
   /**
    * Returns the value in ValidationMessagesWithItemNames_xxx.properties
-   * with {@code Locale.ROOT}.
+   * with the fallback locale (see the class description).
    *
    * @param key the key of the property
    * @param argMap annotation attribute map used for placeholder substitution
@@ -513,7 +519,7 @@ public class PropertiesFileUtil {
    * Returns the localized value in ValidationMessagesPatternDescriptions[_locale].properties.
    *
    * @param locale locale, may be {@code null},
-   *     which is treated as {@code Locale.ROOT} (see the class description).
+   *     which is treated as the fallback locale (see the class description).
    * @param key the key of the property
    * @return the value of the property
    */
@@ -524,7 +530,7 @@ public class PropertiesFileUtil {
 
   /**
    * Returns the value in ValidationMessagesPatternDescriptions[_locale].properties
-   * with {@code Locale.ROOT}.
+   * with the fallback locale (see the class description).
    *
    * @param key the key of the property
    * @return the value of the property
@@ -785,7 +791,7 @@ public class PropertiesFileUtil {
      *     {@link java.text.MessageFormat} pattern.</p>
      *
      * @param locale locale, may be {@code null},
-     *     which is treated as {@code Locale.ROOT} (see the class description).
+     *     which is treated as the fallback locale (see the class description).
      * @return the string representation of this resolved {@code Arg}
      */
     public String resolveAsString(@Nullable Locale locale) {
@@ -793,7 +799,7 @@ public class PropertiesFileUtil {
     }
 
     /**
-     * Resolves this {@code Arg} to a {@link String} with {@code Locale.ROOT}.
+     * Resolves this {@code Arg} to a {@link String} with the fallback locale.
      *
      * <p>Equivalent to {@link #resolveAsString(Locale) resolveAsString(null)}.</p>
      *

@@ -191,7 +191,7 @@ public class MailUtil {
 
   private static String getErrorMailContent(@Nullable Throwable e,
       @Nullable String additionalMessage) {
-    return ExceptionLogUtil.getErrLogString(e, additionalMessage, Locale.getDefault()) + "\n";
+    return ExceptionLogUtil.getErrLogString(e, additionalMessage, Locale.ROOT) + "\n";
   }
 
   /**

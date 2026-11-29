@@ -26,8 +26,10 @@ It is based on Java's standard `ResourceBundle` with additional features. (Detai
 The 3 `ValidationMessages` variants have a different argument format from the others.
 For details, see [ValidationMessages](validation-messages.md).
 
-For methods with ✓ in the Locale column, if the Locale argument is omitted or `null` is passed, it is treated as `Locale.ROOT` (the value is obtained from the file without a locale, like `messages.properties`).
-However, arguments such as numbers and dates are formatted with the locale of `LocaleUtil.getFallbackLocale()`.
+For methods with ✓ in the Locale column, if the Locale argument is omitted or `null` is passed, it is treated as the locale of `LocaleUtil.getFallbackLocale()`.
+It is used for selecting the file (like `messages_ja.properties`), formatting arguments such as numbers and dates, and resolving `#{...}` references
+([Handling of an Unspecified Locale](../util/locale-util.md)).
+To obtain the value from the file without a locale (like `messages.properties`), pass `Locale.ROOT` explicitly.
 
 The existence check by `hasXxx(...)` is done against the files without a locale.
 Files with a locale (like `messages_ja.properties`) are supposed to have the same keys as the file without a locale.
@@ -70,7 +72,7 @@ boolean exists = PropertiesFileUtil.hasConstant("common.app-name");
 // Get with a specified locale
 String msg = PropertiesFileUtil.getMessage(Locale.ENGLISH, "error.required");
 
-// Without locale (uses Locale.ROOT)
+// Without locale (uses LocaleUtil.getFallbackLocale())
 String msg = PropertiesFileUtil.getMessage("error.required");
 
 // Check if a key exists
@@ -91,7 +93,7 @@ If a key is not found, it automatically falls back to `messages.properties`.
 // With locale
 String msg = PropertiesFileUtil.getMessageWithItemName(Locale.ENGLISH, "error.required");
 
-// Without locale (uses Locale.ROOT)
+// Without locale (uses LocaleUtil.getFallbackLocale())
 String msg = PropertiesFileUtil.getMessageWithItemName("error.required");
 
 boolean exists = PropertiesFileUtil.hasMessageWithItemName("error.required");
@@ -124,7 +126,7 @@ This fallback allows `getItemName(...)` to work using only `messages.properties`
 // With locale
 String itemName = PropertiesFileUtil.getItemName(Locale.ENGLISH, "user.name");
 
-// Without locale (uses Locale.ROOT)
+// Without locale (uses LocaleUtil.getFallbackLocale())
 String itemName = PropertiesFileUtil.getItemName("user.name");
 
 boolean exists = PropertiesFileUtil.hasItemName("user.name");
@@ -143,7 +145,7 @@ If a key is not found, it falls back to `messages.properties`.
 // With locale
 String enumName = PropertiesFileUtil.getEnumName(Locale.ENGLISH, "Status.ACTIVE");
 
-// Without locale (uses Locale.ROOT)
+// Without locale (uses LocaleUtil.getFallbackLocale())
 String enumName = PropertiesFileUtil.getEnumName("Status.ACTIVE");
 
 boolean exists = PropertiesFileUtil.hasEnumName("Status.ACTIVE");

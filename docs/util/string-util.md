@@ -53,6 +53,7 @@ StringUtil.toNumberWithGroupingSeparators("1234567.50", Locale.GERMANY); // "1.2
 ```
 
 Without a locale, the grouping separator is always `,` and the decimal separator is `.`, regardless of the default locale.
+Unlike the general rule for an omitted locale ([`LocaleUtil.getFallbackLocale()` is used](locale-util.md)), `Locale.ROOT` is used on purpose so that the result does not change with the runtime environment.
 With a locale, the grouping separator and the decimal separator of that locale are used.
 
 Both integers and decimals are supported, with no limit on the number of digits.

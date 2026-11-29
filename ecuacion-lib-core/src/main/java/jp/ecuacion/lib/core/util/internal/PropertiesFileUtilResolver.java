@@ -30,6 +30,7 @@ import java.util.function.UnaryOperator;
 import jp.ecuacion.lib.core.exception.ViolationException;
 import jp.ecuacion.lib.core.util.EmbeddedVariableUtil;
 import jp.ecuacion.lib.core.util.EmbeddedVariableUtil.Options;
+import jp.ecuacion.lib.core.util.LocaleUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg.ArgKind;
 import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
@@ -156,7 +157,9 @@ public class PropertiesFileUtilResolver {
    * Returns the processed property value for the given file kind and key.
    * Applies {@code #{...}} and {@code ${...}} resolution on top of the raw value.
    *
-   * @param locale locale, may be {@code null} which means no {@code Locale} specified.
+   * @param locale locale, may be {@code null} which is treated as
+   *     {@link LocaleUtil#getFallbackLocale()} (except for {@code application.properties},
+   *     which has no locale-specific files).
    * @param fileKind the file kind
    * @param key the key of the property
    * @param elParameterMap parameters for EL expression evaluation
@@ -164,6 +167,14 @@ public class PropertiesFileUtilResolver {
    */
   public static String getProp(@Nullable Locale locale, PropertiesFileUtilFileKindEnum fileKind,
       String key, Map<@NonNull String, @Nullable Object> elParameterMap) {
+    // A null locale means "not specified", which is treated as the fallback locale
+    // (LocaleUtil#getFallbackLocale) since the value can be shown to users.
+    // application.properties has no locale-specific files, and LocaleUtil itself reads
+    // application.properties in its initialization, so null is kept as it is for it.
+    if (locale == null && fileKind != PropertiesFileUtilFileKindEnum.APPLICATION) {
+      locale = LocaleUtil.getFallbackLocale();
+    }
+
     PropertiesFileUtilBundleReader reader = obtainBundleReader(fileKind);
     String foundValue = reader.getPropIfExists(locale, key);
 
@@ -358,7 +369,7 @@ public class PropertiesFileUtilResolver {
     StringBuilder sb = new StringBuilder();
     sb.append(rawString);
     List<Pair<@Nullable String, String>> list = null;
-    locale = locale == null ? Locale.ENGLISH : locale;
+    // A null locale is passed as it is: getProp treats it as the fallback locale.
 
     // conditional branch if el expression exists for processing speed.
     if (resolvesCrossReferences && sb.toString().contains("#{")) {

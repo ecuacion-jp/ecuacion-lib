@@ -102,7 +102,7 @@ for (EnumUtil.EnumValueInfo<StatusEnum> valueInfo : info.getValueList()) {
 }
 ```
 
-When no locale is specified, `Locale.ROOT` is used.
+When the locale is omitted or `null`, `LocaleUtil.getFallbackLocale()` is used ([Handling of an Unspecified Locale](locale-util.md)).
 
 ```java
 EnumUtil.EnumClassInfo<StatusEnum> info = EnumUtil.getEnumInfo(StatusEnum.class);

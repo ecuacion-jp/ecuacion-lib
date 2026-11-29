@@ -147,6 +147,7 @@ nav:
           - properties-file-util/args.md
       - Core Library Integration:
           - item/item-util.md
+          - util/locale-util.md
           - util/message-util.md
           - util/exception-util.md
   - Other Features:

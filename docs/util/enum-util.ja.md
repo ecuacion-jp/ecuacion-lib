@@ -102,7 +102,7 @@ for (EnumUtil.EnumValueInfo<StatusEnum> valueInfo : info.getValueList()) {
 }
 ```
 
-ロケール指定なしの場合は `Locale.ROOT` が使用されます。
+ロケールを省略するか `null` を渡した場合は、`LocaleUtil.getFallbackLocale()` が使用されます（[ロケール未指定時の扱い](locale-util.md)）。
 
 ```java
 EnumUtil.EnumClassInfo<StatusEnum> info = EnumUtil.getEnumInfo(StatusEnum.class);
