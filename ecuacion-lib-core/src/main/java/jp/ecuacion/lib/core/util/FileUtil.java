@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
 
@@ -65,8 +66,55 @@ public class FileUtil {
       // be used for path traversal (e.g. "..") if the caller concatenates the result into a path.
       Map.entry("\\.{2,}", "__dots__"));
 
+  /*
+   * Windows reserved device names. Windows treats a file name as the device when the part before
+   * the first dot, with trailing spaces ignored, is one of them (case-insensitive), so "NUL.txt"
+   * written in any directory silently discards the data, and "CON.txt" reads from / writes to
+   * the console. Superscript digits (U+00B9, U+00B2, U+00B3) are included since Windows treats
+   * them as digits.
+   */
+  private static final Pattern WINDOWS_RESERVED_NAME = Pattern.compile(
+      "(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³]"
+          + "|CONIN\\$|CONOUT\\$|CLOCK\\$) *",
+      Pattern.CASE_INSENSITIVE);
+
+  private static final String EMPTY_NAME_REPLACEMENT = "__empty__";
+  private static final String RESERVED_NAME_PREFIX = "_";
+  private static final String TRAILING_DOT_REPLACEMENT = "__dot__";
+  private static final String TRAILING_SPACE_REPLACEMENT = "__space__";
+
   /**
    * Changes argument filename into file-savable name.
+   *
+   * <p>The result can be saved as a file on any OS (including Windows),
+   *     and never refers to the directory itself or its parent
+   *     when it is concatenated to a directory path.
+   *     The conversion is applied regardless of the OS on which it runs,
+   *     so that the result is the same everywhere.</p>
+   *
+   * <ul>
+   *   <li>Control characters (like NUL and newlines) are removed.</li>
+   *   <li>Characters that cannot be used in file names
+   *       ({@code \ / : * ? " < > |}) are replaced with strings like {@code __slash__}.</li>
+   *   <li>2 or more consecutive dots are replaced with {@code __dots__}.</li>
+   *   <li>Windows reserved device names ({@code CON}, {@code PRN}, {@code AUX}, {@code NUL},
+   *       {@code COM0}-{@code COM9}, {@code LPT0}-{@code LPT9}, their superscript-digit
+   *       versions, {@code CONIN$}, {@code CONOUT$}, {@code CLOCK$}) get {@code _} prepended.
+   *       A name is treated as reserved when the part before the first dot,
+   *       with trailing spaces ignored, equals one of them (case-insensitive),
+   *       like {@code NUL}, {@code nul.txt} and {@code NUL .txt}.
+   *       A name that only contains one of them (like {@code CONDITION.txt}) is not changed.</li>
+   *   <li>Trailing dots and spaces, which Windows silently removes, are replaced
+   *       one by one with {@code __dot__} and {@code __space__}
+   *       (a single {@code .} becomes {@code __dot__}).</li>
+   *   <li>An empty result becomes {@code __empty__}.</li>
+   * </ul>
+   *
+   * <p>The conversion cannot be reversed, since a name that already contains a replacement
+   *     string (like {@code a__slash__b}) is not distinguished from the replaced one.</p>
+   *
+   * @param origName the original file name
+   * @return the file-savable name
    */
   public static String getFileSavableName(String origName) {
     Objects.requireNonNull(origName);
@@ -76,7 +124,33 @@ public class FileUtil {
       rtn = rtn.replaceAll(entry.getKey(), entry.getValue());
     }
 
-    return rtn;
+    if (rtn.isEmpty()) {
+      return EMPTY_NAME_REPLACEMENT;
+    }
+
+    // Checked before replacing trailing dots and spaces
+    // so that the result still shows that the original name was reserved (like "_NUL__dot__").
+    int firstDotPos = rtn.indexOf('.');
+    String nameBeforeFirstDot = firstDotPos < 0 ? rtn : rtn.substring(0, firstDotPos);
+    if (WINDOWS_RESERVED_NAME.matcher(nameBeforeFirstDot).matches()) {
+      rtn = RESERVED_NAME_PREFIX + rtn;
+    }
+
+    return replaceTrailingDotsAndSpaces(rtn);
+  }
+
+  private static String replaceTrailingDotsAndSpaces(String name) {
+    int end = name.length();
+    while (end > 0 && (name.charAt(end - 1) == '.' || name.charAt(end - 1) == ' ')) {
+      end--;
+    }
+
+    StringBuilder sb = new StringBuilder(name.substring(0, end));
+    for (int i = end; i < name.length(); i++) {
+      sb.append(name.charAt(i) == '.' ? TRAILING_DOT_REPLACEMENT : TRAILING_SPACE_REPLACEMENT);
+    }
+
+    return sb.toString();
   }
 
   /* Concatenates two paths. */

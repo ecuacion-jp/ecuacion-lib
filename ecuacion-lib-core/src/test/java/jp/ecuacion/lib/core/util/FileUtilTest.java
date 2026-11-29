@@ -106,6 +106,80 @@ public class FileUtilTest {
     void dotsJoinedByRemovingControlCharacters() {
       assertThat(FileUtil.getFileSavableName(".\u0000.")).isEqualTo("__dots__");
     }
+
+    @Test
+    @DisplayName("empty result becomes __empty__")
+    void emptyResult() {
+      assertThat(FileUtil.getFileSavableName("")).isEqualTo("__empty__");
+      assertThat(FileUtil.getFileSavableName("\u0000\n")).isEqualTo("__empty__");
+    }
+
+    @Test
+    @DisplayName("single dot becomes __dot__")
+    void singleDot() {
+      assertThat(FileUtil.getFileSavableName(".")).isEqualTo("__dot__");
+    }
+
+    @Test
+    @DisplayName("trailing dots and spaces are replaced one by one")
+    void trailingDotsAndSpaces() {
+      assertThat(FileUtil.getFileSavableName("abc.")).isEqualTo("abc__dot__");
+      assertThat(FileUtil.getFileSavableName("abc ")).isEqualTo("abc__space__");
+      assertThat(FileUtil.getFileSavableName("abc. ."))
+          .isEqualTo("abc__dot____space____dot__");
+      assertThat(FileUtil.getFileSavableName(" ")).isEqualTo("__space__");
+    }
+
+    @Test
+    @DisplayName("leading and inner dots and spaces are unchanged")
+    void leadingAndInnerDotsAndSpaces() {
+      assertThat(FileUtil.getFileSavableName(".gitignore")).isEqualTo(".gitignore");
+      assertThat(FileUtil.getFileSavableName("my file.tar.gz")).isEqualTo("my file.tar.gz");
+    }
+
+    @Test
+    @DisplayName("Windows reserved names get _ prepended")
+    void reservedNames() {
+      assertThat(FileUtil.getFileSavableName("CON")).isEqualTo("_CON");
+      assertThat(FileUtil.getFileSavableName("con")).isEqualTo("_con");
+      assertThat(FileUtil.getFileSavableName("Con")).isEqualTo("_Con");
+      assertThat(FileUtil.getFileSavableName("NUL.txt")).isEqualTo("_NUL.txt");
+      assertThat(FileUtil.getFileSavableName("nul.tar.gz")).isEqualTo("_nul.tar.gz");
+      assertThat(FileUtil.getFileSavableName("CON .txt")).isEqualTo("_CON .txt");
+      assertThat(FileUtil.getFileSavableName("PRN")).isEqualTo("_PRN");
+      assertThat(FileUtil.getFileSavableName("AUX")).isEqualTo("_AUX");
+      assertThat(FileUtil.getFileSavableName("COM0")).isEqualTo("_COM0");
+      assertThat(FileUtil.getFileSavableName("COM1.txt")).isEqualTo("_COM1.txt");
+      assertThat(FileUtil.getFileSavableName("LPT9")).isEqualTo("_LPT9");
+      assertThat(FileUtil.getFileSavableName("COM¹")).isEqualTo("_COM¹");
+      assertThat(FileUtil.getFileSavableName("LPT³.txt")).isEqualTo("_LPT³.txt");
+      assertThat(FileUtil.getFileSavableName("CONIN$")).isEqualTo("_CONIN$");
+      assertThat(FileUtil.getFileSavableName("conout$.log")).isEqualTo("_conout$.log");
+      assertThat(FileUtil.getFileSavableName("CLOCK$")).isEqualTo("_CLOCK$");
+    }
+
+    @Test
+    @DisplayName("names only containing reserved names are unchanged")
+    void namesContainingReservedNames() {
+      assertThat(FileUtil.getFileSavableName("CONDITION")).isEqualTo("CONDITION");
+      assertThat(FileUtil.getFileSavableName("CONDITION.txt")).isEqualTo("CONDITION.txt");
+      assertThat(FileUtil.getFileSavableName("SECOND.txt")).isEqualTo("SECOND.txt");
+      assertThat(FileUtil.getFileSavableName("ICON.png")).isEqualTo("ICON.png");
+      assertThat(FileUtil.getFileSavableName("CON_DATA.txt")).isEqualTo("CON_DATA.txt");
+      assertThat(FileUtil.getFileSavableName("CON-1.txt")).isEqualTo("CON-1.txt");
+      assertThat(FileUtil.getFileSavableName("my.CON")).isEqualTo("my.CON");
+      assertThat(FileUtil.getFileSavableName("data.NUL.txt")).isEqualTo("data.NUL.txt");
+      assertThat(FileUtil.getFileSavableName("COM10.txt")).isEqualTo("COM10.txt");
+      assertThat(FileUtil.getFileSavableName("COM.txt")).isEqualTo("COM.txt");
+      assertThat(FileUtil.getFileSavableName(" CON")).isEqualTo(" CON");
+    }
+
+    @Test
+    @DisplayName("reserved name is checked before trailing dots and spaces are replaced")
+    void reservedNameWithTrailingDot() {
+      assertThat(FileUtil.getFileSavableName("NUL.")).isEqualTo("_NUL__dot__");
+      assertThat(FileUtil.getFileSavableName("CON ")).isEqualTo("_CON__space__");
+    }
   }
 
   @Nested
