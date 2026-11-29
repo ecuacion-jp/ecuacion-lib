@@ -166,6 +166,13 @@ public class ApplicationForm { ... }
 public class AccountSettingsForm { ... }
 ```
 
+The error message shows the value of `valuePropertyPath` (`... needs to be 'Admin' when ...`).
+When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
+[conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
+(useful when the value is a code whose label is shown on the screen).
+When the field of `valuePropertyPath` is set to `hideValue()` (like a password), its item name is shown instead of its value
+(`... needs to be the same value as 'new password' when ...`; see [Item](../item/item.md)).
+
 ---
 
 ## Specifying the Condition Value
@@ -281,6 +288,9 @@ the condition is met when the value equals one of its elements.
     conditionValuePropertyPath = "applicationDate"
 )
 ```
+
+The error message shows the value of the other field.
+When the other field is set to `hideValue()` (like a password), its item name is shown instead (see [Item](../item/item.md)).
 
 ---
 

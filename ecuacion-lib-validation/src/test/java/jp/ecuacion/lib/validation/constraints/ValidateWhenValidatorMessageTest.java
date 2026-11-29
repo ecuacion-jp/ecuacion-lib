@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
+import jp.ecuacion.lib.core.item.Item;
+import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ValidatorMessageParameterCreator;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
@@ -98,7 +100,7 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new NotPatternWhenTest(),
             "needs to not match the pattern \"\\d+\" when 'condition field' is ON"),
         Arguments.of(new ValueOfPropertyPathWhenTest(),
-            "needs to be the value of a specific field when 'condition field' is ON")
+            "needs to be 'xyz' when 'condition field' is ON")
     );
   }
 
@@ -261,6 +263,11 @@ public class ValidateWhenValidatorMessageTest {
             p2 + "does not match the pattern: alphanumeric, \".\", \"-\" and \"_\""),
         // VALUE_OF_PROPERTY_PATH, EQUAL_TO: no displayString
         Arguments.of(new PropertyPathEqualToSinBean(null, "abc", "abc"), p2 + "is 'abc'"),
+        // VALUE_OF_PROPERTY_PATH: the item name is shown when the item is set to hideValue()
+        Arguments.of(new PropertyPathEqualToHiddenBean(null, "abc", "abc"),
+            p2 + "is the same value as 'equal value'"),
+        Arguments.of(new PropertyPathNotEqualToHiddenBean(null, "abc", "xyz"),
+            p2 + "is not the same value as 'equal value'"),
         Arguments.of(new PropertyPathEqualToMulBean(null, "abc", new String[]{"abc", "def"}),
             p2 + "is one of 'abc', 'def'"),
         // VALUE_OF_PROPERTY_PATH, EQUAL_TO: displayString not in properties file
@@ -485,6 +492,121 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   // -------------------------------------------------------------------------
+  // valueDescription of @ValueOfPropertyPathWhen / @NotValueOfPropertyPathWhen
+  // -------------------------------------------------------------------------
+
+  @ParameterizedTest(name = "{1}")
+  @MethodSource("valueDescriptionAndExpectedMessage")
+  @DisplayName("the value of valuePropertyPath is shown in the message")
+  void valueDescriptionTest(Object bean, String expectedMessage) {
+    assertThat(getMessage(bean)).isEqualTo(expectedMessage);
+  }
+
+  static Stream<@NonNull Arguments> valueDescriptionAndExpectedMessage() {
+    String postfix = " when 'condition field' is ON";
+    return Stream.of(
+        // the value itself
+        Arguments.of(new ValueOfPropertyPathWhenTest(), "needs to be 'xyz'" + postfix),
+        Arguments.of(new NotValueOfPropertyPathWhenTest(),
+            "needs to be other than 'abc'" + postfix),
+        // multiple values
+        Arguments.of(new ValueOfMultipleTest(), "needs to be one of 'x', 'y'" + postfix),
+        // valueDisplayStringPropertyPath, resolved from the properties files
+        Arguments.of(new ValueOfDisplayStringTest(), "needs to be 'some value 1'" + postfix),
+        // hideValue(): the item name is shown instead of the value
+        Arguments.of(new ValueOfHiddenTest(),
+            "needs to be the same value as 'other field'" + postfix),
+        Arguments.of(new NotValueOfHiddenTest(),
+            "needs to be a different value from 'other field'" + postfix),
+        // oppositeWhenConditionNotSatisfied
+        Arguments.of(new ValueOfOppositeTest(),
+            "needs to be 'abc' when 'condition field' is ON"
+                + ", and a different value when otherwise"));
+  }
+
+  @Test
+  @DisplayName("the item name of a hidden item is shown in Japanese")
+  void valueDescriptionInJapaneseTest() {
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new ValueOfHiddenTest()),
+        Locale.JAPANESE).get(0)).endsWith("と同じ値にしてください");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new NotValueOfHiddenTest()),
+        Locale.JAPANESE).get(0)).endsWith("と異なる値にしてください");
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class NotValueOfPropertyPathWhenTest {
+    private String field = "abc";
+    private String otherField = "abc";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfMultipleTest {
+    private String field = "abc";
+    private String[] otherField = {"x", "y"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      valueDisplayStringPropertyPath = "otherFieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfDisplayStringTest {
+    private String field = "abc";
+    private String otherField = "1";
+    private String otherFieldLabel = "value.from.item_names.1";
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  public static class ValueOfHiddenTest implements ItemContainer {
+    private String field = "abc";
+    private String otherField = "secret";
+    private boolean conditionField = true;
+
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("otherField").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @NotValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  public static class NotValueOfHiddenTest implements ItemContainer {
+    private String field = "secret";
+    private String otherField = "secret";
+    private boolean conditionField = true;
+
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("otherField").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfOppositeTest {
+    private String field = "abc";
+    private String otherField = "abc";
+    private boolean conditionField = false;
+  }
+
+  // -------------------------------------------------------------------------
   // Beans for ConditionValue × ConditionOperator combinations
   // -------------------------------------------------------------------------
 
@@ -628,6 +750,29 @@ public class ValidateWhenValidatorMessageTest {
       conditionValuePropertyPath = "condEqual")
   public static record PropertyPathEqualToSinBean(@Nullable String value, String condValue,
       String condEqual) {}
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionValuePropertyPath = "condEqual")
+  public static record PropertyPathEqualToHiddenBean(@Nullable String value, String condValue,
+      String condEqual) implements ItemContainer {
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("condEqual").hideValue()};
+    }
+  }
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionOperator = ConditionOperator.NOT_EQUAL_TO,
+      conditionValuePropertyPath = "condEqual")
+  public static record PropertyPathNotEqualToHiddenBean(@Nullable String value,
+      String condValue, String condEqual) implements ItemContainer {
+    @Override
+    public Item[] customizedItems() {
+      return new Item[] {new Item("condEqual").hideValue()};
+    }
+  }
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",

@@ -143,6 +143,10 @@ public @interface NotEmptyWhen {
    *     {@code conditionValuePropertyPath}.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    * 
+   * <p>Its value is shown in the error message. When the item of
+   *     {@code conditionValuePropertyPath} is set to {@code hideValue()} (like a password),
+   *     its item name is shown instead.</p>
+   *
    * @return an array of string values
    */
   String conditionValuePropertyPath() default "";

@@ -15,11 +15,26 @@
  */
 package jp.ecuacion.lib.validation.constraints;
 
+import jakarta.validation.ConstraintViolation;
+import java.util.Map;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidatorMessageParameterCreator;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Is a kind of ValidatorMessageParameterCreator.
+ *
+ * <p>In addition to the parameters of the {@code When} validators, it creates
+ *     {@code valueDescription}, which describes the value of {@code valuePropertyPath}.</p>
  */
 public class ValueOfPropertyPathWhenMessageParameterCreator
     extends ValidateWhenValidatorMessageParameterCreator {
+
+  @Override
+  public Map<@NonNull String, @Nullable Object> create(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap) {
+    Map<@NonNull String, @Nullable Object> result = super.create(cv, paramMap);
+    result.put("valueDescription", valueDescription(cv, paramMap));
+    return result;
+  }
 }

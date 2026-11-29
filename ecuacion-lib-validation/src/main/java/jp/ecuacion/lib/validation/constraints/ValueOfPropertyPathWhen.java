@@ -63,22 +63,28 @@ public @interface ValueOfPropertyPathWhen {
   /**
    * Specifies the property path whose value {@code propertyPath} must equal.
    *
-   * <p>The datatype of {@code propertyValuePropertyPath} can be the same as
+   * <p>The datatype of {@code valuePropertyPath} can be the same as
    *     that of {@code propertyPath}, or its array.
    *     ({@code Collection} not supported)</p>
+   *
+   * <p>Its value is shown in the error message. When the item of {@code valuePropertyPath}
+   *     is set to {@code hideValue()} (like a password), its item name is shown instead.</p>
    *
    * @return property path
    */
   String valuePropertyPath();
 
   /**
-   * Specifies the display string of the property value.
+   * Specifies the property path whose value is shown in the error message
+   *     instead of the value of {@code valuePropertyPath}.
    *
-   * <p>It can be an array datatype which has multiple values.<br>
-   *     When the value is new String[] {""}, the propertyValue specified is displayed
-   *     as a part of an error message.</p>
+   * <p>Use it when the value of {@code valuePropertyPath} is not understandable for users,
+   *     like a code value whose label is shown on the screen.
+   *     The value is resolved as a key of {@code messages}, {@code item_names},
+   *     {@code enum_names} and {@code constants}, and is shown as it is
+   *     when the key does not exist. It can be an array holding multiple values.</p>
    *
-   * @return String
+   * @return property path
    */
   String valueDisplayStringPropertyPath() default "";
 
@@ -171,6 +177,10 @@ public @interface ValueOfPropertyPathWhen {
    *     the value of {@code conditionPropertyPath} is equal to the value [one of values] of
    *     {@code conditionValuePropertyPath}.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
+   *
+   * <p>Its value is shown in the error message. When the item of
+   *     {@code conditionValuePropertyPath} is set to {@code hideValue()} (like a password),
+   *     its item name is shown instead.</p>
    *
    * @return an array of string values
    */

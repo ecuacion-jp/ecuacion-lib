@@ -53,6 +53,13 @@ passwordは8から20の間のサイズにしてください（入力値：（非
 
 デフォルトは値を表示する設定（`showsValue = true`）です。
 
+このフィールドを別のフィールドが比較先として使う場合も、値は表示されません。`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` の
+`valuePropertyPath` や、条件付きバリデータの `conditionValuePropertyPath` に指定されたときは、値の代わりに項目名が表示されます。
+
+```
+「確認用パスワード」は、「パスワードを変更」がONの場合は「パスワード」と同じ値にしてください
+```
+
 ### itemNameKey()
 
 詳細は [ItemNameKey](item-name-key.md) を参照。
