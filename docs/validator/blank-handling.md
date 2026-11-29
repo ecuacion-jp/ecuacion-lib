@@ -12,6 +12,9 @@ The validators in `ecuacion-lib-validation` follow these rules for empty values 
 
 To require a value, combine the validator with `@NotEmpty` (or `@NotEmptyWhen` / `@NotNullWhen` with the same condition for the conditional validators).
 
+On the condition side of the conditional validators, `null` and `""` are evaluated as ordinary values
+(see [Condition Side of Conditional Validators](#condition-side-of-conditional-validators)).
+
 Treating `""` as valid is a different design from the Jakarta Validation standard.
 The reasons are described below.
 
@@ -84,3 +87,19 @@ An empty input then gets the "required" message instead of a message like "must 
 ```
 
 `@NotEmptyWhen` / `@EmptyWhen` and the like are not included here, since their purpose is to check whether the value is empty.
+
+---
+
+## Condition Side of Conditional Validators
+
+The rules above are for the validated values.
+On the condition side of the conditional validators (`conditionPropertyPath`), `null` and `""` are **not** treated specially,
+and they are evaluated as ordinary values.
+The condition is not an input check but decides whether the validation runs, so the reasons above do not apply.
+
+- `conditionValueString`: `null` and `""` are compared as ordinary values.
+- `conditionValueBoolean`: `null` is neither `true` nor `false`.
+- `conditionValuePatternRegexp`: `null` does not match any regular expression, and `""` is matched as it is.
+
+To make an empty value a condition, specify it explicitly with `conditionValueState = NULL` / `EMPTY`.
+To skip the validation when the condition value is empty, add the condition `conditionValueState = NOT_EMPTY` to `conditions`.

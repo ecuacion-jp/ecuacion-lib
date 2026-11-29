@@ -132,6 +132,9 @@ public class AddressForm { ... }
 文言は `ValidationMessagesPatternDescriptions.properties` から探し、キーがなければ指定した文字列をそのまま表示します。
 省略した場合は、正規表現がそのまま表示されます。
 
+`regexp` は、`@Pattern` や `@PatternWithDescription` と同じく、値全体が一致する必要があります（全体一致）。
+値の一部に一致すればよい場合は、`.*` で囲んでください（`.*[0-9]+.*` など）。
+
 `regexp` はエンドユーザー入力に由来しうる値に対してマッチングされます。ネストした量指定子（例：`(a+)+`）のような、
 破滅的バックトラッキングを起こしやすいパターンは避けてください。細工した入力に対してマッチングが指数時間かかることがあります。
 
@@ -232,6 +235,11 @@ public class AccountSettingsForm { ... }
 ### conditionValuePatternRegexp — 正規表現
 
 `conditionPropertyPath` のフィールドは文字列である必要があります。
+値全体が正規表現に一致する必要があります（全体一致）。値の一部に一致すればよい場合は、`.*` で囲んでください。
+
+`null` と `""` は通常の値として評価します。`null` はどの正規表現にも一致せず、`""` はそのまま正規表現と照合します。
+そのため `conditionOperator = NOT_EQUAL_TO` では、値が `null` のときに条件を満たします
+（[null・空文字の扱い](blank-handling.md)を参照）。
 
 ```java
 // phone が携帯電話番号のとき、smsConsentAgreed は true であること

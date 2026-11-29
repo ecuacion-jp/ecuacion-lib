@@ -178,14 +178,25 @@ public class ValidateWhenValidatorTest {
       }
 
       @Test
-      @DisplayName("returns false when conditionField value is null or blank")
-      void returnsFalseForNullOrBlankConditionValue() {
+      @DisplayName("null does not match the pattern and \"\" is matched as it is")
+      void evaluatesNullAndEmptyAsOrdinaryValues() {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
             new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString(null))).isFalse();
         assertThat(obj.getSatisfiesCondition(
-            new ValidateWhenTestBean.ConditionValueString(""))).isFalse();
+            new ValidateWhenTestBean.ConditionValueString(""))).isTrue();
+      }
+
+      @Test
+      @DisplayName("the whole value must match the pattern (full match)")
+      void fullMatch() {
+        obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
+            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        assertThat(obj.getSatisfiesCondition(
+            new ValidateWhenTestBean.ConditionValueString("123"))).isTrue();
+        assertThat(obj.getSatisfiesCondition(
+            new ValidateWhenTestBean.ConditionValueString("abc123"))).isFalse();
       }
 
       @Test
@@ -225,14 +236,25 @@ public class ValidateWhenValidatorTest {
       }
 
       @Test
-      @DisplayName("returns false when conditionField value is null or blank")
-      void returnsFalseForNullOrBlankConditionValue() {
+      @DisplayName("null does not match the pattern and \"\" is matched as it is")
+      void evaluatesNullAndEmptyAsOrdinaryValues() {
         obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
             new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
-            new ValidateWhenTestBean.ConditionValueString(null))).isFalse();
+            new ValidateWhenTestBean.ConditionValueString(null))).isTrue();
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString(""))).isFalse();
+      }
+
+      @Test
+      @DisplayName("the whole value must match the pattern (full match)")
+      void fullMatch() {
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
+            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        assertThat(obj.getSatisfiesCondition(
+            new ValidateWhenTestBean.ConditionValueString("123"))).isFalse();
+        assertThat(obj.getSatisfiesCondition(
+            new ValidateWhenTestBean.ConditionValueString("abc123"))).isTrue();
       }
 
       @Test

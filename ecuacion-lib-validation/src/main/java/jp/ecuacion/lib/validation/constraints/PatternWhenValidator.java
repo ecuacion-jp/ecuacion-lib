@@ -56,7 +56,8 @@ public class PatternWhenValidator extends ValidateWhenValidator<PatternWhen, Obj
     Pattern p = Pattern.compile(regexp);
     Matcher m = p.matcher(s);
 
-    return m.find();
+    // full match, in the same way as @Pattern and @PatternWithDescription
+    return m.matches();
   }
 
   @Override
