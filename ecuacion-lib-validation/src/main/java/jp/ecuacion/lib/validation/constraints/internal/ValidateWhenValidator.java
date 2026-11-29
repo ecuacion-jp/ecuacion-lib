@@ -59,11 +59,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   public static final String DISPLAY_STRING_OF_CONDITION_VALUE = "displayStringOfConditionValue";
   public static final String CONDITION_VALUE_PROPERTY_PATH_DISPLAY_STRING_PROPERTY_PATH =
       "conditionValueDisplayStringPropertyPath";
-  // Used as the name of the message parameter "{validatesWhenConditionNotSatisfiedDescription}"
-  // and in the message keys "*.messagePart.validatesWhenConditionNotSatisfied".
-  // They are kept as they are because applications may refer to them in their own messages.
-  public static final String VALIDATES_WHEN_CONDITION_NOT_SATISFIED =
-      "validatesWhenConditionNotSatisfied";
+  // Used as the name of the message parameter "{oppositeWhenConditionNotSatisfiedDescription}"
+  // and in the message keys "*.messagePart.oppositeWhenConditionNotSatisfied".
+  public static final String OPPOSITE_WHEN_CONDITION_NOT_SATISFIED =
+      "oppositeWhenConditionNotSatisfied";
 
   /**
    * Initializes the validator.
