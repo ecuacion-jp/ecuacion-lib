@@ -89,9 +89,9 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null fails")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("null passes (null is always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
     }
 
     @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
@@ -120,9 +120,9 @@ public class WhenValidatorsIsValidTest {
     }
 
     @Test
-    @DisplayName("null fails")
-    void nullFails() {
-      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    @DisplayName("null passes (null is always valid)")
+    void nullPasses() {
+      assertThat(validator.validate(new Bean(null, true))).isEmpty();
     }
 
     @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
@@ -447,6 +447,24 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new VoppBean("abc", "abc", false))).hasSize(1);
       assertThat(validator.validate(new NotVoppBean("abc", "xyz", false))).hasSize(1);
     }
+
+    @Test
+    @DisplayName("null of @TrueWhen / @FalseWhen is valid also when the opposite is validated")
+    void nullOfBooleanPasses() {
+      assertThat(validator.validate(new TrueBean(null, false))).isEmpty();
+      assertThat(validator.validate(new FalseBean(null, false))).isEmpty();
+      // non-null values are validated as the opposite
+      assertThat(validator.validate(new TrueBean(true, false))).hasSize(1);
+      assertThat(validator.validate(new FalseBean(false, false))).hasSize(1);
+    }
+
+    @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record TrueBean(@Nullable Boolean field, boolean cond) {}
+
+    @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+    private static record FalseBean(@Nullable Boolean field, boolean cond) {}
 
     @StringWhen(propertyPath = "field", string = {"expected"}, conditionPropertyPath = "cond",
         conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)

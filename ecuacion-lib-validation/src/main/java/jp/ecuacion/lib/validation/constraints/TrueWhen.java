@@ -30,6 +30,12 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 
 /**
  * Checks if specified {@code propertyPath} is {@code true} only when condition is satisfied.
+ *
+ * <p>{@code null} of {@code propertyPath} is always valid, both when the condition is satisfied
+ *     and when the opposite is validated ({@code oppositeWhenConditionNotSatisfied}),
+ *     in the same way as {@code @AssertTrue} of Jakarta Validation.
+ *     To require a value while the condition is satisfied, add {@link NotNullWhen}
+ *     with the same condition.</p>
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)

@@ -68,9 +68,9 @@ The When annotations are listed below. They differ in what they validate for `pr
 | `@ValueOfPropertyPathWhen` | Must have the same value as another field | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | Must have a different value from another field | `valuePropertyPath` |
 
-`@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`
+`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`
 treat empty values (`null` and `""`) as valid, also when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
-To require a value, combine them with `@NotEmptyWhen` with the same condition
+To require a value, combine them with `@NotEmptyWhen` (`@NotNullWhen` for `@TrueWhen` / `@FalseWhen`) with the same condition
 (see [Handling of null and Empty Strings](blank-handling.md)).
 
 ### Examples

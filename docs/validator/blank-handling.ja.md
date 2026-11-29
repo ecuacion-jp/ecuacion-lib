@@ -7,11 +7,10 @@
 | バリデータ | 空の値（`null` / `""`） |
 | --- | --- |
 | 形式や値そのものを検証するバリデータ（`@PatternWithDescription`、`@IntegerString`、`@LessThan` など） | **valid** |
-| 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するもの（`@PatternWhen`、`@StringWhen`、`@ValueOfPropertyPathWhen` と、それぞれの `Not` 版） | **valid**（条件を満たすときも、反対を検証するときも） |
-| `@TrueWhen` / `@FalseWhen` | 条件を満たすとき、`null` は `true` でも `false` でもないため **invalid** |
+| 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するもの（`@TrueWhen` / `@FalseWhen`、`@PatternWhen`、`@StringWhen`、`@ValueOfPropertyPathWhen` と、それぞれの `Not` 版） | **valid**（条件を満たすときも、反対を検証するときも） |
 | 空かどうかを検証することが目的のバリデータ（`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`、`@AllOrNoneEmpty` など） | 目的どおりに検証する |
 
-入力を必須にしたい場合は、`@NotEmpty`（条件付きバリデータなら、同じ条件の `@NotEmptyWhen`）を組み合わせてください。
+入力を必須にしたい場合は、`@NotEmpty`（条件付きバリデータなら、同じ条件の `@NotEmptyWhen` / `@NotNullWhen`）を組み合わせてください。
 
 `""` を valid として扱うのは、Jakarta Validation 標準とは異なる設計です。理由は以下のとおりです。
 
@@ -68,10 +67,11 @@ private String code;  // "" → @Size の違反、null → valid
 ## 条件付きバリデータ（@XxxWhen）
 
 条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものも、同じく空の値（`null` と `""`）を valid として扱います。
-対象は `@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` です。
+対象は `@TrueWhen` / `@FalseWhen`、`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` です。
 条件を満たすときだけでなく、`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
+`@TrueWhen` / `@FalseWhen` が `null` を valid として扱うのは、Jakarta Validation の `@AssertTrue` / `@AssertFalse` と同じです。
 
-条件を満たすときに入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen` を組み合わせてください。
+条件を満たすときに入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen`（`@TrueWhen` / `@FalseWhen` なら `@NotNullWhen`）を組み合わせてください。
 空の入力には「…のいずれかである必要があります」ではなく、必須のメッセージが表示されます。
 
 ```java
