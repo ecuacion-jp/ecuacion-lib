@@ -155,6 +155,14 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
               + "'conditionValueState' must be set.");
     }
 
+    if (conditionValueBoolean.length > 1) {
+      // The datatype is an array only to express "unset". Two or more values are rejected
+      // instead of silently using the first one. ({true, false} would mean "not null",
+      // which is expressed by conditionValueState = NOT_NULL.)
+      throw new RuntimeException("'conditionValueBoolean' cannot have two or more values. "
+          + "Set exactly one value, or use 'conditionValueState' instead.");
+    }
+
     if (stringSet) {
       return ConditionValue.STRING;
     } else if (patternSet) {
@@ -162,7 +170,6 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     } else if (propertyPathSet) {
       return ConditionValue.VALUE_OF_PROPERTY_PATH;
     } else if (booleanSet) {
-      // When both true and false happen to be set, the first element wins.
       return conditionValueBoolean[0] ? ConditionValue.TRUE : ConditionValue.FALSE;
     } else {
       // ConditionValueState constant names are kept identical to their ConditionValue

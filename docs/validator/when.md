@@ -211,6 +211,9 @@ The `conditionPropertyPath` field must be `boolean` / `Boolean`.
 A `null` `Boolean` is treated as neither `true` nor `false` (with `conditionValueBoolean = true` the condition is not met,
 and with `conditionOperator = NOT_EQUAL_TO` added it is met). To use `null` itself as the condition, use `conditionValueState = ConditionValueState.NULL`.
 
+The datatype is an array only to express "not specified". Specify exactly one value (two or more values, like `{true, false}`, cause an error).
+To use "`true` or `false` (not `null`)" as the condition, use `conditionValueState = ConditionValueState.NOT_NULL`.
+
 ```java
 // When sendsMail is true, mailAddress must not be empty
 @NotEmptyWhen(

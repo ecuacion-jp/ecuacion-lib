@@ -155,7 +155,8 @@ public @interface EmptyWhen {
    * Specifies condition value boolean.
    *
    * <p>The datatype is an array only so that "unset" can be expressed (an empty array);
-   *     set exactly one value, e.g. {@code conditionValueBoolean = true}.</p>
+   *     set exactly one value, e.g. {@code conditionValueBoolean = true}.
+   *     Setting two or more values throws an exception.</p>
    *
    * @return an array holding at most one boolean value
    */

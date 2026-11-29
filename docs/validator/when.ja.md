@@ -208,6 +208,9 @@ public class AccountSettingsForm { ... }
 `Boolean` の `null` は、`true` でも `false` でもない値として扱います（`conditionValueBoolean = true` なら条件を満たさず、
 `conditionOperator = NOT_EQUAL_TO` を組み合わせると条件を満たします）。`null` であることを条件にする場合は `conditionValueState = ConditionValueState.NULL` を使います。
 
+型が配列なのは「未指定」を表すためだけで、値は1つだけ指定します（`{true, false}` のように2つ以上指定するとエラーになります）。
+`true` か `false`（`null` でない）であることを条件にする場合は `conditionValueState = ConditionValueState.NOT_NULL` を使います。
+
 ```java
 // sendsMail が true のとき、mailAddress は空でないこと
 @NotEmptyWhen(

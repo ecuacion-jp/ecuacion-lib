@@ -189,10 +189,10 @@ public class ConditionalCommonTestBean {
         conditionValueBoolean = false)
     public static record InferredFalse(@Nullable String value, boolean condValue) {}
 
-    // conditionValueBoolean set to both true and false: not an error, first element wins (TRUE).
+    // conditionValueBoolean set to both true and false: an error.
     @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
         conditionValueBoolean = {true, false})
-    public static record BooleanBothValuesFirstWins(@Nullable String value, boolean condValue) {}
+    public static record BooleanTwoValues(@Nullable String value, boolean condValue) {}
 
     // Inferred as NULL from conditionValueState.
     @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
