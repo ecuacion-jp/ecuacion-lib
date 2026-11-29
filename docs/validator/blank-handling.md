@@ -60,15 +60,18 @@ Treating empty strings as valid lets you handle both situations through combinat
 The custom validators of `ecuacion-lib-validation` treat empty strings as valid
 (`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.).
 
-However, among the conditional validators (`@XxxWhen`), the ones that validate the value itself
-handle empty values (`null` and `""`) differently from one validator to another
-when the condition is satisfied.
+The conditional validators (`@XxxWhen`) that validate the value itself treat empty values (`null` and `""`) as valid in the same way:
+`@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.
+This applies both when the condition is satisfied and when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
 
-| Validator | Empty values (`null` / `""`) |
-| --- | --- |
-| `@PatternWhen` / `@StringWhen` | invalid |
-| `@NotPatternWhen` / `@NotStringWhen` | valid |
-| `@ValueOfPropertyPathWhen` | valid when equal to the compared value (`null` and `""` are compared as different values) |
-| `@NotValueOfPropertyPathWhen` | valid when different from the compared value |
+To require a value while the condition is satisfied, combine the validator with `@NotEmptyWhen` with the same condition.
+An empty input then gets the "required" message instead of a message like "must be one of ...".
+
+```java
+@StringWhen(propertyPath = "accountType", string = {"ADMIN", "OPERATOR"},
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+@NotEmptyWhen(propertyPath = "accountType",
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+```
 
 `@NotEmptyWhen` / `@EmptyWhen` and the like are not included here, since their purpose is to check whether the value is empty.

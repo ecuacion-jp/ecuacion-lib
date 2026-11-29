@@ -210,6 +210,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
   protected boolean isValidForSinglePropertyPath(boolean satisfiesCondition,
       Object valueOfField) {
+    if (emptyValueIsAlwaysValid() && StringUtil.isObjectNullOrEmpty(valueOfField)) {
+      return true;
+    }
+
     if (satisfiesCondition) {
       return isValid(valueOfField);
 
@@ -232,6 +236,23 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     }
 
     return satisfiesAll;
+  }
+
+  /**
+   * Returns whether empty values ({@code null} and {@code ""}) of {@code propertyPath}
+   *     are always valid.
+   *
+   * <p>Validators which check the value itself (like {@code @PatternWhen}) return {@code true},
+   *     so that empty values are valid both when the condition is satisfied and when
+   *     the opposite is validated. In that case {@link #isValid(Object)} and
+   *     {@link #isValidWhenConditionNotSatisfied(Object)} are not called with empty values.
+   *     Validators which check emptiness (like {@code @NotEmptyWhen}) keep the default
+   *     {@code false}.</p>
+   *
+   * @return {@code true} if empty values are always valid
+   */
+  protected boolean emptyValueIsAlwaysValid() {
+    return false;
   }
 
   /**

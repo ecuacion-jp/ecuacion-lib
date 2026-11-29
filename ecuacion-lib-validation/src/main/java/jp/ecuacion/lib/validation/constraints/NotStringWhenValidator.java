@@ -17,7 +17,6 @@ package jp.ecuacion.lib.validation.constraints;
 
 import java.util.Arrays;
 import java.util.Objects;
-import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -49,15 +48,16 @@ public class NotStringWhenValidator extends ValidateWhenValidator<NotStringWhen,
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (valueOfField == null) {
-      valueOfField = EclibValidationConstants.VALIDATOR_PARAMETER_NULL;
-    }
-
     if (!(valueOfField instanceof String)) {
       throw new RuntimeException("The data type of propertyPath must be String.");
     }
 
     return !Arrays.asList(propertyValueString).contains(valueOfField);
+  }
+
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
   }
 
 }

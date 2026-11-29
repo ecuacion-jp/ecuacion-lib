@@ -18,7 +18,6 @@ package jp.ecuacion.lib.validation.constraints;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -50,10 +49,6 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (StringUtil.isObjectNullOrEmpty(valueOfField)) {
-      return true;
-    }
-
     if (!(valueOfField instanceof String s)) {
       throw new RuntimeException("The data type of propertyPath must be String.");
     }
@@ -62,6 +57,11 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
     Matcher m = p.matcher(s);
 
     return !m.find();
+  }
+
+  @Override
+  protected boolean emptyValueIsAlwaysValid() {
+    return true;
   }
 
 }

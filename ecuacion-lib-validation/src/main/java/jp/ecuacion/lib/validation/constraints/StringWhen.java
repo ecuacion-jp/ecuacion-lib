@@ -31,6 +31,12 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 /**
  * Checks if specified {@code propertyPath} matches one of the specified strings
  *     only when condition is satisfied.
+ *
+ * <p>Empty values ({@code null} and {@code ""}) of {@code propertyPath} are always valid,
+ *     both when the condition is satisfied and when the opposite is validated
+ *     ({@code oppositeWhenConditionNotSatisfied}), in the same way as the other validators
+ *     checking the format of a value. To require a value while the condition is satisfied,
+ *     add {@link NotEmptyWhen} with the same condition.</p>
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)

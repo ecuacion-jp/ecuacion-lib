@@ -67,6 +67,11 @@ When系アノテーションには、次のものがあります。`propertyPath
 | `@ValueOfPropertyPathWhen` | 別フィールドと同値であること | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | 別フィールドと異なること | `valuePropertyPath` |
 
+`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` は、
+空の値（`null` と `""`）を valid として扱います。`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
+入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen` を組み合わせてください
+（[空文字の扱い](blank-handling.md)を参照）。
+
 ### 使用例
 
 肯定・否定で対になっているもの（`@TrueWhen` と `@FalseWhen` など）は、まとめて1つの例を示します。
