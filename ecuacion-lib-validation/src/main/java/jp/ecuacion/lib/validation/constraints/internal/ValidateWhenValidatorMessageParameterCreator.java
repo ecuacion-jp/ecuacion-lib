@@ -238,15 +238,27 @@ public class ValidateWhenValidatorMessageParameterCreator
    *     {@code displayStringPropertyPath} when it is not empty.
    *
    * <p>{@code null} values are shown as empty strings.</p>
+   *
+   * <p>The number of the display strings must be the same as the number of {@code values}
+   *     (one display string for each value, in the same order) or 1 (one display string
+   *     for all the values). Otherwise an exception is thrown, since it is a misconfiguration.
+   *     The order cannot be checked.</p>
    */
   private Arg displayStringOfValues(ConstraintViolation<?> cv, String displayStringPp,
       @Nullable Object values) {
     Object displayStringObj = displayStringPp.isEmpty() ? values
         : PropertyPathUtil.getValue(cv.getLeafBean(), displayStringPp);
 
-    List<@NonNull String> displayStringList = displayStringObj instanceof Object[] arr
-        ? Arrays.stream(arr).map(v -> v == null ? "" : v.toString()).toList()
-        : List.of(displayStringObj == null ? "" : displayStringObj.toString());
+    List<@NonNull String> displayStringList = toStringList(displayStringObj);
+
+    if (!displayStringPp.isEmpty()) {
+      int numOfValues = toStringList(values).size();
+      if (displayStringList.size() != 1 && displayStringList.size() != numOfValues) {
+        throw new RuntimeException("The number of the display strings in '" + displayStringPp
+            + "' (" + displayStringList.size() + ") must be 1 or the same as the number of "
+            + "the values (" + numOfValues + ").");
+      }
+    }
 
     Arg valueArg = displayStringPp.isEmpty()
         ? MessageUtil.formatValues(displayStringList.toArray(String[]::new))
@@ -255,6 +267,12 @@ public class ValidateWhenValidatorMessageParameterCreator
     return displayStringList.size() > 1
         ? Arg.message(COMMON_MESSAGE_PREFIX + ".messagePart.string.multiple", valueArg)
         : valueArg;
+  }
+
+  private static List<@NonNull String> toStringList(@Nullable Object obj) {
+    return obj instanceof Object[] arr
+        ? Arrays.stream(arr).map(v -> v == null ? "" : v.toString()).toList()
+        : List.of(obj == null ? "" : obj.toString());
   }
 
   /**

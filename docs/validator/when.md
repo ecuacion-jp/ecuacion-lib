@@ -394,3 +394,6 @@ and the value itself is displayed when the key does not exist.
 When there are multiple condition values, make the display name field an array with the same number of elements
 in the same order as the condition values.
 To display a single display name summarizing all the condition values, you can also use a single value instead of an array.
+When the number of display names is neither the number of condition values nor 1, it is a misconfiguration and an exception is thrown
+when the error message is built (which display name corresponds to which value, that is, the order, cannot be checked).
+The same applies to `valueDisplayStringPropertyPath` of `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.
