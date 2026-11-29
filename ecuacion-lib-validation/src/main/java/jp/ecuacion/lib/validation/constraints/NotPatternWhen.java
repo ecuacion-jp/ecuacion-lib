@@ -26,7 +26,6 @@ import java.lang.annotation.Target;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.NotPatternWhen.NotPatternWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 
 /**
@@ -91,40 +90,14 @@ public @interface NotPatternWhen {
    * <p>It must be set unless {@code conditions} is set.
    *     To specify multiple conditions, use {@code conditions} instead.</p>
    *
+   * <p>The condition value is specified by exactly one of
+   *     {@code conditionValueString}, {@code conditionValuePatternRegexp},
+   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} and
+   *     {@code conditionValueState}.</p>
+   *
    * @return conditionPropertyPath
    */
   String conditionPropertyPath() default "";
-
-  /**
-   * Specifies a value used for determination whether validation is executed or not.
-   *
-   * <p>ConditionValue has several types of values.<br><br>
-   *     Values which designate fixed values (such as EMPTY, TRUE, FALSE) means
-   *     the same as empty (null for all datatypes and "" for String)
-   *     and boolean true / false.<br>
-   *     Values such as STRING, PATTERN and VALUE_OF_PROPERTY_PATH does not
-   *     directly express fixed values. So they need additional parameters to specify
-   *     a variety of values.
-   *     </p>
-   *
-   * <p>This element can be omitted when it is unambiguous which one is meant: if exactly
-   *     one of {@code conditionValueString}, {@code conditionValuePatternRegexp},
-   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} or
-   *     {@code conditionValueState} is set, {@code conditionValue} is inferred from it:
-   *     {@code STRING}, {@code PATTERN}, {@code VALUE_OF_PROPERTY_PATH}, {@code TRUE} /
-   *     {@code FALSE} (from the boolean value), or the value of {@code conditionValueState}
-   *     itself, respectively. It is an error to set more than one of those five elements,
-   *     and it is an error to omit this element while setting none of them. Explicitly
-   *     setting this element is always allowed and is checked against whichever of the
-   *     five elements is set.</p>
-   *
-   * @return ConditionPattern
-   * @deprecated Use {@link #conditionValueString()}, {@link #conditionValuePatternRegexp()},
-   *     {@link #conditionValuePropertyPath()}, {@link #conditionValueBoolean()} or
-   *     {@link #conditionValueState()} instead.
-   */
-  @Deprecated(forRemoval = true, since = "16.1")
-  ConditionValue conditionValue() default ConditionValue.UNSPECIFIED;
 
   /**
    * Specifies the operator applied between the value of a condition field and the condition value
@@ -137,15 +110,11 @@ public @interface NotPatternWhen {
   /**
    * Specifies condition value string.
    *
-   * <p>This is used when {@code ConditionValue} is {@code STRING}. Otherwise it must be unset.</p>
-   *
    * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
    *     one of the values of this field is equal to the value of conditionPropertyPath.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>You can use {@code ConditionValue == STRING}
-   *     only when the datatype of conditionField is string.
-   *     Otherwise you need to choose other choice.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
    *
    * @return an array of string values
    */
@@ -154,15 +123,11 @@ public @interface NotPatternWhen {
   /**
    * Specifies condition regular expression.
    *
-   * <p>This is used when {@code ConditionValue} is {@code PATTERN}. Otherwise it must be unset.</p>
-   *
    * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
    *     the value of conditionPropertyPath satisfies the regular expression.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>You can use {@code ConditionValue == Pattern}
-   *     only when the datatype of conditionField is string.
-   *     Otherwise you need to choose other choice.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
    *
    * @return regular expression
    */
@@ -175,9 +140,6 @@ public @interface NotPatternWhen {
 
   /**
    * Specifies condition value field.
-   *
-   * <p>This is used when {@code ConditionValue} is {@code VALUE_OF_PROPERTY_PATH}.
-   *     Otherwise it must be unset.</p>
    *
    * <p>The datatype of {@code conditionValuePropertyPath} can be the same as
    *     that of {@code conditionPropertyPath}, or its array.
@@ -195,10 +157,6 @@ public @interface NotPatternWhen {
   /**
    * Specifies condition value boolean.
    *
-   * <p>This is used when {@code ConditionValue} is {@code TRUE} or {@code FALSE}: setting
-   *     it to {@code true} infers {@code ConditionValue.TRUE}, {@code false} infers
-   *     {@code ConditionValue.FALSE}. Otherwise it must be unset.</p>
-   *
    * <p>The datatype is an array only so that "unset" can be expressed (an empty array);
    *     set exactly one value, e.g. {@code conditionValueBoolean = true}.</p>
    *
@@ -209,10 +167,8 @@ public @interface NotPatternWhen {
   /**
    * Specifies condition value state.
    *
-   * <p>This is used when {@code ConditionValue} is {@code NULL}, {@code NOT_NULL},
-   *     {@code EMPTY} or {@code NOT_EMPTY}: none of these have a value of their own to
-   *     distinguish them, so this element's value directly names which one applies.
-   *     Otherwise it must be unset.</p>
+   * <p>It is one of {@code NULL}, {@code NOT_NULL}, {@code EMPTY} and
+   *     {@code NOT_EMPTY}, which have no value of their own.</p>
    *
    * @return ConditionValueState
    */
@@ -221,10 +177,11 @@ public @interface NotPatternWhen {
   /**
    * Specifies the display string of the condition value.
    *
-   * <p>It can be used when conditionValue == STRING or VALUE_OF_PROPERTY_PATH.</p>
+   * <p>It can be used when {@code conditionValueString} or
+   *     {@code conditionValuePropertyPath} is set.</p>
    *
    * <p>It can be an array datatype which has multiple values.<br>
-   *     When the value is new String[] {""}, the conditionValue specified is displayed
+   *     When the value is new String[] {""}, the condition value specified is displayed
    *     as a part of an error message.</p>
    *
    * @return String
@@ -259,18 +216,6 @@ public @interface NotPatternWhen {
    * @return boolean
    */
   boolean oppositeWhenConditionNotSatisfied() default false;
-
-  /**
-   * Validates the opposite when the condition is not satisfied.
-   *
-   * <p>This has the same meaning as {@link #oppositeWhenConditionNotSatisfied()}.
-   *     When either of them is {@code true}, the opposite is validated.</p>
-   *
-   * @return boolean
-   * @deprecated Use {@link #oppositeWhenConditionNotSatisfied()} instead.
-   */
-  @Deprecated(forRemoval = true, since = "16.5.0")
-  boolean patternWhenConditionNotSatisfied() default false;
 
   /**
    * Returns message ID.

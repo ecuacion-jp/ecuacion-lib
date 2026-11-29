@@ -121,7 +121,7 @@ public class ConditionalCommonTest {
   }
 
   // -------------------------------------------------------------------------
-  // conditionValue inference/omission
+  // inference of the condition value
   // -------------------------------------------------------------------------
 
   @Test
@@ -189,20 +189,7 @@ public class ConditionalCommonTest {
     } catch (ValidationException ex) {
       assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
       assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("'conditionValue' must be set");
-    }
-  }
-
-  @Test
-  public void conditionValueInference_explicitConflictsWithSetElement_stillThrows() {
-    try {
-      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-          .ExplicitConflictsWithSetElement(null, "a"));
-      Assertions.fail();
-    } catch (ValidationException ex) {
-      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
-      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("conditionValueString");
+          .contains("must be set");
     }
   }
 
@@ -276,69 +263,4 @@ public class ConditionalCommonTest {
     }
   }
 
-  @Test
-  public void conditionValueInference_explicitMatchesBoolean_redundantButAllowed() {
-    assertThat(validator.validate(
-        new ConditionalCommonTestBean.ConditionValueInference.ExplicitMatchesBoolean(null, true)))
-        .hasSize(1);
-  }
-
-  @Test
-  public void conditionValueInference_explicitConflictsWithBoolean_throws() {
-    try {
-      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-          .ExplicitConflictsWithBoolean(null, false));
-      Assertions.fail();
-    } catch (ValidationException ex) {
-      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
-      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("conditionValueBoolean");
-    }
-  }
-
-  @Test
-  public void conditionValueInference_explicitMatchesState_redundantButAllowed() {
-    assertThat(validator.validate(
-        new ConditionalCommonTestBean.ConditionValueInference.ExplicitMatchesState(null, null)))
-        .hasSize(1);
-  }
-
-  @Test
-  public void conditionValueInference_booleanSetWithNonBooleanConditionValue_throws() {
-    try {
-      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-          .BooleanSetWithNonBooleanConditionValue(null, "a"));
-      Assertions.fail();
-    } catch (ValidationException ex) {
-      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
-      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("conditionValueBoolean");
-    }
-  }
-
-  @Test
-  public void conditionValueInference_stateSetWithNonStateConditionValue_throws() {
-    try {
-      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-          .StateSetWithNonStateConditionValue(null, "a"));
-      Assertions.fail();
-    } catch (ValidationException ex) {
-      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
-      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("conditionValueState");
-    }
-  }
-
-  @Test
-  public void conditionValueInference_explicitConflictsWithState_throws() {
-    try {
-      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-          .ExplicitConflictsWithState(null, null));
-      Assertions.fail();
-    } catch (ValidationException ex) {
-      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
-      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
-          .contains("conditionValueState");
-    }
-  }
 }

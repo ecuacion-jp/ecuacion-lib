@@ -17,6 +17,9 @@ package jp.ecuacion.lib.validation.constraints.enums;
 
 /**
  * Enumerates how to determine condition is valid.
+ *
+ * <p>It is resolved internally from whichever of the {@code conditionValue*} elements of
+ *     {@code When} validators (like {@code conditionValueString}) is set.</p>
  */
 public enum ConditionValue {
 
@@ -39,12 +42,5 @@ public enum ConditionValue {
   PATTERN,
 
   // Setting value of conditionValuePropertyPath is needed.
-  VALUE_OF_PROPERTY_PATH,
-
-  // Used only as the default value of the {@code conditionValue} annotation element.
-  // It tells the framework to infer the actual value from whichever of
-  // conditionValueString / conditionValuePatternRegexp / conditionValuePropertyPath is set.
-  // Never observed outside that resolution step: initialize() always replaces it with a
-  // concrete value (or throws when it cannot be inferred), so it never reaches isValid().
-  UNSPECIFIED;
+  VALUE_OF_PROPERTY_PATH;
 }

@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
+import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 
 /** Tests for {@code @NotEmptyWhen} validation logic. */
 @DisplayName("@NotEmptyWhen")
-@SuppressWarnings("removal")
 public class NotEmptyWhenTest {
 
   private Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -38,7 +37,7 @@ public class NotEmptyWhenTest {
   }
 
   /**
-   * Tests validation logic for {@code conditionValue = NULL} and {@code NOT_NULL}.
+   * Tests validation logic for {@code conditionValueState = NULL} and {@code NOT_NULL}.
    *
    * <p>Key difference from {@code EMPTY}/{@code NOT_EMPTY}: blank strings do NOT satisfy
    *     the {@code NULL} condition.</p>
@@ -86,23 +85,23 @@ public class NotEmptyWhenTest {
   }
 
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NULL)
+      conditionValueState = ConditionValueState.NULL)
   public static record NullCondBean(@Nullable String value, @Nullable String condValue) {}
 
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NOT_NULL)
+      conditionValueState = ConditionValueState.NOT_NULL)
   public static record NotNullCondBean(@Nullable String value, @Nullable String condValue) {}
 
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.EMPTY)
+      conditionValueState = ConditionValueState.EMPTY)
   public static record StrBean(@Nullable String value, @Nullable String condValue) {}
 
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.EMPTY)
+      conditionValueState = ConditionValueState.EMPTY)
   public static record IntBean(@Nullable Integer value, @Nullable String condValue) {}
 
   /**
-   * Tests validation logic for {@code conditionValue = NOT_EMPTY}, the mirror image of
+   * Tests validation logic for {@code conditionValueState = NOT_EMPTY}, the mirror image of
    * {@code EMPTY}: the condition is satisfied when {@code condValue} is NOT blank.
    */
   @Test
@@ -118,6 +117,6 @@ public class NotEmptyWhenTest {
   }
 
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
-      conditionValue = ConditionValue.NOT_EMPTY)
+      conditionValueState = ConditionValueState.NOT_EMPTY)
   public static record NotEmptyCondBean(@Nullable String value, @Nullable String condValue) {}
 }

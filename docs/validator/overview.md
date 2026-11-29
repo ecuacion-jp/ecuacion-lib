@@ -58,7 +58,7 @@ public class Period {
 ### When Variants (Conditional Validation)
 
 Expresses conditional rules such as "when field X is Y, this field must be Z."
-Class-level annotations that define conditions using `conditionPropertyPath` and `conditionValue`.
+Class-level annotations that define conditions using `conditionPropertyPath` and one of the `conditionValueXxx` parameters (like `conditionValueString`).
 
 | Annotation | Validation Content |
 | ------------- | ---------------- |

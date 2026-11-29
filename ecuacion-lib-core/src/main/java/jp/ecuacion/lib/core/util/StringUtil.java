@@ -169,24 +169,6 @@ public class StringUtil {
     return formatter.format(value);
   }
 
-  /**
-   * Returns comma-separated number from number.
-   *
-   * @param number number
-   * @return String comma-separated number.
-   * @throws NumberFormatException NumberFormatException.
-   * @deprecated Use {@link #toNumberWithGroupingSeparators(String)} instead.
-   *     This method depends on the default locale, accepts integers only,
-   *     and its name suggests a currency symbol which it does not add.
-   */
-  @Deprecated(forRemoval = true, since = "16.5.0")
-  public static String toCurrencyFormat(String number) {
-    Objects.requireNonNull(number);
-
-    NumberFormat formatter = NumberFormat.getNumberInstance();
-    return formatter.format(Integer.valueOf(number));
-  }
-
   /* ■□■□ separated values ■□■□ */
 
   /**

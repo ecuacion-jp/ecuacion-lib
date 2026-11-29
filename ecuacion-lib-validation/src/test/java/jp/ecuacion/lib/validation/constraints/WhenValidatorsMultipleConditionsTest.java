@@ -26,7 +26,6 @@ import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
-import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
@@ -45,7 +44,6 @@ import org.junit.jupiter.params.provider.MethodSource;
  *     This class covers how multiple conditions are combined.</p>
  */
 @DisplayName("When validators - multiple conditions")
-@SuppressWarnings("removal")
 public class WhenValidatorsMultipleConditionsTest {
 
   private Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
@@ -300,7 +298,7 @@ public class WhenValidatorsMultipleConditionsTest {
   public static record ConditionOperatorAndConditionsSetBean(@Nullable String value, String type,
       @Nullable String status) {}
 
-  @NotEmptyWhen(propertyPath = "value", conditionValue = ConditionValue.EMPTY)
+  @NotEmptyWhen(propertyPath = "value", conditionValueState = ConditionValueState.EMPTY)
   public static record NeitherSetBean(@Nullable String value) {}
 
   @NotEmptyWhen(propertyPath = "value", conditions = {

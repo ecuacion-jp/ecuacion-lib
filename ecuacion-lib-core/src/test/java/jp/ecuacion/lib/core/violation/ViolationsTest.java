@@ -269,16 +269,5 @@ public class ViolationsTest {
       assertThat(Violations.newMessageParameters().showsItemName(false).showsItemName())
           .isFalse();
     }
-
-    @Test
-    @SuppressWarnings("removal")
-    @DisplayName("isMessageWithItemName (deprecated): delegates to showsItemName")
-    void isMessageWithItemNameDelegatesToShowsItemName() {
-      assertThat(Violations.newMessageParameters().isMessageWithItemName(true).showsItemName())
-          .isTrue();
-      assertThat(Violations.newMessageParameters().showsItemName(false).isMessageWithItemName())
-          .isFalse();
-      assertThat(Violations.newMessageParameters().isMessageWithItemName()).isNull();
-    }
   }
 }

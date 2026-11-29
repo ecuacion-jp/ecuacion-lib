@@ -60,13 +60,6 @@ public class Item {
   protected @Nullable String itemNameKeyClassSetExplicitly;
 
   /**
-   * An {@code itemNameKeyClass} obtained from {@code @ItemNameKeyClass}.
-   * 
-   * <p>It is nullable since {@code @ItemNameKeyClass} is not mandatory required to be called.</p>
-   */
-  private @Nullable String itemNameKeyClassFromAnnotation;
-
-  /**
    * The class name the field belongs.
    * 
    * <p>It is actually nonNull since className always exists,
@@ -159,24 +152,6 @@ public class Item {
     return itemNameKeyClassSetExplicitly != null;
   }
 
-  /**
-   * Sets itemNameKeyClass from {@code @ItemNameKeyClass} annotation.
-   *
-   * @param itemNameKeyClass argument {@code itemNameKeyClass} is {@code @NonNull}
-   *     but property {@code itemNameKeyClass} is {@code @Nullable}
-   *     because the method is not always called.
-   * @deprecated No longer called internally: {@link ItemContainer#getItem(String)} now resolves
-   *     the itemNameKey class part through
-   *     {@link jp.ecuacion.lib.core.util.ItemUtil#resolveItemNameKeyClass(String, Class)}
-   *     and always sets it via {@link #setItemNameKeyClassFromClassName(String)}, since the
-   *     distinction between annotation-derived and class-name-derived values is not used by
-   *     {@link #mergeFromParent(Item)}.
-   */
-  @Deprecated(forRemoval = true, since = "16.2.0")
-  public void setItemNameKeyClassFromAnnotation(String itemNameKeyClass) {
-    this.itemNameKeyClassFromAnnotation = itemNameKeyClass;
-  }
-
   public void setItemNameKeyClassFromClassName(String itemNameKeyClassFromClassName) {
     this.itemNameKeyClassFromClassName = itemNameKeyClassFromClassName;
   }
@@ -185,12 +160,11 @@ public class Item {
    * Returns {@code itemNameKey} value.
    */
   public String getItemNameKey() {
-    return computeItemNameKey(itemNameKeyClassSetExplicitly, itemNameKeyClassFromAnnotation,
-        itemNameKeyClassFromClassName, itemNameKeyField, propertyPath);
+    return computeItemNameKey(itemNameKeyClassSetExplicitly, itemNameKeyClassFromClassName,
+        itemNameKeyField, propertyPath);
   }
 
   private static String computeItemNameKey(@Nullable String explicitlySetItemNameKeyClass,
-      @Nullable String itemNameKeyClassFromAnnotation,
       @Nullable String itemNameKeyClassFromClassName, @Nullable String itemNameKeyField,
       String propertyPath) {
     @Nullable String tmpItemNameKeyClass;
@@ -198,8 +172,6 @@ public class Item {
 
     if (StringUtils.isNotEmpty(explicitlySetItemNameKeyClass)) {
       tmpItemNameKeyClass = explicitlySetItemNameKeyClass;
-    } else if (StringUtils.isNotEmpty(itemNameKeyClassFromAnnotation)) {
-      tmpItemNameKeyClass = itemNameKeyClassFromAnnotation;
     } else {
       tmpItemNameKeyClass = itemNameKeyClassFromClassName;
     }

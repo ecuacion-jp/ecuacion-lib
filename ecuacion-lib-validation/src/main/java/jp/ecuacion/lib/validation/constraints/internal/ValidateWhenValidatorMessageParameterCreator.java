@@ -80,13 +80,7 @@ public class ValidateWhenValidatorMessageParameterCreator
 
     // oppositeWhenConditionNotSatisfied
     // (message parameter: validatesWhenConditionNotSatisfiedDescription)
-    // Each When-validator annotation has "oppositeWhenConditionNotSatisfied" and
-    // a deprecated validator-specific parameter (like "falseWhenConditionNotSatisfied").
-    // Both end with "WhenConditionNotSatisfied", and the opposite is validated
-    // when either of them is true.
-    boolean bl = paramMap.entrySet().stream()
-        .filter(e -> e.getKey().endsWith("WhenConditionNotSatisfied"))
-        .anyMatch(e -> Boolean.TRUE.equals(e.getValue()));
+    boolean bl = Boolean.TRUE.equals(paramMap.get("oppositeWhenConditionNotSatisfied"));
 
     String paramKey = ValidateWhenValidator.VALIDATES_WHEN_CONDITION_NOT_SATISFIED + "Description";
     if (bl) {
@@ -104,9 +98,9 @@ public class ValidateWhenValidatorMessageParameterCreator
    * Obtains conditions from {@code conditions} if it is set,
    *     or from {@code conditionPropertyPath} and other {@code condition*} parameters otherwise.
    *
-   * <p>paramMap carries the raw (possibly UNSPECIFIED) annotation attribute, not the validator's
-   *     resolved field, so {@code conditionValue} is resolved the same way
-   *     {@link ValidateWhenValidator#initialize} does.</p>
+   * <p>paramMap carries the raw annotation attributes, not the validator's resolved field,
+   *     so the condition value is resolved the same way {@link ValidateWhenValidator#initialize}
+   *     does.</p>
    */
   private List<@NonNull ConditionAttributes> getConditionAttributesList(
       Map<@NonNull String, @Nullable Object> paramMap) {
@@ -115,9 +109,9 @@ public class ValidateWhenValidatorMessageParameterCreator
     if (conditions != null && conditions.length > 0) {
       return Arrays.stream(conditions)
           .map(c -> new ConditionAttributes(c.propertyPath(),
-              ValidateWhenValidator.resolveConditionValue(ConditionValue.UNSPECIFIED,
-                  c.valueString(), c.valuePatternRegexp(), c.valuePropertyPath(),
-                  c.valueBoolean(), c.valueState()),
+              ValidateWhenValidator.resolveConditionValue(c.valueString(),
+                  c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(),
+                  c.valueState()),
               c.operator(), List.of(c.valueString()), c.valuePatternRegexp(),
               c.valuePatternDescription(), c.valuePropertyPath(),
               c.valueDisplayStringPropertyPath()))
@@ -131,8 +125,6 @@ public class ValidateWhenValidatorMessageParameterCreator
     String conditionValuePropertyPath = (String) Objects
         .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_PROPERTY_PATH));
     ConditionValue conditionValue = ValidateWhenValidator.resolveConditionValue(
-        (ConditionValue) Objects
-            .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE)),
         conditionValueString, conditionValuePatternRegexp, conditionValuePropertyPath,
         (boolean[]) Objects
             .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_BOOLEAN)),

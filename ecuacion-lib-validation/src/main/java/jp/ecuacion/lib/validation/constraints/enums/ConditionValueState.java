@@ -19,16 +19,15 @@ package jp.ecuacion.lib.validation.constraints.enums;
  * Enumerates the state-based subset of {@link ConditionValue} that has no value of its own
  * to distinguish it (unlike {@code STRING}, {@code PATTERN} or {@code VALUE_OF_PROPERTY_PATH}).
  *
- * <p>Used as the type of the {@code conditionValueState} annotation element, which lets
- *     {@code conditionValue} be inferred as one of these 4 values without having to set
- *     {@code conditionValue} itself. Constant names are kept identical to their
- *     {@link ConditionValue} counterparts so the two can be mapped by name.</p>
+ * <p>Used as the type of the {@code conditionValueState} annotation element.
+ *     Constant names are kept identical to their {@link ConditionValue} counterparts
+ *     so the two can be mapped by name.</p>
  */
 public enum ConditionValueState {
 
   NULL, NOT_NULL, EMPTY, NOT_EMPTY,
 
   // Used only as the default value of the {@code conditionValueState} annotation element,
-  // meaning "this element is not set". Mirrors ConditionValue.UNSPECIFIED.
+  // meaning "this element is not set".
   UNSPECIFIED;
 }
