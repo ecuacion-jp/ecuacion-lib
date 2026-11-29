@@ -17,6 +17,7 @@ package jp.ecuacion.lib.core.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
@@ -284,6 +285,42 @@ public class StringUtilTest {
     void csvWithSpaceVarargs() {
       assertThat(StringUtil.getCsvWithSpace("a", "b", "c")).isEqualTo("a, b, c");
       assertThat(StringUtil.getCsvWithSpace("x")).isEqualTo("x");
+    }
+
+    @Test
+    @DisplayName("empty strings are accepted as the separator and the enclosing strings")
+    void emptySeparatorAndEnclosure() {
+      assertThat(StringUtil.getSeparatedValuesString(new String[]{"a", "b"}, "", "", ""))
+          .isEqualTo("ab");
+    }
+
+    @Test
+    @DisplayName("null separator or enclosing string throws NullPointerException")
+    @SuppressWarnings({"null", "NullAway"})
+    void nullSeparatorOrEnclosureThrows() {
+      String[] arr = new String[]{"a", "b"};
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, null))
+          .isInstanceOf(NullPointerException.class).hasMessage("separator");
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, ",", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("leftHandSideEnclosedBy");
+      assertThatThrownBy(() -> StringUtil.getSeparatedValuesString(arr, ",", "'", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("rightHandSideEnclosedBy");
+      assertThatThrownBy(
+          () -> StringUtil.getSeparatedValuesString(List.of("a"), ",", null, "'"))
+          .isInstanceOf(NullPointerException.class).hasMessage("leftHandSideEnclosedBy");
+    }
+
+    @Test
+    @DisplayName("null element throws NullPointerException")
+    @SuppressWarnings({"null", "NullAway"})
+    void nullElementThrows() {
+      assertThatThrownBy(() -> StringUtil.getCsv("a", null))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[1]");
+      assertThatThrownBy(() -> StringUtil.getCsvWithSpace(Arrays.asList(null, "b")))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[0]");
+      assertThatThrownBy(
+          () -> StringUtil.getSeparatedValuesString(new String[]{"a", null}, ",", "'"))
+          .isInstanceOf(NullPointerException.class).hasMessage("array[1]");
     }
   }
 
