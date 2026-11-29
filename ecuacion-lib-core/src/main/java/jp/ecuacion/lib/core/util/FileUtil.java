@@ -211,26 +211,27 @@ public class FileUtil {
 
   /**
    * Returns file size in Megabyte.
+   *
+   * <p>1 MB is 1,000,000 bytes, and the result is rounded to 1 decimal place
+   *     (like {@code 1.5} for 1,500,000 bytes).</p>
    * 
-   * @param fileSize fileSize
+   * @param fileSize file size in bytes, like the return value of {@code File#length()}
    * @return the file size in Megabyte
    */
-  public static String getFileSizeInMb(Long fileSize) {
-    Objects.requireNonNull(fileSize);
-
-    double d = Double.valueOf(fileSize);
-
+  public static String getFileSizeInMb(long fileSize) {
     // Round to 1 decimal place (0.1 MB precision): divide by 100,000, round, divide by 10.
-    return Double.valueOf(Math.round(d / 100000.0) / 10.0).toString();
+    return Double.toString(Math.round(fileSize / 100000.0) / 10.0);
   }
 
   /**
-   * Returns file size in Megabyte.
+   * Returns file size in Megabyte with the unit {@code " MB"}, like {@code 1.5 MB}.
+   *
+   * <p>See {@link #getFileSizeInMb(long)}.</p>
    * 
-   * @param fileSize fileSize
-   * @return the file size in Megabyte
+   * @param fileSize file size in bytes, like the return value of {@code File#length()}
+   * @return the file size in Megabyte with the unit
    */
-  public static String getFileSizeInMbWithUnit(Long fileSize) {
+  public static String getFileSizeInMbWithUnit(long fileSize) {
     return getFileSizeInMb(fileSize) + " MB";
   }
 
