@@ -385,3 +385,6 @@ public class AccountSettingsForm { ... }
 
 条件値が複数ある場合は、表示名のフィールドを条件値と同じ数・同じ順番の配列にします。
 複数の条件値をまとめた表示名を 1 つだけ表示したい場合は、配列にせず 1 つの値にすることもできます。
+表示名の数が条件値の数とも 1 とも異なる場合は、設定の誤りとして、エラーメッセージを作るときに例外になります
+（表示名と条件値の対応、つまり順番まではチェックできません）。
+`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` の `valueDisplayStringPropertyPath` も同じです。

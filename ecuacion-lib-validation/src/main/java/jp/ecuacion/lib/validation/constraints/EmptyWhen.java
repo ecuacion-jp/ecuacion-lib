@@ -173,16 +173,22 @@ public @interface EmptyWhen {
   ConditionValueState conditionValueState() default ConditionValueState.UNSPECIFIED;
 
   /**
-   * Specifies the display string of the condition value.
-   * 
+   * Specifies the property path whose value is shown in the error message
+   *     instead of the condition value.
+   *
    * <p>It can be used when {@code conditionValueString} or
-   *     {@code conditionValuePropertyPath} is set.</p>
-   * 
-   * <p>It can be an array datatype which has multiple values.<br>
-   *     When the value is new String[] {""}, the condition value specified is displayed
-   *     as a part of an error message.</p>
-   * 
-   * @return String
+   *     {@code conditionValuePropertyPath} is set. Use it when the condition value is not
+   *     understandable for users, like a code value whose label is shown on the screen.
+   *     The value is resolved as a key of {@code messages}, {@code item_names},
+   *     {@code enum_names} and {@code constants}, and is shown as it is
+   *     when the key does not exist.</p>
+   *
+   * <p>It can be an array holding multiple display strings. The number of the display strings
+   *     must be the same as the number of the condition values (one display string for each
+   *     value, in the same order), or 1 (one display string for all the values).
+   *     Otherwise an exception is thrown when the error message is built.</p>
+   *
+   * @return property path
    */
   String conditionValueDisplayStringPropertyPath() default "";
 

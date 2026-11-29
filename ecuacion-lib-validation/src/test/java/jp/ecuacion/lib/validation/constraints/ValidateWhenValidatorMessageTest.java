@@ -16,6 +16,7 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -525,6 +526,30 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   @Test
+  @DisplayName("one display string can summarize all the condition values")
+  void oneDisplayStringForAllValues() {
+    assertThat(getMessage(new StringEqualToWithDisplayStringMulBean(null, "test1",
+        new String[]{"some value"}))).endsWith("is 'some value'");
+    assertThat(getMessage(new PropertyPathEqualToWithDisplayStringMulBean(null, "abc",
+        new String[]{"abc", "def"}, new String[]{"some value"}))).endsWith("is 'some value'");
+  }
+
+  @Test
+  @DisplayName("throws when the number of display strings does not match the values")
+  void numberOfDisplayStringsMismatch() {
+    String msg = "The number of the display strings in 'condEqualDisplay' (3) must be 1 "
+        + "or the same as the number of the values (2).";
+    assertThatThrownBy(() -> getMessage(new StringEqualToWithDisplayStringMulBean(null,
+        "test1", new String[]{"a", "b", "c"}))).hasStackTraceContaining(msg);
+    assertThatThrownBy(() -> getMessage(new PropertyPathEqualToWithDisplayStringMulBean(null,
+        "abc", new String[]{"abc", "def"}, new String[]{"a", "b", "c"})))
+        .hasStackTraceContaining(msg);
+    assertThatThrownBy(() -> getMessage(new ValueOfDisplayStringMismatchTest()))
+        .hasStackTraceContaining("The number of the display strings in 'otherFieldLabel' (2)"
+            + " must be 1 or the same as the number of the values (1).");
+  }
+
+  @Test
   @DisplayName("the item name of a hidden item is shown in Japanese")
   void valueDescriptionInJapaneseTest() {
     assertThat(ExceptionUtil.getMessageList(validator.validate(new ValueOfHiddenTest()),
@@ -550,6 +575,18 @@ public class ValidateWhenValidatorMessageTest {
   private static class ValueOfMultipleTest {
     private String field = "abc";
     private String[] otherField = {"x", "y"};
+    private boolean conditionField = true;
+  }
+
+  @ItemNameKeyClass("ValueOfPropertyPathWhenTest")
+  @ValueOfPropertyPathWhen(propertyPath = "field", valuePropertyPath = "otherField",
+      valueDisplayStringPropertyPath = "otherFieldLabel",
+      conditionPropertyPath = "conditionField", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class ValueOfDisplayStringMismatchTest {
+    private String field = "abc";
+    private String otherField = "1";
+    private String[] otherFieldLabel = {"a", "b"};
     private boolean conditionField = true;
   }
 
