@@ -212,15 +212,35 @@ public class ValidateWhenValidatorMessageParameterCreator
       Map<@NonNull String, @Nullable Object> paramMap) {
     String annotation = (String) Objects.requireNonNull(paramMap.get("annotation"));
     String valuePropertyPath = (String) Objects.requireNonNull(paramMap.get("valuePropertyPath"));
-    String displayStringPp =
-        (String) Objects.requireNonNull(paramMap.get("valueDisplayStringPropertyPath"));
 
     if (isValueHidden(cv, valuePropertyPath)) {
       return Arg.message(annotation + ".messagePart.value.itemName",
           itemNameParam(cv, valuePropertyPath));
     }
 
-    Object values = PropertyPathUtil.getValue(cv.getLeafBean(), valuePropertyPath);
+    return valueDescription(cv, paramMap,
+        PropertyPathUtil.getValue(cv.getLeafBean(), valuePropertyPath));
+  }
+
+  /**
+   * Returns the message parameter which describes {@code values}, the values
+   *     the validated field is compared with, like the values of {@code string}
+   *     of {@code @StringWhen} / {@code @NotStringWhen}.
+   *
+   * <p>The values are shown in the same way as {@code conditionValueString}:
+   *     the value of {@code valueDisplayStringPropertyPath} is shown instead
+   *     when it is specified.</p>
+   *
+   * @param cv ConstraintViolation
+   * @param paramMap the attributes of the annotation
+   * @param values the values, an array or a single value
+   * @return the message parameter
+   */
+  protected Arg valueDescription(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap, @Nullable Object values) {
+    String annotation = (String) Objects.requireNonNull(paramMap.get("annotation"));
+    String displayStringPp =
+        (String) Objects.requireNonNull(paramMap.get("valueDisplayStringPropertyPath"));
     return Arg.message(annotation + ".messagePart.value",
         displayStringOfValues(cv, displayStringPp, values));
   }

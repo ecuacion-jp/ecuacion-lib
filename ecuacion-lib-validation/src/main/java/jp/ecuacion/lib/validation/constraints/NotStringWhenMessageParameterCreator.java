@@ -15,11 +15,24 @@
  */
 package jp.ecuacion.lib.validation.constraints;
 
+import jakarta.validation.ConstraintViolation;
+import java.util.Map;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidatorMessageParameterCreator;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Is a kind of ValidatorMessageParameterCreator.
  */
 public class NotStringWhenMessageParameterCreator
     extends ValidateWhenValidatorMessageParameterCreator {
+
+  @Override
+  public Map<@NonNull String, @Nullable Object> create(ConstraintViolation<?> cv,
+      Map<@NonNull String, @Nullable Object> paramMap) {
+    Map<@NonNull String, @Nullable Object> result = super.create(cv, paramMap);
+    // The values of "string" are shown in the message.
+    result.put("valueDescription", valueDescription(cv, paramMap, paramMap.get("string")));
+    return result;
+  }
 }
