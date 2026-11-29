@@ -34,6 +34,8 @@ jp.ecuacion.lib.core.jakartavalidation.constraint.SomeAnnotation.message=\
 
 `{min}` や `{max}` はアノテーション属性のプレースホルダーです（`{0}` 形式ではなく名前付き）。
 
+名前付きプレースホルダーの値が `null` の場合（`null` の入力値に対する `{invalidValue}` など）は、Hibernate Validator と同じく、置換せずに `{invalidValue}` のまま残します。
+
 ---
 
 ## ValidationMessagesWithItemNames.properties
