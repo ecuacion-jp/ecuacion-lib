@@ -60,14 +60,18 @@ private String code;  // "" → @Size の違反、null → valid
 `ecuacion-lib-validation` の独自バリデータは、空文字を valid として扱います
 （`@PatternWithDescription`、`@IntegerString`、`@LessThan` など）。
 
-ただし、条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものは、
-条件を満たすときの空の値（`null` と `""`）の扱いが、バリデータごとに異なります。
+条件付きバリデータ（`@XxxWhen`）のうち値そのものを検証するものも、同じく空の値（`null` と `""`）を valid として扱います。
+対象は `@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` です。
+条件を満たすときだけでなく、`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
 
-| バリデータ | 空の値（`null` / `""`） |
-| --- | --- |
-| `@PatternWhen` / `@StringWhen` | invalid |
-| `@NotPatternWhen` / `@NotStringWhen` | valid |
-| `@ValueOfPropertyPathWhen` | 比較先の値と同じなら valid（`null` と `""` は別の値として比べる） |
-| `@NotValueOfPropertyPathWhen` | 比較先の値と違えば valid |
+条件を満たすときに入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen` を組み合わせてください。
+空の入力には「…のいずれかである必要があります」ではなく、必須のメッセージが表示されます。
+
+```java
+@StringWhen(propertyPath = "accountType", string = {"ADMIN", "OPERATOR"},
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+@NotEmptyWhen(propertyPath = "accountType",
+    conditionPropertyPath = "role", conditionValueState = ConditionValueState.NOT_EMPTY)
+```
 
 `@NotEmptyWhen` / `@EmptyWhen` などは、空かどうかを検証することが目的なので、ここには含みません。

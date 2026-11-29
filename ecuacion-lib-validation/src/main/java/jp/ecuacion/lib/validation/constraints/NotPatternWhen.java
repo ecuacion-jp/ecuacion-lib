@@ -32,6 +32,12 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
  * Checks if specified {@code propertyPath} does not match the specified regular expression
  *     only when condition is satisfied.
  *
+ * <p>Empty values ({@code null} and {@code ""}) of {@code propertyPath} are always valid,
+ *     both when the condition is satisfied and when the opposite is validated
+ *     ({@code oppositeWhenConditionNotSatisfied}), in the same way as the other validators
+ *     checking the format of a value. To require a value while the condition is satisfied,
+ *     add {@link NotEmptyWhen} with the same condition.</p>
+ *
  * <p>{@code regexp} and {@code conditionValuePatternRegexp} are matched against a value that
  *     may come from end-user input. Avoid patterns prone to catastrophic backtracking (e.g.
  *     nested quantifiers like {@code (a+)+}), which can make matching take exponential time on
