@@ -33,21 +33,25 @@ FileUtil.concatFilePaths("/base/dir/", "/sub/dir");
 ### パスのクリーニング
 
 区切り文字を `/` に統一し、重複区切りや末尾の `/` を除去します。
-`/./` や末尾の `/.` も除去します。
+`/./` や末尾の `/.` も除去します。ただし、ルートの `/` はそのまま残します（`/` や `/.` は `/` になります）。
 
 ```java
 FileUtil.cleanPathStrWithSlash("/path//to\\file/");
 // → "/path/to/file"
+FileUtil.cleanPathStrWithSlash("/.");
+// → "/"
 ```
 
 ### 親ディレクトリパスの取得
 
 ```java
 FileUtil.getParentDirPath("/path/to/file.txt"); // "/path/to"
+FileUtil.getParentDirPath("/file.txt");         // "/"
 FileUtil.getParentDirPath("file.txt");          // ""
 ```
 
-区切り文字を含まないパスの場合は空文字を返します。
+ルート直下のパスの場合は `/` を返します。
+区切り文字を含まないパスや、ルート `/` 自体のように親ディレクトリがない場合は空文字を返します。
 
 ### パスからファイル名を取得
 

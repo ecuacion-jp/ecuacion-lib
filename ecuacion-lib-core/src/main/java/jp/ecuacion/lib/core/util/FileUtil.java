@@ -125,6 +125,9 @@ public class FileUtil {
    * 
    * <p>Paths like {@code /path//to\file} change to the clean format like {@code /path/to/file}.<br>
    * Separator is always {@code /} even if this method is called in Windows OS.</p>
+   *
+   * <p>The trailing {@code /} is removed, but the root {@code /} is kept as it is
+   *     ({@code /} and {@code /.} become {@code /}).</p>
    * 
    * @param path path
    * @return the cleaned path
@@ -150,11 +153,12 @@ public class FileUtil {
     }
 
     if (rtnStr.endsWith("/.")) {
-      rtnStr = rtnStr.substring(0, rtnStr.length() - 2);
+      // "/." (the root) becomes "/", not an empty string.
+      rtnStr = rtnStr.substring(0, rtnStr.length() - 1);
     }
 
-    // If there is a trailing "/", remove it
-    if (rtnStr.endsWith("/")) {
+    // If there is a trailing "/", remove it, except for the root "/" itself.
+    if (rtnStr.length() > 1 && rtnStr.endsWith("/")) {
       rtnStr = rtnStr.substring(0, rtnStr.length() - 1);
     }
 
@@ -166,7 +170,11 @@ public class FileUtil {
    *
    * <p>The path is cleaned by {@link #cleanPathStrWithSlash(String)} first,
    *     so the separator of the returned path is always {@code /}.<br>
-   *     When the path has no separator (like {@code file.txt}), an empty string is returned.</p>
+   *     When the path is directly under the root (like {@code /file.txt}),
+   *     {@code /} is returned.<br>
+   *     When the path has no parent directory, that is, it has no separator
+   *     (like {@code file.txt}) or it is the root {@code /} itself,
+   *     an empty string is returned.</p>
    *
    * @param origPath original path
    * @return the parent directory path
@@ -176,8 +184,12 @@ public class FileUtil {
 
     // The separator used is now unified to "/".
     String path = cleanPathStrWithSlash(origPath);
+    if (path.equals("/")) {
+      return "";
+    }
+
     int index = path.lastIndexOf("/");
-    return index < 0 ? "" : path.substring(0, index);
+    return index < 0 ? "" : index == 0 ? "/" : path.substring(0, index);
   }
 
   /**
