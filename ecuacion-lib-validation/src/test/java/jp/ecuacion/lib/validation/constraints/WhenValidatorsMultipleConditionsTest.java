@@ -172,6 +172,13 @@ public class WhenValidatorsMultipleConditionsTest {
       assertThatThrownBy(() -> validator.validate(new MultipleValuesInConditionBean(null, "a")))
           .hasStackTraceContaining("You cannot set more than one of");
     }
+
+    @Test
+    @DisplayName("throws when valueBoolean has two or more values in a Condition")
+    void twoBooleanValuesInCondition() {
+      assertThatThrownBy(() -> validator.validate(new TwoBooleanValuesInConditionBean(null, true)))
+          .hasStackTraceContaining("cannot have two or more values");
+    }
   }
 
   @Nested
@@ -306,4 +313,8 @@ public class WhenValidatorsMultipleConditionsTest {
           valueState = ConditionValueState.EMPTY)})
   public static record MultipleValuesInConditionBean(@Nullable String value,
       @Nullable String status) {}
+
+  @NotEmptyWhen(propertyPath = "value",
+      conditions = {@Condition(propertyPath = "flag", valueBoolean = {true, false})})
+  public static record TwoBooleanValuesInConditionBean(@Nullable String value, boolean flag) {}
 }

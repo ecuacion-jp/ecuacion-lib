@@ -105,7 +105,8 @@ public @interface Condition {
   /**
    * Specifies condition value boolean.
    *
-   * <p>See {@link NotEmptyWhen#conditionValueBoolean()}.</p>
+   * <p>See {@link NotEmptyWhen#conditionValueBoolean()}.
+   *     Setting two or more values throws an exception.</p>
    *
    * @return an array holding at most one boolean value
    */

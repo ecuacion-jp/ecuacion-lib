@@ -224,12 +224,16 @@ public class ConditionalCommonTest {
   }
 
   @Test
-  public void conditionValueInference_booleanBothValuesSet_firstElementWinsAsTrue() {
-    // {true, false} is treated as TRUE (first element), not an error
-    assertThat(validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-        .BooleanBothValuesFirstWins(null, true))).hasSize(1);
-    assertThat(validator.validate(new ConditionalCommonTestBean.ConditionValueInference
-        .BooleanBothValuesFirstWins(null, false))).isEmpty();
+  public void conditionValueInference_booleanTwoValues_throws() {
+    try {
+      validator.validate(new ConditionalCommonTestBean.ConditionValueInference
+          .BooleanTwoValues(null, true));
+      Assertions.fail();
+    } catch (ValidationException ex) {
+      assertThat(ex.getCause()).isInstanceOf(RuntimeException.class);
+      assertThat(Objects.requireNonNull(ex.getCause()).getMessage())
+          .contains("cannot have two or more values");
+    }
   }
 
   @Test
