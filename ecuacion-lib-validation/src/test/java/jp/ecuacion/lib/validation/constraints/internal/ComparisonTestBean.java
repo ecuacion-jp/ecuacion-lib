@@ -267,6 +267,111 @@ public class ComparisonTestBean {
 
     @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
         typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberUnconvertiblePropertyPath {
+      private String amount = "abc";
+      private String limit = "2,000";
+    }
+
+    @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberUnconvertibleBaseline {
+      private String amount = "3,000";
+      private String limit = "1e";
+    }
+
+    @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberBothUnconvertibleAndEqual {
+      private String amount = "abc";
+      private String limit = "abc";
+    }
+
+    @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberEqualAfterConversion {
+      private String amount = "1,000";
+      private String limit = "1000";
+    }
+
+    @LessThan(propertyPath = "startDate", baselinePropertyPath = "endDate",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.DATE)
+    public static class DateUnconvertiblePropertyPath {
+      private String startDate = "2026-13-99";
+      private String endDate = "2001-01-01";
+    }
+
+    @LessThan(propertyPath = "startDate", baselinePropertyPath = "endDate",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.DATE)
+    public static class DateUnconvertibleBaseline {
+      private String startDate = "2001-12-31";
+      private String endDate = "2001/01/01";
+    }
+
+    @LessThan(propertyPath = "startDate", baselinePropertyPath = "endDate",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.DATE)
+    public static class DateNotExist {
+      private String startDate = "2026-02-30";
+      private String endDate = "2026-03-31";
+    }
+
+    @LessThan(propertyPath = "startDate", baselinePropertyPath = "endDate", typeConversionDateFormat = "yyyy/M/d",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.DATE)
+    public static class DateWithFormat {
+      private String startDate = "2026/1/5";
+      private String endDate = "2026/1/31";
+    }
+
+    @LessThan(propertyPath = {"amount1", "amount2", "amount3"}, baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberMultiplePropertyPathsWithUnconvertible {
+      private String amount1 = "1,000";
+      private String amount2 = "abc";
+      private String amount3 = "1,500";
+      private String limit = "2,000";
+    }
+
+    @LessThan(propertyPath = {"amount1", "amount2"}, baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberMultiplePropertyPathsInvalid {
+      private String amount1 = "1,000";
+      private String amount2 = "3,000";
+      private String limit = "2,000";
+    }
+
+    @LessThan(propertyPath = {"amount1", "amount2"}, baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberUnconvertibleAndComparisonInvalid {
+      private String amount1 = "5,000";
+      private String amount2 = "abc";
+      private String limit = "2,000";
+    }
+
+    @LessThan(propertyPath = {"startDate1", "startDate2"}, baselinePropertyPath = "endDate",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.DATE)
+    public static class DateMultiplePropertyPathsInvalid {
+      private String startDate1 = "2001-01-01";
+      private String startDate2 = "2002-01-01";
+      private String endDate = "2001-12-31";
+    }
+
+    @LessThan(propertyPath = "rec.amount", baselinePropertyPath = "rec.limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class DotContainingUnconvertible {
+      private Rec rec = new Rec();
+
+      public static class Rec {
+        private String amount = "abc";
+        private String limit = "2,000";
+      }
+    }
+
+    public static class NestedUnconvertible {
+      @jakarta.validation.Valid
+      private NumberUnconvertibleBaseline child = new NumberUnconvertibleBaseline();
+    }
+
+    @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
     public static class NumberConversionNonStringField {
       private int amount = 1;
       private int limit = 2;

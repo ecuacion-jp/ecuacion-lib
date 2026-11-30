@@ -141,9 +141,18 @@ public class ItemUtil {
 
     // Base differs class from method.
     // For a constraint placed at a class, cvPp refers to the bean unless the validator
-    // designated a property (see isPropertyDesignatedByClassValidator).
-    String cvPpBase = isClassValidator(cv) && !isPropertyDesignatedByClassValidator(cv) ? cvPp
-        : getParentPath(cvPp);
+    // designated a property (see getPropertyPathDesignatedByClassValidator).
+    String designated = getPropertyPathDesignatedByClassValidator(cv);
+    String cvPpBase;
+    if (designated != null) {
+      // Remove the designated property path, which may contain dots (like "child.amount").
+      cvPpBase = cvPp.equals(designated) ? ""
+          : cvPp.substring(0, cvPp.length() - designated.length() - 1);
+
+    } else {
+      cvPpBase = isClassValidator(cv) ? cvPp : getParentPath(cvPp);
+    }
+
     return (StringUtils.isEmpty(cvPpBase) ? "" : cvPpBase + ".") + propertyPath;
   }
 
@@ -175,7 +184,8 @@ public class ItemUtil {
     boolean isMultiplePropertyPathsValidator = MultiplePropertyPathsValidator.class
         .isAssignableFrom(cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
 
-    if (!isMultiplePropertyPathsValidator || isPropertyDesignatedByClassValidator(cv)) {
+    if (!isMultiplePropertyPathsValidator
+        || getPropertyPathDesignatedByClassValidator(cv) != null) {
       return new @NonNull String[] {cvPp};
     }
 
@@ -190,14 +200,27 @@ public class ItemUtil {
         cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
   }
 
-  /*
-   * For a constraint placed at a class, the last node of cv.getPropertyPath() is a BEAN node
-   * (which refers to the bean the constraint is placed on).
-   * It becomes a PROPERTY node only when the validator added it by addPropertyNode(...).
+  /**
+   * Returns the property path designated by the validator of a constraint placed at a class,
+   *     or {@code null} when no property is designated.
+   *
+   * <p>For a constraint placed at a class, the last node of {@code cv.getPropertyPath()}
+   *     is a {@code BEAN} node, which refers to the bean the constraint is placed on.
+   *     It becomes a {@code PROPERTY} node only when the validator adds it
+   *     by {@code ConstraintViolationBuilder.addPropertyNode(...)}.
+   *     The name of the node is returned, which is relative to the bean
+   *     and may contain dots (like {@code child.amount}),
+   *     since the validator adds the property path of the annotation attribute
+   *     as one node.</p>
+   *
+   * @param cv ConstraintViolation
+   * @return the designated property path relative to the bean the constraint is placed on,
+   *     or {@code null}
    */
-  private static boolean isPropertyDesignatedByClassValidator(ConstraintViolation<?> cv) {
+  public static @Nullable String getPropertyPathDesignatedByClassValidator(
+      ConstraintViolation<?> cv) {
     if (!isClassValidator(cv) || cv.getPropertyPath() == null) {
-      return false;
+      return null;
     }
 
     Path.Node lastNode = null;
@@ -205,7 +228,8 @@ public class ItemUtil {
       lastNode = node;
     }
 
-    return lastNode != null && lastNode.getKind() == ElementKind.PROPERTY;
+    return lastNode != null && lastNode.getKind() == ElementKind.PROPERTY ? lastNode.getName()
+        : null;
   }
 
   private static String getParentPath(String path) {

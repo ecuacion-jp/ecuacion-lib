@@ -45,6 +45,10 @@ public class ComparisonValidatorMessageParameterCreator
     result.put("baselinePropertyPathItemName",
         new ItemNameParam(List.of(item), cv.getRootBean()));
 
+    // Used in the message of DateString, which is created when a value cannot be converted
+    // with typeConversionFromString = DATE (the attribute name differs from DateString's).
+    result.put("format", paramMap.get("typeConversionDateFormat"));
+
     return result;
   }
 }

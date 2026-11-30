@@ -26,6 +26,7 @@ import java.util.Objects;
 import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.util.ItemUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
+import jp.ecuacion.lib.core.util.PropertyPathUtil;
 import jp.ecuacion.lib.core.util.StringUtil;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -150,10 +151,19 @@ public class ConstraintViolationBean<T> {
     @NonNull
     String[] ppArr = ItemUtil.getItemPropertyPaths(cv);
 
+    // invalidValue
+    // For a constraint placed at a class, cv.getInvalidValue() is the bean itself.
+    // When the validator designated a property, the value of the property is used instead,
+    // since the message (like "(input: {invalidValue})") is about the property.
+    String designated = ItemUtil.getPropertyPathDesignatedByClassValidator(cv);
+    @Nullable
+    Object invalidValue = designated == null ? cv.getInvalidValue()
+        : PropertyPathUtil.getValue(cv.getLeafBean(), designated);
+
     ConstraintViolationBean<U> rtnCv = new ConstraintViolationBean<>(
         Objects.requireNonNull(Objects.requireNonNull(cv.getConstraintDescriptor()).getAnnotation())
             .annotationType().getName(),
-        cv.getRootBean(), cv.getLeafBean(), cv.getInvalidValue(), cv.getMessageTemplate(),
+        cv.getRootBean(), cv.getLeafBean(), invalidValue, cv.getMessageTemplate(),
         embeddedParamMap, cv.getPropertyPath().toString(), cv.getMessage(),
         cv.getConstraintDescriptor(), ppArr);
 
