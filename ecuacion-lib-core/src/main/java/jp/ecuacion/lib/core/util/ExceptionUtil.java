@@ -485,8 +485,11 @@ public class ExceptionUtil {
       // Resolve ItemNameParam (item names) before formatWithArgs.
       resolveItemNameParams(locale, map, messageParameters.showsItemNamePath());
 
-      boolean showsItemName =
-          resolveShowsItemName(messageParameters, showsItemNameAsDefault);
+      // The message without item names is used when the violation is not linked to any item
+      // (like a constraint placed at the class of the root bean),
+      // since the item name part would be empty.
+      boolean showsItemName = resolveShowsItemName(messageParameters, showsItemNameAsDefault)
+          && !bean.getItemList().isEmpty();
 
       String messageKey = bean.getMessageTemplate().replace("{", "").replace("}", "");
       boolean isMessageDefined =
@@ -555,7 +558,7 @@ public class ExceptionUtil {
       Map<@NonNull String, @Nullable Object> map) {
     List<Item> beanList = cvBean.getItemList();
 
-    if (!beanList.get(0).getShowsValue()) {
+    if (!beanList.isEmpty() && !beanList.get(0).getShowsValue()) {
       String key = "jp.ecuacion.lib.core.jakartavalidation.validator.displayStringForHiddenValue";
       map.put("invalidValue", Arg.message(key));
     }

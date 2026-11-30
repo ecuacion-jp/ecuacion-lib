@@ -18,6 +18,7 @@ package jp.ecuacion.lib.core.util;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -1790,6 +1791,56 @@ public class ExceptionUtilTest {
 
     public static record ConstraintMessageForm(
         @NotNull(message = "needs ${1+1} values") @Nullable String value) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // Violations not linked to any item
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("constraint placed at the class of the root bean, not a ClassValidator")
+  class ViolationWithoutItems {
+
+    @Test
+    @DisplayName("the message is built for the locale without throwing an exception")
+    void messageIsBuilt() {
+      assertThat(ExceptionUtil
+          .getMessageList(validator.validate(new RootConstraintForm("a")), Locale.GERMAN)
+          .get(0)).isEqualTo("Das Formular ist falsch.");
+    }
+
+    @Test
+    @DisplayName("the message without item names is used even when showsItemName is true")
+    void messageWithoutItemNamesIsUsed() {
+      Violations violations = new Violations().validate(new RootConstraintForm("a"))
+          .withMessageParameters(p -> p.showsItemName(true));
+      assertThat(ExceptionUtil.getMessageList(violations, Locale.ENGLISH, true).get(0))
+          .isEqualTo("The form is invalid.");
+    }
+
+    @RootConstraint
+    public static record RootConstraintForm(String name) {}
+  }
+
+  /** A class-level constraint whose validator is not a ClassValidator. */
+  @Target({ElementType.TYPE})
+  @Retention(RetentionPolicy.RUNTIME)
+  @Constraint(validatedBy = {RootConstraintValidator.class})
+  public static @interface RootConstraint {
+    String message() default "{jp.ecuacion.lib.core.util.ExceptionUtilTest.RootConstraint.message}";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+  }
+
+  /** The validator of {@link RootConstraint}, which is always invalid. */
+  public static class RootConstraintValidator implements ConstraintValidator<RootConstraint, Object> {
+
+    @Override
+    public boolean isValid(@Nullable Object value, @Nullable ConstraintValidatorContext context) {
+      return false;
+    }
   }
 
   /** A class-level constraint which wrongly adds user input to the message template. */
