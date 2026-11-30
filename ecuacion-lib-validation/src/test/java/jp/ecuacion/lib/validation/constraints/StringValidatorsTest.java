@@ -16,8 +16,12 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.validation.Validation;
+import jakarta.validation.ValidationException;
 import jakarta.validation.Validator;
+import java.util.Locale;
+import jp.ecuacion.lib.core.util.ExceptionUtil;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -133,6 +137,116 @@ public class StringValidatorsTest {
     }
 
     private static record Bean(@LongString @Nullable String value) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // BigDecimalString
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("@BigDecimalString")
+  class BigDecimalStringTests {
+
+    @Test
+    @DisplayName("null and empty string are valid")
+    void nullAndEmpty() {
+      assertThat(validator.validate(new Bean(null))).isEmpty();
+      assertThat(validator.validate(new Bean(""))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("number strings including fractions and comma-separated are valid")
+    void valid() {
+      for (String v : new String[] {"123", "-456", "1.5", "-0.5", "+1", "1,234.5",
+          "99999999999999999999999999999", "1E3"}) {
+        assertThat(validator.validate(new Bean(v))).as("value: %s", v).isEmpty();
+      }
+    }
+
+    @Test
+    @DisplayName("non-number strings are invalid")
+    void invalid() {
+      for (String v : new String[] {"abc", "1.2.3", "1e", " ", "1 000", "--1"}) {
+        assertThat(validator.validate(new Bean(v))).as("value: %s", v).hasSize(1);
+      }
+    }
+
+    @Test
+    @DisplayName("message says it must be a number")
+    void message() {
+      assertThat(ExceptionUtil.getMessageList(validator.validate(new Bean("abc")),
+          Locale.ENGLISH, false)).containsExactly("must be a number");
+    }
+
+    private static record Bean(@BigDecimalString @Nullable String value) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // DateString
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("@DateString")
+  class DateStringTests {
+
+    @Test
+    @DisplayName("null and empty string are valid")
+    void nullAndEmpty() {
+      assertThat(validator.validate(new Bean(null))).isEmpty();
+      assertThat(validator.validate(new Bean(""))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("dates in the default format (yyyy-MM-dd) are valid")
+    void valid() {
+      for (String v : new String[] {"2026-01-01", "2026-12-31", "2024-02-29", "0001-01-01"}) {
+        assertThat(validator.validate(new Bean(v))).as("value: %s", v).isEmpty();
+      }
+    }
+
+    @Test
+    @DisplayName("strings in another format or dates which do not exist are invalid")
+    void invalid() {
+      for (String v : new String[] {"abc", "2026/01/01", "2026-1-1", "20260101", "2026-02-29",
+          "2026-02-30", "2026-04-31", "2026-13-01", "2026-00-10", " 2026-01-01"}) {
+        assertThat(validator.validate(new Bean(v))).as("value: %s", v).hasSize(1);
+      }
+    }
+
+    @Test
+    @DisplayName("format is applied, with both yyyy and uuuu")
+    void format() {
+      assertThat(validator.validate(new SlashBean("2026/1/5"))).isEmpty();
+      assertThat(validator.validate(new SlashBean("2026/02/30"))).hasSize(1);
+      assertThat(validator.validate(new SlashBean("2026-01-05"))).hasSize(1);
+      assertThat(validator.validate(new UuuuBean("20260105"))).isEmpty();
+      assertThat(validator.validate(new UuuuBean("20260230"))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("invalid format throws an exception")
+    void invalidFormat() {
+      assertThatThrownBy(() -> validator.validate(new InvalidFormatBean("2026-01-01")))
+          .isInstanceOf(ValidationException.class)
+          .hasRootCauseInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("message contains the format")
+    void message() {
+      assertThat(ExceptionUtil.getMessageList(validator.validate(new SlashBean("abc")),
+          Locale.ENGLISH, false)).containsExactly("must be a date in the format yyyy/M/d");
+      assertThat(ExceptionUtil.getMessageList(validator.validate(new SlashBean("abc")),
+          Locale.JAPANESE, false)).containsExactly("yyyy/M/d形式の日付にしてください");
+    }
+
+    private static record Bean(@DateString @Nullable String value) {}
+
+    private static record SlashBean(@DateString(format = "yyyy/M/d") @Nullable String value) {}
+
+    private static record UuuuBean(@DateString(format = "uuuuMMdd") @Nullable String value) {}
+
+    private static record InvalidFormatBean(@DateString(format = "yyyy-MM-dd{") String value) {}
   }
 
   // -------------------------------------------------------------------------

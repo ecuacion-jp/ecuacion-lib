@@ -14,6 +14,8 @@ Validates whether a value stored as a string can be converted to a specific type
 | ------------- | -------- |
 | `@IntegerString` | Must be an integer string within the range of `int` |
 | `@LongString` | Must be an integer string within the range of `long` |
+| `@BigDecimalString` | Must be a number string convertible to `BigDecimal` (fractions allowed) |
+| `@DateString` | Must be a date string in the format specified by `format` (default `yyyy-MM-dd`) |
 | `@BooleanString` | Must be a string convertible to `true` / `false` |
 
 ```java
@@ -21,10 +23,21 @@ public class SearchForm {
     @IntegerString
     private String page;
 
+    @BigDecimalString
+    private String price;
+
+    @DateString(format = "yyyy/MM/dd")
+    private String orderDate;
+
     @BooleanString
     private String includeArchived;
 }
 ```
+
+For the number validators, commas are removed before checking, so `1,234` is valid (the positions of the commas are not checked).
+
+`@DateString` parses the date strictly: a date which does not exist, like `2026-02-30` or `2026-13-01`, is invalid.
+`format` is a pattern of `DateTimeFormatter`, and both `yyyy` and `uuuu` can be used for the year.
 
 ---
 
