@@ -50,6 +50,15 @@ public @interface GreaterThanOrEqualTo {
    * Offers conversion to designated type from string value before comparing values.
    * 
    * <p>Default value is {@code NONE}, which means no conversions executed.</p>
+   *
+   * <p>When a value cannot be converted (like {@code "abc"} for {@code NUMBER}),
+   *     the values are not compared, and a violation with the message of
+   *     {@link BigDecimalString} ({@code NUMBER}) or {@link DateString} ({@code DATE})
+   *     is created for the property whose value cannot be converted.
+   *     The strings accepted are the same as those validators,
+   *     so they don't have to be specified together.
+   *     (You can specify {@link IntegerString} in addition to restrict the values to integers.
+   *     In that case both messages are shown for a value which is not a number.)</p>
    */
   TypeConversionFromString typeConversionFromString() default TypeConversionFromString.NONE;
 
@@ -57,6 +66,9 @@ public @interface GreaterThanOrEqualTo {
    * Stores DateTimeFormatter format for type conversion from string to Date.
    * It's referred only when typeConversionFromString == DATE.
    * 
+   * <p>The date is parsed strictly in the same way as {@link DateString#format()},
+   *     so a date which does not exist (like {@code 2026-02-30}) cannot be converted.</p>
+   *
    * <p>Default value is "yyyy-MM-dd".</p>
    */
   String typeConversionDateFormat() default "yyyy-MM-dd";
