@@ -63,6 +63,12 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new Bean("a", true))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("\"[null]\" is an ordinary string, not null, and fails")
+    void sentinelStringFails() {
+      assertThat(validator.validate(new Bean("[null]", true))).hasSize(1);
+    }
+
     @EmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
         conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
@@ -156,6 +162,12 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new Bean("", true))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("\"[null]\" is an ordinary string, not null, and fails")
+    void sentinelStringFails() {
+      assertThat(validator.validate(new Bean("[null]", true))).hasSize(1);
+    }
+
     @NullWhen(propertyPath = "field", conditionPropertyPath = "cond",
         conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
@@ -185,6 +197,12 @@ public class WhenValidatorsIsValidTest {
     @DisplayName("null fails")
     void nullFails() {
       assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("\"[null]\" is an ordinary string, not null, and passes")
+    void sentinelStringPasses() {
+      assertThat(validator.validate(new Bean("[null]", true))).isEmpty();
     }
 
     @NotNullWhen(propertyPath = "field", conditionPropertyPath = "cond",

@@ -282,7 +282,11 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     private final String conditionPropertyPath;
     private final ConditionValue conditionPattern;
     private final ConditionOperator conditionOperator;
-    private final String[] conditionValueString;
+    // conditionValueString is split here into whether it includes null
+    // (VALIDATOR_PARAMETER_NULL) and the other values, so that the sentinel is not compared
+    // with runtime values. Otherwise a user input "[null]" would be regarded as null.
+    private final boolean conditionValueStringIncludesNull;
+    private final List<String> conditionValueStringWithoutNull;
     // Compiled once here rather than per isValid() call: the regexp itself is annotation
     // (developer) input, immutable after initialize(), so caching it is safe (see
     // ClassValidator's javadoc on why per-call state must not be cached in a field, which does
@@ -298,7 +302,10 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       this.conditionPattern = resolveConditionValue(conditionValueString, conditionValuePattern,
           conditionValuePropertyPath, conditionValueBoolean, conditionValueState);
       this.conditionOperator = conditionOperator;
-      this.conditionValueString = conditionValueString;
+      this.conditionValueStringIncludesNull = Arrays.asList(conditionValueString)
+          .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL);
+      this.conditionValueStringWithoutNull = Arrays.stream(conditionValueString)
+          .filter(v -> !EclibValidationConstants.VALIDATOR_PARAMETER_NULL.equals(v)).toList();
       this.compiledConditionValueRegexp =
           conditionValuePattern.isEmpty() ? null : Pattern.compile(conditionValuePattern);
       this.conditionValuePropertyPath = conditionValuePropertyPath;
@@ -362,16 +369,14 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
     private boolean checkString(@Nullable Object valueOfConditionPropertyPath) {
 
-      Object conditionValue =
-          valueOfConditionPropertyPath == null ? EclibValidationConstants.VALIDATOR_PARAMETER_NULL
-              : valueOfConditionPropertyPath;
-
       // datatype of valueOfConditionField must be String.
-      if (!(conditionValue instanceof String)) {
+      if (valueOfConditionPropertyPath != null
+          && !(valueOfConditionPropertyPath instanceof String)) {
         throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
       }
 
-      boolean contains = Arrays.asList(conditionValueString).contains(conditionValue);
+      boolean contains = valueOfConditionPropertyPath == null ? conditionValueStringIncludesNull
+          : conditionValueStringWithoutNull.contains(valueOfConditionPropertyPath);
       return (contains && conditionOperator == EQUAL_TO)
           || (!contains && conditionOperator == NOT_EQUAL_TO);
     }
@@ -428,14 +433,9 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
         }
       }
 
-      // contains(null) cannot be used for list so change it to VALIDATOR_PARAMETER_NULL in advance.
-      valueListOfConditionValueField
-          .replaceAll(x -> x == null ? EclibValidationConstants.VALIDATOR_PARAMETER_NULL : x);
-
-      boolean contains = (valueOfConditionPropertyPath == null && valueListOfConditionValueField
-          .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL))
-          || (valueOfConditionPropertyPath != null
-              && valueListOfConditionValueField.contains(valueOfConditionPropertyPath));
+      // null is compared as it is (ArrayList#contains accepts null). It must not be replaced
+      // with VALIDATOR_PARAMETER_NULL, since a user input "[null]" would then match null.
+      boolean contains = valueListOfConditionValueField.contains(valueOfConditionPropertyPath);
 
       return (contains && conditionOperator == EQUAL_TO)
           || (!contains && conditionOperator == NOT_EQUAL_TO);

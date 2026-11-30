@@ -16,7 +16,6 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import java.util.Objects;
-import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -44,8 +43,7 @@ public class EmptyWhenValidator extends ValidateWhenValidator<EmptyWhen, Object>
 
   @Override
   protected boolean isValid(Object valueOfField) {
-    return valueOfField == null || valueOfField.equals("")
-        || valueOfField.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL);
+    return valueOfField == null || valueOfField.equals("");
   }
 
 }
