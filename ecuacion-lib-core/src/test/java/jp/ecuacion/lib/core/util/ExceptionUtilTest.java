@@ -17,15 +17,22 @@ package jp.ecuacion.lib.core.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
+import jakarta.validation.Payload;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +40,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
 import jp.ecuacion.lib.core.exception.ConstraintViolationExceptionWithParameters;
@@ -40,6 +48,7 @@ import jp.ecuacion.lib.core.exception.ViolationException;
 import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassAlwaysFalse;
+import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.MethodAlwaysFalse;
 import jp.ecuacion.lib.core.violation.BusinessViolation;
 import jp.ecuacion.lib.core.violation.Violations;
@@ -1741,6 +1750,79 @@ public class ExceptionUtilTest {
           new String[] {}, "MSG_WITH_ITEM_NAME_AND_ARG", "it's {0}");
       assertThat(ExceptionUtil.getMessageList(new Violations().add(bv), Locale.ENGLISH, true)
           .get(0)).isEqualTo("'test field': it's {0}");
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Expression language in re-interpolated messages
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("expression language in messages interpolated again")
+  class ExpressionLanguageInReinterpolation {
+
+    @Test
+    @DisplayName("${...} in the template of a custom violation is not evaluated")
+    void customViolationIsNotEvaluated() {
+      // The template contains user input, which Hibernate Validator itself does not evaluate.
+      assertThat(ExceptionUtil
+          .getMessageList(validator.validate(new UserInputForm("${1+1}", "SECRET")), Locale.ENGLISH)
+          .get(0)).isEqualTo("Invalid name: ${1+1}");
+
+      // ${validatedValue} would be the whole bean, including the field not shown on the screen.
+      String message = ExceptionUtil.getMessageList(
+          validator.validate(new UserInputForm("${validatedValue}", "SECRET")), Locale.ENGLISH)
+          .get(0);
+      assertThat(message).isEqualTo("Invalid name: ${validatedValue}");
+      assertThat(message).doesNotContain("SECRET");
+    }
+
+    @Test
+    @DisplayName("${...} in the message of a constraint annotation is evaluated as before")
+    void constraintMessageIsEvaluated() {
+      assertThat(ExceptionUtil
+          .getMessageList(validator.validate(new ConstraintMessageForm(null)), Locale.ENGLISH)
+          .get(0)).isEqualTo("needs 2 values");
+    }
+
+    @UserInputInTemplate(propertyPath = "name")
+    public static record UserInputForm(String name, String apiToken) {}
+
+    public static record ConstraintMessageForm(
+        @NotNull(message = "needs ${1+1} values") @Nullable String value) {}
+  }
+
+  /** A class-level constraint which wrongly adds user input to the message template. */
+  @Target({ElementType.TYPE})
+  @Retention(RetentionPolicy.RUNTIME)
+  @Constraint(validatedBy = {UserInputInTemplateValidator.class})
+  public static @interface UserInputInTemplate {
+    String[] propertyPath();
+
+    String message() default "invalid";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+  }
+
+  /** The validator of {@link UserInputInTemplate}. */
+  public static class UserInputInTemplateValidator
+      extends ClassValidator<UserInputInTemplate, Object> {
+
+    @Override
+    public void initialize(@Nullable UserInputInTemplate annotation) {
+      Objects.requireNonNull(annotation);
+      super.initialize(annotation.message(), annotation.propertyPath());
+    }
+
+    @Override
+    protected boolean internalIsValid(Object instance, Object[] valuesOfPropertyPaths,
+        @Nullable ConstraintValidatorContext context) {
+      Objects.requireNonNull(context).disableDefaultConstraintViolation();
+      context.buildConstraintViolationWithTemplate("Invalid name: " + valuesOfPropertyPaths[0])
+          .addConstraintViolation();
+      return false;
     }
   }
 }

@@ -85,3 +85,7 @@ jp.ecuacion.example.constraint.SomeAnnotation.message=\
 `ValidationMessagesPatternDescriptions` のみです。それ以外のファイル種別（`application`、`messages`、
 `item_names` など）では `${...}` は評価されずそのまま残ります。EL 変数（アノテーション属性）は
 Jakarta Bean Validation のメッセージ補間においてのみ意味を持つためです。
+
+Validator の中で `ConstraintValidatorContext#buildConstraintViolationWithTemplate(...)` を使って作ったテンプレート
+（カスタム違反）では、Hibernate Validator と同じく `${...}` を評価しません。`ExceptionUtil` などでメッセージを
+組み立てる場合も同じです。テンプレートにユーザー入力が含まれていても、EL 式として評価されることはありません。
