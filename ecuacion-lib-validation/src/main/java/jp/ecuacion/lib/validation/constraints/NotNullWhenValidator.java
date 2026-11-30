@@ -16,7 +16,6 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import java.util.Objects;
-import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -44,11 +43,6 @@ public class NotNullWhenValidator extends ValidateWhenValidator<NotNullWhen, Obj
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (valueOfField != null
-        && valueOfField.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL)) {
-      valueOfField = null;
-    }
-
     return valueOfField != null;
   }
 }

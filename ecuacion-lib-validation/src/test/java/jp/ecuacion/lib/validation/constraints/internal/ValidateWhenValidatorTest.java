@@ -87,6 +87,8 @@ public class ValidateWhenValidatorTest {
           Arguments.of(new String[]{NULL, "a"}, "", false),
           Arguments.of(new String[]{NULL, "a"}, "a", true),
           Arguments.of(new String[]{NULL, "a"}, "b", false),
+          // the string "[null]" does not match VALIDATOR_PARAMETER_NULL, which means null
+          Arguments.of(new String[]{NULL, "a"}, NULL, false),
           // condValues = ["", "a"]
           Arguments.of(new String[]{"", "a"}, null, false),
           Arguments.of(new String[]{"", "a"}, "", true),
@@ -131,6 +133,8 @@ public class ValidateWhenValidatorTest {
           Arguments.of(new String[]{NULL, "a"}, "", true),
           Arguments.of(new String[]{NULL, "a"}, "a", false),
           Arguments.of(new String[]{NULL, "a"}, "b", true),
+          // the string "[null]" does not match VALIDATOR_PARAMETER_NULL, which means null
+          Arguments.of(new String[]{NULL, "a"}, NULL, true),
           // condValues = ["", "a"]
           Arguments.of(new String[]{"", "a"}, null, true),
           Arguments.of(new String[]{"", "a"}, "", false),
@@ -467,7 +471,12 @@ public class ValidateWhenValidatorTest {
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("a", null), false),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("a", ""), false),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("a", "a"), true),
-            Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("a", "b"), false)
+            Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("a", "b"), false),
+            // the string "[null]" does not match null
+            Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString("[null]", null),
+                false),
+            Arguments.of(new ValidateWhenTestBean.ConditionValueField.xString(null, "[null]"),
+                false)
         );
       }
 
@@ -538,8 +547,9 @@ public class ValidateWhenValidatorTest {
             // null condField
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
                 null, new String[]{null}), true),
+            // the string "[null]" in the array does not match null
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
-                null, new String[]{NULL}), true),
+                null, new String[]{NULL}), false),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
                 null, new String[]{""}), false),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
@@ -697,7 +707,12 @@ public class ValidateWhenValidatorTest {
             Arguments.of(
                 new ValidateWhenTestBean.ConditionValueField.xString("a", "a"), false),
             Arguments.of(
-                new ValidateWhenTestBean.ConditionValueField.xString("a", "b"), true)
+                new ValidateWhenTestBean.ConditionValueField.xString("a", "b"), true),
+            // the string "[null]" does not match null
+            Arguments.of(
+                new ValidateWhenTestBean.ConditionValueField.xString("[null]", null), true),
+            Arguments.of(
+                new ValidateWhenTestBean.ConditionValueField.xString(null, "[null]"), true)
         );
       }
 
@@ -765,8 +780,9 @@ public class ValidateWhenValidatorTest {
             // null condField
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
                 null, new String[]{null}), false),
+            // the string "[null]" in the array does not match null
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
-                null, new String[]{NULL}), false),
+                null, new String[]{NULL}), true),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(
                 null, new String[]{""}), true),
             Arguments.of(new ValidateWhenTestBean.ConditionValueField.StringArray(

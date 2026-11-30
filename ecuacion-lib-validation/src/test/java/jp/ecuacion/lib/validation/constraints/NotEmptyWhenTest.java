@@ -76,6 +76,8 @@ public class NotEmptyWhenTest {
     assertThat(validator.validate(new StrBean("", null))).hasSize(1);
     // non-empty value
     assertThat(validator.validate(new StrBean("a", null))).isEmpty();
+    // "[null]" is an ordinary string, not null
+    assertThat(validator.validate(new StrBean("[null]", null))).isEmpty();
 
     // non-String (Integer)
     // null value
