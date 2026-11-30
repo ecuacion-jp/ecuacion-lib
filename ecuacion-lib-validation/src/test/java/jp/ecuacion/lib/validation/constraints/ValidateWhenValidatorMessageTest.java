@@ -32,6 +32,7 @@ import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
+import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.jspecify.annotations.NonNull;
@@ -211,6 +212,10 @@ public class ValidateWhenValidatorMessageTest {
         // STRING, EQUAL_TO: no displayString
         Arguments.of(new StringEqualToSinBean(null, "test"), p2 + "is 'test'"),
         Arguments.of(new StringEqualToMulBean(null, "test1"), p2 + "is one of 'test1', 'test2'"),
+        // VALIDATOR_PARAMETER_NULL means null, which is shown as an empty string
+        // in the same way as a null value of conditionValuePropertyPath.
+        Arguments.of(new StringEqualToMulWithNullBean(null, "test1"),
+            p2 + "is one of '', 'test1'"),
         // STRING, EQUAL_TO: displayString not in properties file
         Arguments.of(new StringEqualToWithDisplayStringSinBean(null, "test", "some value"),
             p2 + "is 'some value'"),
@@ -787,6 +792,11 @@ public class ValidateWhenValidatorMessageTest {
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
       conditionValueString = {"test1", "test2"})
   public static record StringEqualToMulBean(@Nullable String value, String condValue) {}
+
+  @ItemNameKeyClass("NotEmptyWhenTest")
+  @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
+      conditionValueString = {EclibValidationConstants.VALIDATOR_PARAMETER_NULL, "test1"})
+  public static record StringEqualToMulWithNullBean(@Nullable String value, String condValue) {}
 
   @ItemNameKeyClass("NotEmptyWhenTest")
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condValue",
