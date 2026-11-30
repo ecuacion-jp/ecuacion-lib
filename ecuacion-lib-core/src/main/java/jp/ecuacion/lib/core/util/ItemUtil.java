@@ -173,7 +173,10 @@ public class ItemUtil {
    *     like a value of {@code baselinePropertyPath} which cannot be converted.</li>
    * <li>Other constraints with {@code propertyPath} attribute (like the ones placed at a method)
    *     : the {@code propertyPath} attribute, converted in the same way.</li>
-   * <li>The others (like a constraint placed at a field): {@code cv.getPropertyPath()}.</li>
+   * <li>The others (like a constraint placed at a field): {@code cv.getPropertyPath()}.
+   *     But when it is empty, that is, the constraint is placed at the class of the root bean
+   *     and its validator does not extend {@link ClassValidator}, an empty array is returned,
+   *     since the violation is not linked to any item.</li>
    * </ul>
    *
    * @param cv ConstraintViolation
@@ -186,7 +189,8 @@ public class ItemUtil {
 
     if (!isMultiplePropertyPathsValidator
         || getPropertyPathDesignatedByClassValidator(cv) != null) {
-      return new @NonNull String[] {cvPp};
+      // An empty path means the root bean itself, which is not an item.
+      return cvPp.isEmpty() ? new @NonNull String[0] : new @NonNull String[] {cvPp};
     }
 
     Object annotationPropertyPaths =
