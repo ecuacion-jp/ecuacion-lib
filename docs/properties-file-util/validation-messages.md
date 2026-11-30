@@ -87,3 +87,9 @@ while `${...}` are EL expressions (evaluated with annotation attribute values as
 types (`application`, `messages`, `item_names`, etc.), `${...}` is left untouched, since EL
 variables (annotation attributes) are only meaningful for Jakarta Bean Validation message
 interpolation.
+
+`${...}` is not evaluated in a template created by
+`ConstraintValidatorContext#buildConstraintViolationWithTemplate(...)` in a validator (a custom
+violation), in the same way as Hibernate Validator, also when the message is built by
+`ExceptionUtil` and the like. User input in such a template is never evaluated as an EL
+expression.

@@ -18,6 +18,7 @@ package jp.ecuacion.lib.core.util;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.MessageInterpolator;
+import jakarta.validation.Path;
 import jakarta.validation.Validation;
 import jakarta.validation.metadata.ConstraintDescriptor;
 import java.util.ArrayList;
@@ -39,6 +40,8 @@ import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.violation.BusinessViolation;
 import jp.ecuacion.lib.core.violation.Violations;
 import jp.ecuacion.lib.core.violation.Violations.MessageParameters;
+import org.hibernate.validator.messageinterpolation.ExpressionLanguageFeatureLevel;
+import org.hibernate.validator.messageinterpolation.HibernateMessageInterpolatorContext;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -68,23 +71,84 @@ public class ExceptionUtil {
     return Objects.requireNonNull(defaultInterpolator);
   }
 
-  private static class DefaultMessageContext implements MessageInterpolator.Context {
-    private final ConstraintDescriptor<?> descriptor;
+  /**
+   * The context used to interpolate the message template of a violation again.
+   *
+   * <p>It implements {@code HibernateMessageInterpolatorContext} so that the expression language
+   *     feature level is decided in the same way as Hibernate Validator does.
+   *     With a context which is not a {@code HibernateMessageInterpolatorContext},
+   *     Hibernate Validator evaluates {@code ${...}} at {@code VARIABLES} level
+   *     even for a custom violation, whose template is not evaluated by default
+   *     because it may contain user input
+   *     (like {@code buildConstraintViolationWithTemplate("Invalid name: " + name)}).
+   *     {@code ${validatedValue}} would then expose the whole bean
+   *     with a class-level constraint.</p>
+   *
+   * <ul>
+   * <li>A custom violation, that is, a violation whose template differs from the message
+   *     of the constraint annotation: {@code NONE}, the default of Hibernate Validator
+   *     for custom violations.</li>
+   * <li>Otherwise: {@code BEAN_PROPERTIES}, the default of Hibernate Validator
+   *     for constraints. The template is written by the developer.</li>
+   * </ul>
+   */
+  private static class DefaultMessageContext implements HibernateMessageInterpolatorContext {
+    private final ConstraintViolation<?> cv;
     private final @Nullable Object value;
+    private final ExpressionLanguageFeatureLevel expressionLanguageFeatureLevel;
 
-    DefaultMessageContext(ConstraintDescriptor<?> descriptor, @Nullable Object value) {
-      this.descriptor = descriptor;
+    DefaultMessageContext(ConstraintViolation<?> cv, @Nullable Object value) {
+      this.cv = cv;
       this.value = value;
+
+      boolean isCustomViolation =
+          !cv.getMessageTemplate().equals(cv.getConstraintDescriptor().getMessageTemplate());
+      this.expressionLanguageFeatureLevel = isCustomViolation ? ExpressionLanguageFeatureLevel.NONE
+          : ExpressionLanguageFeatureLevel.BEAN_PROPERTIES;
     }
 
     @Override
     public ConstraintDescriptor<?> getConstraintDescriptor() {
-      return descriptor;
+      return cv.getConstraintDescriptor();
     }
 
     @Override
     public @Nullable Object getValidatedValue() {
       return value;
+    }
+
+    @Override
+    public Class<?> getRootBeanType() {
+      return cv.getRootBeanClass();
+    }
+
+    @Override
+    public Map<String, Object> getMessageParameters() {
+      return Map.of();
+    }
+
+    @Override
+    public Map<String, Object> getExpressionVariables() {
+      return Map.of();
+    }
+
+    @Override
+    public Path getPropertyPath() {
+      return cv.getPropertyPath();
+    }
+
+    @Override
+    public ExpressionLanguageFeatureLevel getExpressionLanguageFeatureLevel() {
+      return expressionLanguageFeatureLevel;
+    }
+
+    @Override
+    public <C> C getConstraintValidatorPayload(@Nullable Class<C> type) {
+      // The payload is for constraint validators and not used by the message interpolators of
+      // Hibernate Validator. It's not supported, instead of returning null, since the return type
+      // is a type variable without a nullness annotation, which cannot be null in both
+      // Eclipse null analysis and NullAway.
+      throw new UnsupportedOperationException("Constraint validator payload is not supported.");
     }
 
     @Override
@@ -437,7 +501,7 @@ public class ExceptionUtil {
       } else {
         // No entry in ecuacion-lib properties files; re-interpolate for the target locale.
         message = getDefaultInterpolator().interpolate(bean.getMessageTemplate(),
-            new DefaultMessageContext(bean.getConstraintDescriptor(), bean.getInvalidValueObject()),
+            new DefaultMessageContext(cv, bean.getInvalidValueObject()),
             locale);
 
         // Replace {0} to itemName.
