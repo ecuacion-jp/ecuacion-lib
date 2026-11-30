@@ -85,7 +85,7 @@ public class Period {
 | `@IntegerString` | 整数文字列であること |
 | `@EnumElement` | 指定 Enum の要素として有効な値であること |
 | `@PatternWithDescription` | 正規表現マッチ（説明付きメッセージ対応） |
-| ほか 8種類 | ... |
+| ほか 10種類 | ... |
 
 ### コレクション・アサーション系
 

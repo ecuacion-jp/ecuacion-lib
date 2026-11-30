@@ -14,6 +14,8 @@
 | ------------- | -------- |
 | `@IntegerString` | `int` の範囲内の整数文字列であること |
 | `@LongString` | `long` の範囲内の整数文字列であること |
+| `@BigDecimalString` | `BigDecimal` に変換可能な数値文字列であること（小数も可） |
+| `@DateString` | `format` で指定した形式（デフォルト `yyyy-MM-dd`）の日付文字列であること |
 | `@BooleanString` | `true` / `false` に変換可能な文字列であること |
 
 ```java
@@ -21,10 +23,21 @@ public class SearchForm {
     @IntegerString
     private String page;
 
+    @BigDecimalString
+    private String price;
+
+    @DateString(format = "yyyy/MM/dd")
+    private String orderDate;
+
     @BooleanString
     private String includeArchived;
 }
 ```
+
+数値系のバリデーターは、カンマを取り除いてからチェックするので、`1,234` も有効です（カンマの位置はチェックしません）。
+
+`@DateString` は日付を厳密に解釈します。`2026-02-30` や `2026-13-01` のように存在しない日付は無効です。
+`format` は `DateTimeFormatter` のパターンで、年は `yyyy` と `uuuu` のどちらでも指定できます。
 
 ---
 
