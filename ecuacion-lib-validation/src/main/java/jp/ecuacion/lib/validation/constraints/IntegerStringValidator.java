@@ -20,8 +20,8 @@ import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValid
 /**
  * Provides the validation logic for {@code IntegerString}.
  *
- * <p>A string is valid if the value is blank or {@code Integer.valueOf()} does not throw
- *     an exception.</p>
+ * <p>A string is valid if the value is an empty string ("")
+ *     or {@code Integer.valueOf()} does not throw an exception.</p>
  *
  * <p>Comma-separated values are acceptable. This validator removes commas before checking.
  *     This does not check the positions of the commas are correct.</p>
@@ -30,12 +30,13 @@ import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValid
  *
  * <p>{@code null} is valid following to the specification of Jakarta EE.</p>
  *
- * <p>{@code empty ("")} is also valid.<br>
- *     Blank is allowed because it's supposed to be used for fields in record,
+ * <p>An empty string ({@code ""}) is also valid.<br>
+ *     An empty string is allowed because it's supposed to be used for fields in record,
  *     which accepts values from external.
- *     HTML (and maybe others) cannot tell difference between blank and null for number values.
- *     Otherwise we also want the information whether the empty value is submitted (=blank)
- *     or not (=null).</p>
+ *     HTML (and maybe others) cannot tell difference
+ *     between an empty string ("") and null for number values.
+ *     Otherwise we also want the information whether the empty value is submitted
+ *     (= an empty string ("")) or not (= null).</p>
  */
 public class IntegerStringValidator extends AbstractNumberStringValidator<IntegerString> {
 

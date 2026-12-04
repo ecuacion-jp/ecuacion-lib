@@ -216,7 +216,7 @@ public class EmbeddedVariableUtil {
    *     The left side of the pair is the startSymbol, 
    *     and the right variable name when param exists.
    *     And {null, "string"} when it's simple string.
-   *     It returns list with size zero when the argument string is blank("").
+   *     It returns list with size zero when the argument is an empty string ("").
    * @throws StringFormatIncorrectException StringFormatIncorrectException
    */
   public static List<Pair<@Nullable String, String>> getPartList(String string,
@@ -286,7 +286,7 @@ public class EmbeddedVariableUtil {
    *     The left side of the pair is the startSymbol, 
    *     and the right variable name when param exists.
    *     And {null, "string"} when it's simple string.
-   *     It returns list with size zero when the argument string is blank("").
+   *     It returns list with size zero when the argument is an empty string ("").
    */
   public static List<Pair<@Nullable String, String>> getPartList(String string,
       @RequireSizeNonZero @RequireElementNonEmpty @NonNull String[] startSymbols,

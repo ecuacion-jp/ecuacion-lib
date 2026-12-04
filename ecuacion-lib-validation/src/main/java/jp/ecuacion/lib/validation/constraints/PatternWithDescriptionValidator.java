@@ -50,12 +50,14 @@ public class PatternWithDescriptionValidator
    * Checks if a string matches specified standard expression.
    * 
    * <p>{@code null} is valid following to the specification of Jakarta EE.<br>
-   * {@code empty ("")} is invalid if it doesn't match the standard expression.</p>
+   * An empty string ({@code ""}) is also valid.<br>
+   * A whitespace-only string like {@code " "} is not treated as an empty string,
+   * so it is invalid if it doesn't match the standard expression.</p>
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
 
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

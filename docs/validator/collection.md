@@ -8,7 +8,7 @@ Validates the null/empty state of multiple fields specified in `propertyPath[]` 
 | ------------- | -------- |
 | `@AnyNull` | At least one field is `null` |
 | `@AnyNotNull` | At least one field is not `null` |
-| `@AnyEmpty` | At least one field is empty (null or blank string) |
+| `@AnyEmpty` | At least one field is empty (null or empty string (`""`)) |
 | `@AnyNotEmpty` | At least one field is not empty |
 
 ## All Variants
@@ -24,7 +24,7 @@ For `Empty` variants (`@AnyEmpty`, `@AnyNotEmpty`, `@AllOrNoneEmpty`), the defin
 
 | Type | Condition Considered "Empty" |
 | ---- | ----------------- |
-| `String` | `null` or blank string (`""`) |
+| `String` | `null` or empty string (`""`) |
 | Other types | `null` only |
 
 `Null` variants such as `@AnyNotNull` target only `null` regardless of type.

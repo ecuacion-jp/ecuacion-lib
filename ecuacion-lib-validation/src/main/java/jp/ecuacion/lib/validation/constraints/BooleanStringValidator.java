@@ -51,12 +51,12 @@ public class BooleanStringValidator implements ConstraintValidator<BooleanString
    * </ul>
    * 
    * <p>{@code null} is valid following to the specification of Jakarta EE.<br>
-   * {@code empty ("")} is invalid.</p>
+   * An empty string ({@code ""}) is also valid.</p>
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
 
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

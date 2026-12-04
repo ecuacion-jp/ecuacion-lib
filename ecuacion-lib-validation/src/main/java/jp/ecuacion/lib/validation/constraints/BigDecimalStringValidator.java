@@ -21,8 +21,8 @@ import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValid
 /**
  * Provides the validation logic for {@code BigDecimalString}.
  *
- * <p>A string is valid if the value is blank or {@code new BigDecimal(String)} does not throw
- *     an exception.
+ * <p>A string is valid if the value is an empty string ("")
+ *     or {@code new BigDecimal(String)} does not throw an exception.
  *     So the formats {@code BigDecimal} accepts (like {@code 1.5}, {@code -0.5}, {@code +1}
  *     and {@code 1E3}) are valid.</p>
  *
@@ -31,7 +31,7 @@ import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValid
  *
  * <p>Valid strings are: "{@code 123}", "{@code 1,234.5}", "{@code -0.5}"</p>
  *
- * <p>{@code null} and {@code empty ("")} are valid in the same way as
+ * <p>{@code null} and an empty string ({@code ""}) are valid in the same way as
  *     {@link IntegerStringValidator}.</p>
  */
 public class BigDecimalStringValidator extends AbstractNumberStringValidator<BigDecimalString> {

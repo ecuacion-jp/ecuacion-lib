@@ -47,17 +47,18 @@ public class SizeStringValidator implements ConstraintValidator<SizeString, Stri
    * 
    * <p>a string is valid if the value is null or it's size is within min and max.</p>
    * 
-   * <p>{@code empty ("")} is also valid.<br>
-   *     Blank is allowed because it's supposed to be used for fields in record, 
+   * <p>An empty string ({@code ""}) is also valid.<br>
+   *     An empty string is allowed because it's supposed to be used for fields in record, 
    *     which accepts values from external.
-   *     HTML (and maybe others) cannot tell difference between blank and null for number values.
-   *     Otherwise we also want the information whether the empty value is submitted (=blank) 
-   *     or not (=null).</p>
+   *     HTML (and maybe others) cannot tell difference
+   *     between an empty string ("") and null for number values.
+   *     Otherwise we also want the information whether the empty value is submitted
+   *     (= an empty string ("")) or not (= null).</p>
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
 
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

@@ -22,7 +22,8 @@ import java.lang.annotation.Retention;
 
 /**
  * Designates that the method throws RequireElementsNonDuplicatedException 
- *     when elements in an annotated array or collection are duplicated. (= null or blank(""))
+ *     when elements in an annotated array or collection are duplicated.
+ *     (= null or an empty string (""))
  * 
  * <p>This annotation does nothing. 
  *     Just for the explanation of the implementation of the method to developers.</p>
