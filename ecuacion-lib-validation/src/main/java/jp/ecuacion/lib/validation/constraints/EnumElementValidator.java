@@ -45,12 +45,12 @@ public class EnumElementValidator implements ConstraintValidator<EnumElement, St
    * Checks if an enum value exists.
    * 
    * <p>{@code Null} is valid following to the specification of Jakarta EE.<br>
-   * {@code Empty ("")} is invalid.</p>
+   * An empty string ({@code ""}) is also valid.</p>
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
     
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

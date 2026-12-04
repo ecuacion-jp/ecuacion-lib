@@ -28,12 +28,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * Provides the validation logic for {@code DateString}.
  *
- * <p>A string is valid if the value is blank or it can be parsed to {@code LocalDate}
- *     with {@link DateString#format()}.
+ * <p>A string is valid if the value is an empty string ("")
+ *     or it can be parsed to {@code LocalDate} with {@link DateString#format()}.
  *     The date is parsed strictly, so a date which does not exist
  *     (like {@code 2026-02-30} or {@code 2026-13-01}) is invalid.</p>
  *
- * <p>{@code null} and {@code empty ("")} are valid in the same way as
+ * <p>{@code null} and an empty string ({@code ""}) are valid in the same way as
  *     {@link IntegerStringValidator}.</p>
  */
 public class DateStringValidator implements ConstraintValidator<DateString, String> {
@@ -57,7 +57,7 @@ public class DateStringValidator implements ConstraintValidator<DateString, Stri
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

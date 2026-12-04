@@ -26,8 +26,9 @@ import org.jspecify.annotations.Nullable;
  * Provides common validation logic for number-string validators
  *     such as {@code IntegerStringValidator} and {@code LongStringValidator}.
  *
- * <p>A string is valid if the value is blank or {@link #parseNumber(String)} does not throw
- *     an exception. Comma-separated values are acceptable; commas are removed before checking.</p>
+ * <p>A string is valid if the value is an empty string ("")
+ *     or {@link #parseNumber(String)} does not throw an exception.
+ *     Comma-separated values are acceptable; commas are removed before checking.</p>
  *
  * <p>{@code null} is valid following to the specification of Jakarta EE.</p>
  *
@@ -52,7 +53,7 @@ public abstract class AbstractNumberStringValidator<A extends Annotation>
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
 
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }

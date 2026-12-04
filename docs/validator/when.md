@@ -59,7 +59,7 @@ The When annotations are listed below. They differ in what they validate for `pr
 | `@FalseWhen` | Must be `false` | None |
 | `@NullWhen` | Must be `null` | None |
 | `@NotNullWhen` | Must not be `null` | None |
-| `@EmptyWhen` | Must be empty (null or blank string) | None |
+| `@EmptyWhen` | Must be empty (null or empty string (`""`)) | None |
 | `@NotEmptyWhen` | Must not be empty | None |
 | `@PatternWhen` | Must match a regular expression | `regexp`, `description` |
 | `@NotPatternWhen` | Must not match a regular expression | `regexp`, `description` |
@@ -189,7 +189,7 @@ using exactly one of the following attributes.
 | --------- | ---------------- |
 | Is `null` | `conditionValueState = ConditionValueState.NULL` |
 | Is not `null` | `conditionValueState = ConditionValueState.NOT_NULL` |
-| Is empty (null or blank string) | `conditionValueState = ConditionValueState.EMPTY` |
+| Is empty (null or empty string (`""`)) | `conditionValueState = ConditionValueState.EMPTY` |
 | Is not empty | `conditionValueState = ConditionValueState.NOT_EMPTY` |
 | Is `true` | `conditionValueBoolean = true` |
 | Is `false` | `conditionValueBoolean = false` |

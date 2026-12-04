@@ -14,7 +14,7 @@ Actual validation is implemented inside the method using the corresponding metho
 
 | Annotation | Meaning | ObjectsUtil Method | Exception Thrown |
 | ------------- | ---- | ------------------- | -------------- |
-| `@RequireNonEmpty` | The argument must not be empty (null or blank string) | `requireNonEmpty(String value)` | `RequireNonEmptyException` |
+| `@RequireNonEmpty` | The argument must not be empty (null or empty string (`""`)) | `requireNonEmpty(String value)` | `RequireNonEmptyException` |
 | `@RequireSizeNonZero` | The collection/array must have at least 1 element | `requireSizeNonZero(Collection/array)` | `RequireSizeNonZeroException` |
 | `@RequireElementNonNull` | Each element in the collection/array must not be null | `requireElementNonNull(Collection/array)` | `RequireElementNonNullException` |
 | `@RequireElementNonEmpty` | Each element in the collection/array must not be empty | `requireElementNonEmpty(Collection/array)` | `RequireElementNonEmptyException` |
