@@ -76,6 +76,24 @@ ecuacion-lib-core が標準アノテーション用のデフォルトを提供�
 
 ecuacion-splib-web などのフレームワークは、画面表示用メッセージに対してこのフラグを `true` に設定します。
 
+### 読みにいくファイル
+
+項目名表示の有無によって、読みにいくファイルが決まります。
+
+- 項目名表示なし：`ValidationMessages.properties` を読みます。
+- 項目名表示あり：`ValidationMessagesWithItemNames.properties` を読みます。キーがなければ `ValidationMessages.properties` を読みます。
+
+どちらのファイルのメッセージでも、`{0}` があれば項目名に置き換えます。
+そのため、項目名表示なしだけを使う場合は、`ValidationMessages.properties` に `{0}` を含むメッセージを定義するだけで、項目名入りのメッセージになります。
+
+項目名表示ありの場合、標準アノテーションと ecuacion-lib-validation の独自バリデーターのメッセージは、
+ecuacion-lib が `ValidationMessagesWithItemNames` 側に `.base`（business-messages を追加した場合は `.default` も）のキーで定義しているので、
+そちらで見つかります。アプリの `ValidationMessages.properties` に同じキーを定義していても使われないので、
+メッセージを変えたい場合は、下記のとおり `ValidationMessagesWithItemNames.properties` に定義してください。
+
+一方、`message = "{custom.key}"` のようなアプリ独自のメッセージキーは、`ValidationMessagesWithItemNames` 側に定義しなければ見つからないため、
+項目名表示ありでも `ValidationMessages.properties` のメッセージが使われます。
+
 ### アプリ側でのメッセージ上書き
 
 アノテーションごとにメッセージを変えたい場合は、アプリの
