@@ -31,6 +31,10 @@ for (ConstraintViolation<?> cv : set) {
 }
 ```
 
+`ConstraintViolation#getPropertyPath()` points not to the fields in the `propertyPath` attribute but to the property name of the annotated method (`dateRangeValid`).
+You don't need to care about it when you use [ExceptionUtil](../util/exception-util.md).
+See [Notes on Class and Method Validators](class-method-validator-notes.md) for details.
+
 ---
 
 ## ReturnTrue — Class-Level Method Validator
@@ -56,3 +60,8 @@ public class EventForm {
 | `methodName` | Method name to execute (no-arg, `boolean` return type) |
 | `propertyPath` | Fields to associate the error with |
 | `message` | Error message (message key or literal string) |
+
+`@AssertTrueWithPropertyPath` is usually enough.
+Use `@ReturnTrue` when you create a `ConstraintViolation` for each field with `CreateMultipleConstraintViolationsConstraintValidatorFactory`
+and want to avoid the prefix of the method name in `getPropertyPath()` (`dateRangeValid.` in `dateRangeValid.startDate`)
+(see [Notes on Class and Method Validators](class-method-validator-notes.md)).
