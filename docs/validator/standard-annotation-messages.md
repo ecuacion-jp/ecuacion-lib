@@ -78,6 +78,25 @@ Whether `ValidationMessagesWithItemNames.properties` is used is determined by th
 
 Frameworks such as ecuacion-splib-web set this flag to `true` for messages displayed on screen.
 
+### Which File Is Read
+
+Which file is read depends on whether item names are shown.
+
+- Without item names: `ValidationMessages.properties` is read.
+- With item names: `ValidationMessagesWithItemNames.properties` is read. If the key is not found there, `ValidationMessages.properties` is read.
+
+In either file, `{0}` in the message is replaced with the item name.
+So if you use messages without item names only, defining a message with `{0}` in `ValidationMessages.properties` is enough to include item names.
+
+When item names are shown, the messages of standard annotations and of ecuacion-lib-validation's own validators
+are found in `ValidationMessagesWithItemNames`, since ecuacion-lib defines them there with `.base` keys
+(and `.default` keys when business-messages is added).
+The same key defined in your application's `ValidationMessages.properties` is not used,
+so to change these messages, define them in `ValidationMessagesWithItemNames.properties` as described below.
+
+On the other hand, an application's own message key, like `message = "{custom.key}"`, is not found in `ValidationMessagesWithItemNames`
+unless you define it there, so the message in `ValidationMessages.properties` is used even when item names are shown.
+
 ### Overriding Messages in Your Application
 
 To use different messages per annotation, define keys without a suffix in your application's
