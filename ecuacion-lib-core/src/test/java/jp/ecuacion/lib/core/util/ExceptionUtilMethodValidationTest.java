@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassAlwaysFalse;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +61,9 @@ public class ExceptionUtilMethodValidationTest {
   /** Is a bean with a class validator of ecuacion-lib. */
   @ClassAlwaysFalse(propertyPath = {"field1", "field2"})
   public static class MvClassForm {
+    @SuppressWarnings("unused")
     private @Nullable String field1;
+    @SuppressWarnings("unused")
     private @Nullable String field2;
   }
 
@@ -87,7 +90,7 @@ public class ExceptionUtilMethodValidationTest {
     }
   }
 
-  private static List<String> messages(Set<ConstraintViolation<MvService>> cvs) {
+  private static <T> List<@NonNull String> messages(Set<ConstraintViolation<T>> cvs) {
     return ExceptionUtil.getMessageList(cvs, Locale.ENGLISH, true).stream().sorted().toList();
   }
 
