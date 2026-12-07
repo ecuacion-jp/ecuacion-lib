@@ -277,9 +277,8 @@ public class ExceptionUtil {
     Locale nonNullLocale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
     List<@NonNull String> result = new ArrayList<>();
     for (ConstraintViolation<T> cv : constraintViolations) {
-      result
-          .add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault,
-              cv, ConstraintViolationBean.createConstraintViolationBean(cv), messageParameters));
+      result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv,
+          messageParameters));
     }
     return result;
   }
@@ -390,8 +389,7 @@ public class ExceptionUtil {
 
       for (ConstraintViolation<?> cv : cve.getConstraintViolations()) {
         rtnList.add(
-            getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv,
-                ConstraintViolationBean.createConstraintViolationBean(cv), params));
+            getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv, params));
       }
       return rtnList;
     }
@@ -457,8 +455,7 @@ public class ExceptionUtil {
 
     for (ConstraintViolation<?> cv : violations.getConstraintViolations()) {
       result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault,
-          cv, ConstraintViolationBean.createConstraintViolationBean(cv),
-          violations.messageParameters()));
+          cv, violations.messageParameters()));
     }
 
     for (BusinessViolation bv : violations.getBusinessViolations()) {
@@ -469,9 +466,16 @@ public class ExceptionUtil {
     return result;
   }
 
+  /*
+   * Returns the message of a ConstraintViolation.
+   * A violation of method or constructor validation is converted to the form of
+   * a violation of bean validation first, so that its items can be resolved.
+   */
   private static String getMessageFromConstraintViolation(Locale locale,
-      boolean showsItemNameAsDefault, ConstraintViolation<?> cv,
-      ConstraintViolationBean<?> bean, MessageParameters messageParameters) {
+      boolean showsItemNameAsDefault, ConstraintViolation<?> originalCv,
+      MessageParameters messageParameters) {
+    ConstraintViolation<?> cv = ConstraintViolationUtil.toBeanViolation(originalCv);
+    ConstraintViolationBean<?> bean = ConstraintViolationBean.createConstraintViolationBean(cv);
     String message = null;
     try {
       final Map<@NonNull String, @Nullable Object> map = new HashMap<>(bean.getEmbeddedParamMap());
