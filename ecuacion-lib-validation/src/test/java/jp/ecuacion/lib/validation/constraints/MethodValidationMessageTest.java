@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -69,7 +70,7 @@ public class MethodValidationMessageTest {
     var cvs = VALIDATOR.validateParameters(new MvBookingService(),
         MvBookingService.class.getMethod("register", MvBooking.class), new Object[] {booking});
 
-    List<String> messages =
+    List<@NonNull String> messages =
         ExceptionUtil.getMessageList(cvs, Locale.ENGLISH, true).stream().sorted().toList();
     assertThat(messages).containsExactly(
         "'check-in date' must be less than the value of 'check-out date'.",

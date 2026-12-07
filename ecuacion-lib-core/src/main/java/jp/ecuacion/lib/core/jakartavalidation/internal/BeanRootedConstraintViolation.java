@@ -94,8 +94,15 @@ public final class BeanRootedConstraintViolation implements ConstraintViolation<
     // The value of the parameter or the return value.
     Object value;
     if (executableNode.getKind() == ElementKind.PARAMETER) {
+      // The node of a parameter implements Path.ParameterNode in Hibernate Validator.
+      // instanceof is used instead of Path.Node#as, whose return type (a type variable)
+      // is not annotated for null analysis.
+      if (!(executableNode instanceof Path.ParameterNode parameterNode)) {
+        return notLinkedToItems(cv);
+      }
+
       Object[] params = Objects.requireNonNull(cv.getExecutableParameters());
-      value = params[executableNode.as(Path.ParameterNode.class).getParameterIndex()];
+      value = params[parameterNode.getParameterIndex()];
 
     } else if (executableNode.getKind() == ElementKind.RETURN_VALUE) {
       value = cv.getExecutableReturnValue();
