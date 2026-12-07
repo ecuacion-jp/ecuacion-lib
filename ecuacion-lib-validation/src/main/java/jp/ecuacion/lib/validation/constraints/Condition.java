@@ -19,6 +19,7 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
@@ -54,6 +55,7 @@ public @interface Condition {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String propertyPath();
 
   /**
@@ -100,6 +102,7 @@ public @interface Condition {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String valuePropertyPath() default "";
 
   /**
@@ -128,5 +131,6 @@ public @interface Condition {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String valueDisplayStringPropertyPath() default "";
 }

@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constraints.AnyNotEmpty.AnyNotEmptyList;
 
 /**
@@ -39,6 +40,7 @@ public @interface AnyNotEmpty {
    * Is the array of propertyPath. 
    * The validation result is true when one of the values is not empty.
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /** 

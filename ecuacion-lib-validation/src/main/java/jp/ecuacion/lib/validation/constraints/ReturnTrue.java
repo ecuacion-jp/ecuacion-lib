@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constraints.ReturnTrue.ReturnTrueList;
 
 /**
@@ -39,6 +40,7 @@ public @interface ReturnTrue {
    * Is the array of propertyPath to which the constraint violation is associated
    *     when the validation fails.
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /**

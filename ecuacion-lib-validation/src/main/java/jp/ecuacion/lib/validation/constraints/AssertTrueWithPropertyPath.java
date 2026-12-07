@@ -22,6 +22,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 
 /**
  * Is valid when the return value of the method is {@code true}.
@@ -36,6 +37,7 @@ public @interface AssertTrueWithPropertyPath {
    * Is the array of propertyPath to which the constraint violation is associated
    *     when the validation fails.
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /** 
