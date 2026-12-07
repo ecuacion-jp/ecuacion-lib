@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constraints.GreaterThanOrEqualTo.GreaterThanOrEqualToList;
 import jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString;
 
@@ -41,9 +42,11 @@ import jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString;
 public @interface GreaterThanOrEqualTo {
 
   /** Is the propertyPath being compared. */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /** Is the propertyPath of the baseline for comparison. */
+  @PropertyPathAttribute
   String baselinePropertyPath();
 
   /** 

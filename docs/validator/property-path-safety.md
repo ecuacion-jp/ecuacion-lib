@@ -9,7 +9,7 @@ referenced field is renamed, the compiler cannot catch the mismatch — Java ann
 compile-time constants, so a type-safe field reference (a method reference, a `KProperty`-like handle)
 cannot be used here.
 
-This page describes two practical ways to catch a broken `propertyPath` early anyway.
+This page describes three practical ways to catch a broken `propertyPath` early anyway.
 
 ---
 
@@ -79,13 +79,76 @@ also have an automatically generated `Fields` class similar to Lombok's, which y
 
 ---
 
+## Mitigation 3: Checking at Compile Time with the Annotation Processor
+
+When you set `ecuacion-lib-validation-processor` as an annotation processor, the strings like
+`propertyPath` are checked at compile time. You keep writing them as strings, and a path to a property
+which does not exist is a compile error.
+
+```text
+error: [ecuacion] property path "startDat" (propertyPath of @LessThan, relative to com.example.Project):
+  no field or getter named "startDat" is found in com.example.Project.
+```
+
+With Maven, add it to `annotationProcessorPaths` of `maven-compiler-plugin`.
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration>
+    <annotationProcessorPaths>
+      <path>
+        <groupId>jp.ecuacion.lib</groupId>
+        <artifactId>ecuacion-lib-validation-processor</artifactId>
+        <version>x.x.x</version>
+      </path>
+      <!-- When you use other annotation processors like Lombok, list them here too -->
+    </annotationProcessorPaths>
+  </configuration>
+</plugin>
+```
+
+With Gradle, add `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-processor:x.x.x"`.
+
+- Since JDK 23, javac does not run annotation processors on the classpath by default.
+  Adding it to `<dependency>` is not enough, so specify it explicitly as above.
+- When `annotationProcessorPaths` is specified, the processors on the classpath are not used.
+  If you use Lombok or others, list them in `annotationProcessorPaths` too.
+
+What is checked:
+
+- Properties are searched by the same rules as at runtime: the fields of the class and its
+  superclasses (including private ones) first, and then the getters (`getXxx()`, or `isXxx()` returning
+  `boolean`). Nested paths like `dept.name` and elements of arrays, `Iterable`s and `Map`s like
+  `depts[0].name` or `deptMap[key].name` are followed, considering type arguments (like `List<Dept>`).
+- Annotations on classes (like `@LessThan`), on methods (`@AssertTrueWithPropertyPath`) and `@Condition`
+  in `conditions` are all checked. Empty strings (the attribute is not used) are not checked.
+- When the type is decided only at runtime, a warning is reported instead of an error: a property not
+  found in an interface, an abstract class or the bound of a type variable (it may exist in the subclass
+  at runtime), or the element type of a raw type which cannot be decided.
+- Your own constraint annotations are also checked when the attributes taking property paths have
+  `@PropertyPathAttribute`.
+
+```java
+public @interface MyConstraint {
+  @PropertyPathAttribute
+  String[] propertyPath();
+  ...
+}
+```
+
+---
+
 ## Which One to Use
 
 | Approach | When the mismatch is caught | Cost |
 | -------- | ---------------------------- | ---- |
 | Mitigation 1 (validation test) | Test run (e.g. in CI) | Low — one test per annotated class |
 | Mitigation 2 (field name constants) | Compile time | Medium — needs a constants mechanism (e.g. Lombok) adopted project-wide |
+| Mitigation 3 (annotation processor) | Compile time | Low — a few lines in the build configuration, and the strings stay as they are |
 
-The two are complementary rather than exclusive: Mitigation 1 is cheap enough to add regardless, and
-Mitigation 2 is worth adopting on top of it when the project already has (or is willing to add) a
-field-name-constant convention.
+Mitigation 3 is recommended first: all the paths of all the classes are checked at compile time
+without changing how you write them. Mitigation 1 helps to check the paths which can be checked only
+with the types at runtime (the ones reported as warnings). Mitigation 2 can also be used together
+when the project already has a field-name-constant convention.

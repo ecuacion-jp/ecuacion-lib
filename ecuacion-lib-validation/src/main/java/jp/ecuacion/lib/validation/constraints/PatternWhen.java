@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.PatternWhen.PatternWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
@@ -63,6 +64,7 @@ public @interface PatternWhen {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /**
@@ -107,6 +109,7 @@ public @interface PatternWhen {
    *
    * @return conditionPropertyPath
    */
+  @PropertyPathAttribute
   String conditionPropertyPath() default "";
 
   /**
@@ -184,6 +187,7 @@ public @interface PatternWhen {
    *
    * @return an array of string values
    */
+  @PropertyPathAttribute
   String conditionValuePropertyPath() default "";
 
   /**
@@ -225,6 +229,7 @@ public @interface PatternWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String conditionValueDisplayStringPropertyPath() default "";
 
   /**

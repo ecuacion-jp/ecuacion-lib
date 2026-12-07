@@ -26,9 +26,9 @@
 | メソッドレベル | メソッドに付与し、その戻り値を検証 | `@AssertTrueWithPropertyPath` |
 
 クラスレベルのアノテーションは `propertyPath` 属性でどのフィールドに違反を関連付けるかを指定します。
-これらは単なる文字列としてリフレクションで解決されるため、フィールド名を変更してもコンパイルでは検知
-できません。検知するための対策は [propertyPathのリネーム対策](property-path-safety.md)
-を参照してください。
+これらは単なる文字列としてリフレクションで解決されるため、そのままではフィールド名を変更してもコンパイルでは検知
+できません。`ecuacion-lib-validation-processor` をアノテーションプロセッサとして設定すれば、コンパイル時に検査できます。
+詳しくは [propertyPathのリネーム対策](property-path-safety.md) を参照してください。
 
 `propertyPath`・`conditionPropertyPath`・`baselinePropertyPath` などで指定した名前（`"dept.name"` のようなネストしたパスでは各ノード）は、
 まず同名のフィールドとして解決され、フィールドが存在しない場合は getter（`getName()`、またはプリミティブの `boolean` を返す `isName()`。`Boolean` を返す `isName()` は対象外）として解決されます。
