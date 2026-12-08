@@ -19,7 +19,7 @@ articleForm.tags=タグ
 ```
 
 ```text
-「タグ」の1番目の要素にnullは許可されていません
+「タグ」の1番目の要素にnullは許可されていません。
 ```
 
 「」の中に表示される項目名（`タグ`）は、`item_names.properties` に定義した表示名です。
@@ -86,7 +86,7 @@ items.productCode=商品コード
 `items[1].productCode` で `@NotNull` 違反が発生した場合、`MessageParameters.showsItemNamePath=true` を設定するとコレクション位置情報が付加されます:
 
 ```text
-「注文明細」の2番目の要素の「商品コード」にnullは許可されていません
+「注文明細」の2番目の要素の「商品コード」にnullは許可されていません。
 ```
 
 `showsItemNamePath=false`（デフォルト）では `「商品コード」` のみ表示されます。
@@ -108,7 +108,7 @@ productForm.labels=ラベル
 キー `en` の値が `@NotNull` 違反の場合（propertyPath: `labels[en].<map value>`）:
 
 ```text
-「ラベル」のキーが「en」の要素にnullは許可されていません
+「ラベル」のキーが「en」の要素にnullは許可されていません。
 ```
 
 ---

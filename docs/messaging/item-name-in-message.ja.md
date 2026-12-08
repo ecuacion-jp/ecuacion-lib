@@ -14,8 +14,13 @@ null は許可されていません
 項目名あり:
 
 ```text
-「名前」にnullは許可されていません
+「名前」にnullは許可されていません。
 ```
+
+項目名ありのメッセージは項目名を主語とする文なので、その言語の句点で終わります（日本語・中国語は「。」、ヒンディー語・ベンガル語は「।」。
+文末に句点を打たないタイ語は付けません）。入力値を表示する場合は、句点はその前に付きます（`…にしてください。（入力値：abc）`）。
+項目名なしのメッセージは、Hibernate Validator のメッセージと同じく句点を付けません。
+`ecuacion-lib-validation-business-messages` のメッセージも同じです。
 
 項目名入りのメッセージにする設定（`showsItemName`）方法の詳細は [MessageParameters > showsItemName](../validation/message-parameters.md#showsitemname--項目名ありなしのメッセージ切り替え) を参照してください。
 
