@@ -58,7 +58,7 @@ The value is also hidden when the field is compared by another field: when it is
 the error message shows its item name instead of its value.
 
 ```
-'confirm password' needs to be the same value as 'password' when 'change password' is ON.
+'confirm password' needs to be the same value as 'password' when 'change password' is selected.
 ```
 
 ### itemNameKey()
