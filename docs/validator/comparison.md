@@ -53,6 +53,12 @@ When a field value is stored as a string, type conversion is performed before co
 | `NUMBER` | Converts string to number before comparison |
 | `DATE` | Converts string to date before comparison |
 
+When a value cannot be converted (like `"abc"` for `NUMBER`, or `"2026-13-99"` for `DATE`), the values are not compared, and a format error is reported for the field whose value cannot be converted.
+The message is the same as `@BigDecimalString` (`NUMBER`) or `@DateString` (`DATE`), and the strings accepted are also the same, so you don't have to add those validators to the fields.
+To restrict the values to integers, you can add `@IntegerString` to the fields; in that case both messages are shown for a value which is not a number.
+
+The date is parsed strictly, so a date which does not exist (like `2026-02-30`) cannot be converted.
+
 ```java
 @LessThan(
     propertyPath = "startDateStr",
@@ -74,7 +80,8 @@ Numeric types: `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`, `BigIntege
 
 Date types: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
 
-String: byte comparison
+String: compared in Unicode code point order (the same as comparing UTF-8 bytes as unsigned
+values). A string is less than a longer string that starts with it (e.g. `"a"` < `"ab"`).
 
 ---
 

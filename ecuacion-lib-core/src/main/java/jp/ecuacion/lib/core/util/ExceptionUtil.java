@@ -18,6 +18,7 @@ package jp.ecuacion.lib.core.util;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.MessageInterpolator;
+import jakarta.validation.Path;
 import jakarta.validation.Validation;
 import jakarta.validation.metadata.ConstraintDescriptor;
 import java.util.ArrayList;
@@ -39,6 +40,9 @@ import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.violation.BusinessViolation;
 import jp.ecuacion.lib.core.violation.Violations;
 import jp.ecuacion.lib.core.violation.Violations.MessageParameters;
+import org.apache.commons.lang3.StringUtils;
+import org.hibernate.validator.messageinterpolation.ExpressionLanguageFeatureLevel;
+import org.hibernate.validator.messageinterpolation.HibernateMessageInterpolatorContext;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -68,23 +72,84 @@ public class ExceptionUtil {
     return Objects.requireNonNull(defaultInterpolator);
   }
 
-  private static class DefaultMessageContext implements MessageInterpolator.Context {
-    private final ConstraintDescriptor<?> descriptor;
+  /**
+   * The context used to interpolate the message template of a violation again.
+   *
+   * <p>It implements {@code HibernateMessageInterpolatorContext} so that the expression language
+   *     feature level is decided in the same way as Hibernate Validator does.
+   *     With a context which is not a {@code HibernateMessageInterpolatorContext},
+   *     Hibernate Validator evaluates {@code ${...}} at {@code VARIABLES} level
+   *     even for a custom violation, whose template is not evaluated by default
+   *     because it may contain user input
+   *     (like {@code buildConstraintViolationWithTemplate("Invalid name: " + name)}).
+   *     {@code ${validatedValue}} would then expose the whole bean
+   *     with a class-level constraint.</p>
+   *
+   * <ul>
+   * <li>A custom violation, that is, a violation whose template differs from the message
+   *     of the constraint annotation: {@code NONE}, the default of Hibernate Validator
+   *     for custom violations.</li>
+   * <li>Otherwise: {@code BEAN_PROPERTIES}, the default of Hibernate Validator
+   *     for constraints. The template is written by the developer.</li>
+   * </ul>
+   */
+  private static class DefaultMessageContext implements HibernateMessageInterpolatorContext {
+    private final ConstraintViolation<?> cv;
     private final @Nullable Object value;
+    private final ExpressionLanguageFeatureLevel expressionLanguageFeatureLevel;
 
-    DefaultMessageContext(ConstraintDescriptor<?> descriptor, @Nullable Object value) {
-      this.descriptor = descriptor;
+    DefaultMessageContext(ConstraintViolation<?> cv, @Nullable Object value) {
+      this.cv = cv;
       this.value = value;
+
+      boolean isCustomViolation =
+          !cv.getMessageTemplate().equals(cv.getConstraintDescriptor().getMessageTemplate());
+      this.expressionLanguageFeatureLevel = isCustomViolation ? ExpressionLanguageFeatureLevel.NONE
+          : ExpressionLanguageFeatureLevel.BEAN_PROPERTIES;
     }
 
     @Override
     public ConstraintDescriptor<?> getConstraintDescriptor() {
-      return descriptor;
+      return cv.getConstraintDescriptor();
     }
 
     @Override
     public @Nullable Object getValidatedValue() {
       return value;
+    }
+
+    @Override
+    public Class<?> getRootBeanType() {
+      return cv.getRootBeanClass();
+    }
+
+    @Override
+    public Map<String, Object> getMessageParameters() {
+      return Map.of();
+    }
+
+    @Override
+    public Map<String, Object> getExpressionVariables() {
+      return Map.of();
+    }
+
+    @Override
+    public Path getPropertyPath() {
+      return cv.getPropertyPath();
+    }
+
+    @Override
+    public ExpressionLanguageFeatureLevel getExpressionLanguageFeatureLevel() {
+      return expressionLanguageFeatureLevel;
+    }
+
+    @Override
+    public <C> C getConstraintValidatorPayload(@Nullable Class<C> type) {
+      // The payload is for constraint validators and not used by the message interpolators of
+      // Hibernate Validator. It's not supported, instead of returning null, since the return type
+      // is a type variable without a nullness annotation, which cannot be null in both
+      // Eclipse null analysis and NullAway.
+      throw new UnsupportedOperationException("Constraint validator payload is not supported.");
     }
 
     @Override
@@ -213,9 +278,8 @@ public class ExceptionUtil {
     Locale nonNullLocale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
     List<@NonNull String> result = new ArrayList<>();
     for (ConstraintViolation<T> cv : constraintViolations) {
-      result
-          .add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault,
-              cv, ConstraintViolationBean.createConstraintViolationBean(cv), messageParameters));
+      result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv,
+          messageParameters));
     }
     return result;
   }
@@ -326,8 +390,7 @@ public class ExceptionUtil {
 
       for (ConstraintViolation<?> cv : cve.getConstraintViolations()) {
         rtnList.add(
-            getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv,
-                ConstraintViolationBean.createConstraintViolationBean(cv), params));
+            getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv, params));
       }
       return rtnList;
     }
@@ -393,8 +456,7 @@ public class ExceptionUtil {
 
     for (ConstraintViolation<?> cv : violations.getConstraintViolations()) {
       result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault,
-          cv, ConstraintViolationBean.createConstraintViolationBean(cv),
-          violations.messageParameters()));
+          cv, violations.messageParameters()));
     }
 
     for (BusinessViolation bv : violations.getBusinessViolations()) {
@@ -405,9 +467,16 @@ public class ExceptionUtil {
     return result;
   }
 
+  /*
+   * Returns the message of a ConstraintViolation.
+   * A violation of method or constructor validation is converted to the form of
+   * a violation of bean validation first, so that its items can be resolved.
+   */
   private static String getMessageFromConstraintViolation(Locale locale,
-      boolean showsItemNameAsDefault, ConstraintViolation<?> cv,
-      ConstraintViolationBean<?> bean, MessageParameters messageParameters) {
+      boolean showsItemNameAsDefault, ConstraintViolation<?> originalCv,
+      MessageParameters messageParameters) {
+    ConstraintViolation<?> cv = ConstraintViolationUtil.toBeanViolation(originalCv);
+    ConstraintViolationBean<?> bean = ConstraintViolationBean.createConstraintViolationBean(cv);
     String message = null;
     try {
       final Map<@NonNull String, @Nullable Object> map = new HashMap<>(bean.getEmbeddedParamMap());
@@ -421,15 +490,25 @@ public class ExceptionUtil {
       // Resolve ItemNameParam (item names) before formatWithArgs.
       resolveItemNameParams(locale, map, messageParameters.showsItemNamePath());
 
-      boolean showsItemName =
-          resolveShowsItemName(messageParameters, showsItemNameAsDefault);
+      // The message without item names is used when the violation is not linked to any item
+      // (like a constraint placed at the class of the root bean),
+      // since the item name part would be empty.
+      boolean showsItemName = resolveShowsItemName(messageParameters, showsItemNameAsDefault)
+          && !bean.getItemList().isEmpty();
 
       String messageKey = bean.getMessageTemplate().replace("{", "").replace("}", "");
       boolean isMessageDefined =
           showsItemName ? PropertiesFileUtil.hasValidationMessageWithItemName(messageKey)
               : PropertiesFileUtil.hasValidationMessage(locale, messageKey);
-      Supplier<String> itemNamesSupplier = () -> MessageUtil.getItemNames(locale,
-          bean.getItemList(), messageParameters.showsItemNamePath(), bean.getRootBean());
+      // The item names are kept to capitalize the message when it starts with them.
+      final String[] itemNames = new String[1];
+      Supplier<String> itemNamesSupplier = () -> {
+        if (itemNames[0] == null) {
+          itemNames[0] = MessageUtil.getItemNames(locale, bean.getItemList(),
+              messageParameters.showsItemNamePath(), bean.getRootBean());
+        }
+        return Objects.requireNonNull(itemNames[0]);
+      };
       if (isMessageDefined) {
         // {0} is replaced to itemName in it.
         message = PropertiesFileUtil.getValidationMessage(locale, messageKey, map, showsItemName,
@@ -437,7 +516,7 @@ public class ExceptionUtil {
       } else {
         // No entry in ecuacion-lib properties files; re-interpolate for the target locale.
         message = getDefaultInterpolator().interpolate(bean.getMessageTemplate(),
-            new DefaultMessageContext(bean.getConstraintDescriptor(), bean.getInvalidValueObject()),
+            new DefaultMessageContext(cv, bean.getInvalidValueObject()),
             locale);
 
         // Replace {0} to itemName.
@@ -448,6 +527,7 @@ public class ExceptionUtil {
         }
       }
 
+      message = capitalizeIfStartsWithItemNames(message, itemNames[0]);
       message = applyPrefixAndPostfix(message, locale, messageParameters);
 
     } catch (MissingResourceException ignored) {
@@ -491,7 +571,7 @@ public class ExceptionUtil {
       Map<@NonNull String, @Nullable Object> map) {
     List<Item> beanList = cvBean.getItemList();
 
-    if (!beanList.get(0).getShowsValue()) {
+    if (!beanList.isEmpty() && !beanList.get(0).getShowsValue()) {
       String key = "jp.ecuacion.lib.core.jakartavalidation.validator.displayStringForHiddenValue";
       map.put("invalidValue", Arg.message(key));
     }
@@ -574,6 +654,23 @@ public class ExceptionUtil {
         ? PropertiesFileUtil.getMessageWithItemName(locale, msgKey, namedArgs, msgArgs)
         : PropertiesFileUtil.getMessage(locale, msgKey, namedArgs, msgArgs);
 
+    message = capitalizeIfStartsWithItemNames(message, (String) namedArgs.get("item_name"));
     return applyPrefixAndPostfix(message, locale, messageParameters);
+  }
+
+  /**
+   * Capitalizes the first letter of the message when the message starts with the item names.
+   *
+   * <p>The item names are not capitalized by {@link MessageUtil#getItemNames}
+   *     since they may be placed in the middle of a sentence
+   *     (like {@code "Значение {0} ..."} in Russian),
+   *     and the message without item names keeps the case of its first letter
+   *     (like {@code "must not be null"}).</p>
+   */
+  private static String capitalizeIfStartsWithItemNames(String message,
+      @Nullable String itemNames) {
+    return itemNames != null && !itemNames.isEmpty() && message.startsWith(itemNames)
+        ? StringUtils.capitalize(message)
+        : message;
   }
 }

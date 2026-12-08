@@ -8,7 +8,7 @@
 参照先のフィールド名が変更されてもコンパイラは検知できません。Java のアノテーション属性はコンパイル時定数
 でなければならず、メソッド参照や `KProperty` のような型安全なフィールド参照をここで使うことはできません。
 
-このページでは、それでも早期に `propertyPath` の壊れを検知するための実践的な2つの方法を紹介します。
+このページでは、それでも早期に `propertyPath` の壊れを検知するための実践的な3つの方法を紹介します。
 
 ---
 
@@ -78,12 +78,75 @@ Lombok と同様の `Fields` クラスが自動生成されるので、それを
 
 ---
 
-## どちらを使うか
+## 対策3: アノテーションプロセッサでコンパイル時に検査する
+
+`ecuacion-lib-validation-processor` をアノテーションプロセッサとして設定すると、`propertyPath` などの文字列を
+コンパイル時に検査します。書き方は文字列のままで、存在しない項目を指していればコンパイルエラーになります。
+
+```text
+エラー: [ecuacion] property path "startDat" (propertyPath of @LessThan, relative to com.example.Project):
+  no field or getter named "startDat" is found in com.example.Project.
+```
+
+Maven では、`maven-compiler-plugin` の `annotationProcessorPaths` に追加します。
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration>
+    <annotationProcessorPaths>
+      <path>
+        <groupId>jp.ecuacion.lib</groupId>
+        <artifactId>ecuacion-lib-validation-processor</artifactId>
+        <version>x.x.x</version>
+      </path>
+      <!-- Lombok など、ほかのアノテーションプロセッサを使っている場合は、それらもここに並べる -->
+    </annotationProcessorPaths>
+  </configuration>
+</plugin>
+```
+
+Gradle では `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-processor:x.x.x"` を追加します。
+
+- JDK 23 以降、javac は classpath にあるアノテーションプロセッサを既定では動かしません。依存（`<dependency>`）に
+  追加するだけでは動かないので、上のように明示的に指定してください。
+- `annotationProcessorPaths` を指定すると、classpath にあるプロセッサは使われなくなります。Lombok などを使っている場合は、
+  それらも `annotationProcessorPaths` に並べてください。
+- `annotationProcessorPaths` は既定では `dependencyManagement` を見ないため、`ecuacion-lib-bom` をインポートしていても
+  `<version>` が必要です。`maven-compiler-plugin` 3.12.0 以降では、`<configuration>` に
+  `<annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>` を加えると省略でき、
+  バージョンは `ecuacion-lib-bom` から取られます。
+
+検査の内容:
+
+- 実行時と同じ規則で項目を探します。そのクラスと親クラスのフィールド（private を含む）、次に getter
+  （`getXxx()`、または `boolean` を返す `isXxx()`）です。`dept.name` のようなネストしたパスや、
+  `depts[0].name`・`deptMap[key].name` のような配列・`Iterable`・`Map` の要素もたどります。型引数（`List<Dept>` など）も考慮します。
+- クラスに付けたもの（`@LessThan` など）も、メソッドに付けたもの（`@AssertTrueWithPropertyPath`）も、
+  `conditions` の中の `@Condition` も検査します。空文字（属性を使っていない）は検査しません。
+- 型が実行時にしか決まらない場合は、エラーではなく警告にします。インターフェース・抽象クラス・型変数の上限に
+  項目がない場合（実行時のサブクラスにはあるかもしれないため）や、raw 型の要素の型が決まらない場合です。
+- 自作の制約アノテーションも、項目のパスを受け取る属性に `@PropertyPathAttribute` を付ければ検査の対象になります。
+
+```java
+public @interface MyConstraint {
+  @PropertyPathAttribute
+  String[] propertyPath();
+  ...
+}
+```
+
+---
+
+## どれを使うか
 
 | アプローチ | 検知タイミング | コスト |
 | -------- | ---------------------------- | ---- |
 | 対策1（バリデーションテスト） | テスト実行時（CI等） | 低 — 対象クラスごとに1テスト |
 | 対策2（フィールド名定数化） | コンパイル時 | 中 — 定数化の仕組み（Lombok等）をプロジェクト全体で導入する必要あり |
+| 対策3（アノテーションプロセッサ） | コンパイル時 | 低 — ビルドの設定に数行を追加するだけ。文字列の書き方はそのまま |
 
-両者は排他ではなく併用が基本です。対策1は導入コストが低いのでまず入れておき、プロジェクトに
-フィールド名定数化の規約が既にある（あるいは導入してよい）場合は、対策2を上乗せするとよいでしょう。
+まずは対策3を入れるのがおすすめです。書き方を変えずに、全クラスのパスをコンパイル時に検査できます。
+対策1は、実行時の型でしか確かめられないパス（警告になったもの）を確かめるのに使えます。
+プロジェクトにフィールド名定数化の規約が既にある場合は、対策2を併用してもかまいません。

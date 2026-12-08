@@ -30,6 +30,10 @@ for (ConstraintViolation<?> cv : set) {
 }
 ```
 
+`ConstraintViolation#getPropertyPath()` は `propertyPath` 属性のフィールドではなく、付与したメソッドのプロパティ名（`dateRangeValid`）を指します。
+[ExceptionUtil](../util/exception-util.md) を使う場合は意識する必要はありません。
+詳しくは [クラス・メソッドバリデーターの補足](class-method-validator-notes.md) を参照してください。
+
 ---
 
 ## ReturnTrue — クラスレベルのメソッドバリデーター
@@ -55,3 +59,8 @@ public class EventForm {
 | `methodName` | 実行するメソッド名（引数なし、`boolean` 戻り値） |
 | `propertyPath` | エラーを紐付けるフィールド |
 | `message` | エラーメッセージ（メッセージキーまたはリテラル文字列） |
+
+通常は `@AssertTrueWithPropertyPath` で十分です。
+`@ReturnTrue` は、`CreateMultipleConstraintViolationsConstraintValidatorFactory` で `ConstraintViolation` をフィールドごとに生成する場合に、
+`getPropertyPath()` に付くメソッド名の prefix（`dateRangeValid.startDate` の `dateRangeValid.`）を避けたいときに使います
+（[クラス・メソッドバリデーターの補足](class-method-validator-notes.md) を参照）。

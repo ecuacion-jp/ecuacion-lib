@@ -16,12 +16,16 @@
 package jp.ecuacion.lib.core.util;
 
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ElementKind;
+import jakarta.validation.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import jp.ecuacion.lib.core.annotation.ItemNameKeyClass;
 import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.item.ItemContainer;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
+import jp.ecuacion.lib.core.jakartavalidation.constraints.MultiplePropertyPathsValidator;
 import jp.ecuacion.lib.core.util.PropertyPathUtil.ElementOfCollectionCannotBeObtainedException;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
@@ -134,14 +138,107 @@ public class ItemUtil {
    */
   public static String getFullPropertyPath(ConstraintViolation<?> cv, String propertyPath) {
     String cvPp = cv.getPropertyPath() == null ? "" : cv.getPropertyPath().toString();
-    boolean isClassValidator = ClassValidator.class.isAssignableFrom(
-        cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
 
     // Base differs class from method.
-    int lastDotPos = PropertyPathUtil.maskBracketContents(cvPp).lastIndexOf('.');
-    String cvPpBase = isClassValidator ? cvPp
-        : (lastDotPos >= 0 ? cvPp.substring(0, lastDotPos) : "");
+    // For a constraint placed at a class, cvPp refers to the bean unless the validator
+    // designated a property (see getPropertyPathDesignatedByClassValidator).
+    String designated = getPropertyPathDesignatedByClassValidator(cv);
+    String cvPpBase;
+    if (designated != null) {
+      // Remove the designated property path, which may contain dots (like "child.amount").
+      cvPpBase = cvPp.equals(designated) ? ""
+          : cvPp.substring(0, cvPp.length() - designated.length() - 1);
+
+    } else {
+      cvPpBase = isClassValidator(cv) ? cvPp : getParentPath(cvPp);
+    }
+
     return (StringUtils.isEmpty(cvPpBase) ? "" : cvPpBase + ".") + propertyPath;
+  }
+
+  /**
+   * Returns the property paths, relative to the root bean of {@code cv},
+   *     of the items {@code cv} is linked to.
+   *
+   * <p>The items are decided as follows:</p>
+   *
+   * <ul>
+   * <li>A constraint placed at a class whose validator extends {@link ClassValidator}:
+   *     the {@code propertyPath} attribute of the annotation, converted by
+   *     {@link #getFullPropertyPath(ConstraintViolation, String)}.
+   *     But when the validator designated a property by
+   *     {@code ConstraintViolationBuilder.addPropertyNode(...)}, only that property
+   *     ({@code cv.getPropertyPath()} itself) is used.
+   *     It allows a validator to link a violation to one of the properties,
+   *     like a value of {@code baselinePropertyPath} which cannot be converted.</li>
+   * <li>Other constraints with {@code propertyPath} attribute (like the ones placed at a method)
+   *     : the {@code propertyPath} attribute, converted in the same way.</li>
+   * <li>The others (like a constraint placed at a field): {@code cv.getPropertyPath()}.
+   *     But when it is empty, that is, the constraint is placed at the class of the root bean
+   *     and its validator does not extend {@link ClassValidator}, an empty array is returned,
+   *     since the violation is not linked to any item.</li>
+   * </ul>
+   *
+   * @param cv ConstraintViolation
+   * @return property paths relative to the root bean
+   */
+  public static @NonNull String[] getItemPropertyPaths(ConstraintViolation<?> cv) {
+    String cvPp = cv.getPropertyPath() == null ? "" : cv.getPropertyPath().toString();
+    boolean isMultiplePropertyPathsValidator = MultiplePropertyPathsValidator.class
+        .isAssignableFrom(cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
+
+    if (!isMultiplePropertyPathsValidator
+        || getPropertyPathDesignatedByClassValidator(cv) != null) {
+      // An empty path means the root bean itself, which is not an item.
+      return cvPp.isEmpty() ? new @NonNull String[0] : new @NonNull String[] {cvPp};
+    }
+
+    Object annotationPropertyPaths =
+        cv.getConstraintDescriptor().getAttributes().get("propertyPath");
+    return Arrays.stream((String[]) Objects.requireNonNull(annotationPropertyPaths))
+        .map(p -> getFullPropertyPath(cv, p)).toArray(String[]::new);
+  }
+
+  private static boolean isClassValidator(ConstraintViolation<?> cv) {
+    return ClassValidator.class.isAssignableFrom(
+        cv.getConstraintDescriptor().getConstraintValidatorClasses().get(0));
+  }
+
+  /**
+   * Returns the property path designated by the validator of a constraint placed at a class,
+   *     or {@code null} when no property is designated.
+   *
+   * <p>For a constraint placed at a class, the last node of {@code cv.getPropertyPath()}
+   *     is a {@code BEAN} node, which refers to the bean the constraint is placed on.
+   *     It becomes a {@code PROPERTY} node only when the validator adds it
+   *     by {@code ConstraintViolationBuilder.addPropertyNode(...)}.
+   *     The name of the node is returned, which is relative to the bean
+   *     and may contain dots (like {@code child.amount}),
+   *     since the validator adds the property path of the annotation attribute
+   *     as one node.</p>
+   *
+   * @param cv ConstraintViolation
+   * @return the designated property path relative to the bean the constraint is placed on,
+   *     or {@code null}
+   */
+  public static @Nullable String getPropertyPathDesignatedByClassValidator(
+      ConstraintViolation<?> cv) {
+    if (!isClassValidator(cv) || cv.getPropertyPath() == null) {
+      return null;
+    }
+
+    Path.Node lastNode = null;
+    for (Path.Node node : cv.getPropertyPath()) {
+      lastNode = node;
+    }
+
+    return lastNode != null && lastNode.getKind() == ElementKind.PROPERTY ? lastNode.getName()
+        : null;
+  }
+
+  private static String getParentPath(String path) {
+    int lastDotPos = PropertyPathUtil.maskBracketContents(path).lastIndexOf('.');
+    return lastDotPos >= 0 ? path.substring(0, lastDotPos) : "";
   }
 
   /**

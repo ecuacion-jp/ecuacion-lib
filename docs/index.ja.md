@@ -100,7 +100,7 @@ Jakarta Validation 標準アノテーションと ecuacion-lib-validation 独自
 
 ### ecuacion-lib-parent
 
-ecuacion-lib 全モジュールの親 POM です。dependencyManagement に ecuacion-lib 各モジュール（`ecuacion-lib-core`・`ecuacion-lib-validation`・`ecuacion-lib-validation-business-messages`）のバージョンが定義されています。
+ecuacion-lib 全モジュールの親 POM です。dependencyManagement に ecuacion-lib 各モジュール（`ecuacion-lib-core`・`ecuacion-lib-validation`・`ecuacion-lib-validation-business-messages`・`ecuacion-lib-validation-processor`）のバージョンが定義されています。
 
 ただし、上記「依存関係」のとおり dependency に指定する `ecuacion-lib-xxx` は最上位の 1 モジュールだけで済むため、`ecuacion-lib-parent` を単独で BOM としてインポートしても、バージョンを記述する箇所は 1 つのまま減らず、インポートの記述が増えるだけです。そのため `ecuacion-lib-parent` を直接インポートすることはおすすめしません。
 `ecuacion-lib-parent` の dependencyManagement は、下記「セットアップ」のパターン2で `ecuacion-lib-bom` をインポートすると一緒に引き継がれます。

@@ -29,7 +29,10 @@ import org.jspecify.annotations.Nullable;
 public class PatternWithDescriptionValidator
     implements ConstraintValidator<PatternWithDescription, String> {
 
-  private String regExp = "";
+  // Compiled once in initialize() rather than per isValid() call: the regexp is annotation
+  // (developer) input and immutable after initialize(), so sharing it across threads is safe.
+  // Put anything to avoid null error. Replaced in initialize().
+  private Pattern pattern = Pattern.compile("");
 
   /**
    * Initializes an instance.
@@ -40,25 +43,27 @@ public class PatternWithDescriptionValidator
   @Override
   public void initialize(@Nullable PatternWithDescription annotation) {
     Objects.requireNonNull(annotation);
-    regExp = annotation.regexp();
+    pattern = Pattern.compile(annotation.regexp());
   }
 
   /**
    * Checks if a string matches specified standard expression.
    * 
    * <p>{@code null} is valid following to the specification of Jakarta EE.<br>
-   * {@code empty ("")} is invalid if it doesn't match the standard expression.</p>
+   * An empty string ({@code ""}) is also valid.<br>
+   * A whitespace-only string like {@code " "} is not treated as an empty string,
+   * so it is invalid if it doesn't match the standard expression.</p>
    */
   @Override
   public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
 
-    // true if value is null or blank
+    // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {
       return true;
     }
 
     Objects.requireNonNull(value);
-    Matcher m = Pattern.compile(regExp).matcher(value);
+    Matcher m = pattern.matcher(value);
     return m.matches();
   }
 }

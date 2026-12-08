@@ -34,6 +34,12 @@ public class RegistrationForm {
 - Numeric comparison validators (`@GreaterThan`, `@LessThan`, ...)
 - Additional Jakarta Validation constraints (`@PatternWithDescription`, `@ReturnTrue`, ...)
 
+**Optional: `ecuacion-lib-validation-processor`**
+
+An annotation processor which checks the property paths of the constraints (like `propertyPath = "checkIn"`)
+at compile time, so a typo or a renamed field is a compile error.
+See [Guarding propertyPath Against Renames](docs/validator/property-path-safety.md).
+
 **Optional: `ecuacion-lib-validation-business-messages`**
 
 Adds business-friendly messages (e.g. `is required`) for both Jakarta standard

@@ -46,8 +46,8 @@
 		<com.github.spotbugs.spotbugs-maven-plugin.version>4.10.5.0</com.github.spotbugs.spotbugs-maven-plugin.version>
 		<com.github.spotbugs.spotbugs.version>4.10.5</com.github.spotbugs.spotbugs.version>
 		<!-- nullaway / error prone -->
-		<com.uber.nullaway.version>0.14.3</com.uber.nullaway.version>
-		<com.google.errorprone.error_prone_core.version>2.52.0</com.google.errorprone.error_prone_core.version>
+		<com.uber.nullaway.version>0.14.4</com.uber.nullaway.version>
+		<com.google.errorprone.error_prone_core.version>2.53.0</com.google.errorprone.error_prone_core.version>
 		<!-- source jar -->
 		<org.apache.maven.plugins.maven-source-plugin.version>3.4.0</org.apache.maven.plugins.maven-source-plugin.version>
 		<!-- wagon: uploads javadoc/allure/jacoco reports to the ecuacion docs server -->
@@ -55,7 +55,7 @@
 		<!-- antrun: zips allure/jacoco reports for upload -->
 		<org.apache.maven.plugins.maven-antrun-plugin.version>3.2.0</org.apache.maven.plugins.maven-antrun-plugin.version>
 		<!-- allure -->
-		<io.qameta.allure.allure-maven.version>3.1.0</io.qameta.allure.allure-maven.version>
+		<io.qameta.allure.allure-maven.version>3.2.0</io.qameta.allure.allure-maven.version>
 		<io.qameta.allure.allure-jupiter.version>3.1.1</io.qameta.allure.allure-jupiter.version>
 		<!-- allure-maven installs Node.js and the allure npm package into this directory
 		     before generating a report. Its default is ${project.basedir}/.allure (per module),

@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.ValueOfPropertyPathWhen.ValueOfPropertyPathWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
@@ -58,6 +59,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /**
@@ -72,6 +74,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String valuePropertyPath();
 
   /**
@@ -92,6 +95,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String valueDisplayStringPropertyPath() default "";
 
   /**
@@ -113,6 +117,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return conditionPropertyPath
    */
+  @PropertyPathAttribute
   String conditionPropertyPath() default "";
 
   /**
@@ -190,6 +195,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return an array of string values
    */
+  @PropertyPathAttribute
   String conditionValuePropertyPath() default "";
 
   /**
@@ -231,6 +237,7 @@ public @interface ValueOfPropertyPathWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String conditionValueDisplayStringPropertyPath() default "";
 
   /**

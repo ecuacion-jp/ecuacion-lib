@@ -115,7 +115,7 @@ for details.
 
 This is the parent POM for all ecuacion-lib modules. The `dependencyManagement` section defines versions
 for each ecuacion-lib module (`ecuacion-lib-core`, `ecuacion-lib-validation`,
-`ecuacion-lib-validation-business-messages`).
+`ecuacion-lib-validation-business-messages`, `ecuacion-lib-validation-processor`).
 
 However, as described in "Dependencies" above, you only need to declare a single
 top-most `ecuacion-lib-xxx` module. Importing `ecuacion-lib-parent` alone as a BOM therefore does not

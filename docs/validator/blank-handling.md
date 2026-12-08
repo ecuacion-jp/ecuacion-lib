@@ -49,6 +49,11 @@ and if the field is not required, the correct behavior is that no error occurs.
 You could convert all submitted empty strings to `null` at once,
 but then you could no longer distinguish between a field left empty on the screen and a field that does not exist on the screen at all.
 
+For example, suppose an update process writes to the DB only the submitted values that are not `null`.
+It is designed this way to keep the DB values of fields that are not on the screen (such as fields hidden by permissions or `disabled` fields).
+If `""` is converted to `null`, a value the user cleared on the screen also becomes `null` and is not updated.
+In other words, a value cleared on the screen is never removed from the DB.
+
 Therefore, format-checking validators should not react to empty input (`""`).
 
 This policy assumes that the input comes from a screen.

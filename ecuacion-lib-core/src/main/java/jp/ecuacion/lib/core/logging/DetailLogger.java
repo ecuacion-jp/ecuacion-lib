@@ -20,6 +20,7 @@ import java.util.Objects;
 import jp.ecuacion.lib.core.exception.ViolationException;
 import jp.ecuacion.lib.core.jakartavalidation.internal.ConstraintViolationBean;
 import jp.ecuacion.lib.core.logging.internal.AbstractLogger;
+import jp.ecuacion.lib.core.util.ConstraintViolationUtil;
 import jp.ecuacion.lib.core.util.ExceptionLogUtil;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -189,7 +190,8 @@ public class DetailLogger extends AbstractLogger {
   private void appendViolationDetail(StringBuilder sb, ViolationException ve) {
     try {
       for (ConstraintViolation<?> cv : ve.getViolations().getConstraintViolations()) {
-        sb.append("\n").append(ConstraintViolationBean.createConstraintViolationBean(cv));
+        sb.append("\n").append(ConstraintViolationBean
+            .createConstraintViolationBean(ConstraintViolationUtil.toBeanViolation(cv)));
       }
 
     } catch (Throwable violationDetailBuildFailure) {

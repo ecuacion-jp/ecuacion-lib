@@ -19,6 +19,7 @@ import static jp.ecuacion.lib.validation.constraints.enums.ConditionValue.STRING
 import static jp.ecuacion.lib.validation.constraints.enums.ConditionValue.VALUE_OF_PROPERTY_PATH;
 
 import jakarta.validation.ConstraintViolation;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -174,9 +175,15 @@ public class ValidateWhenValidatorMessageParameterCreator
       }
 
     } else if (conditionPtn == STRING) {
+      // VALIDATOR_PARAMETER_NULL means null, so it's shown in the same way as a null value of
+      // conditionValuePropertyPath, not as "[null]". It's kept as a value (not removed)
+      // so that the number of the values matches that of the display strings.
+      List<@Nullable Object> values = new ArrayList<>();
+      for (String v : condition.valueString()) {
+        values.add(EclibValidationConstants.VALIDATOR_PARAMETER_NULL.equals(v) ? null : v);
+      }
       displayStringOfConditionValueArg = displayStringOfValues(cv,
-          condition.valueDisplayStringPropertyPath(),
-          condition.valueString().toArray(String[]::new));
+          condition.valueDisplayStringPropertyPath(), values.toArray());
 
     } else if (conditionPtn == ConditionValue.PATTERN) {
       // Resolved from ValidationMessagesPatternDescriptions in the same way as

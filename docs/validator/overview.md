@@ -28,9 +28,9 @@ annotations (`@NotNull`, `@Size`, etc.).
 | Method level | Applied to methods, validates their return values | `@AssertTrueWithPropertyPath` |
 
 Class-level annotations specify which field to associate the violation with using the `propertyPath` attribute.
-Since these are plain strings resolved via reflection, a field rename is not caught by the compiler; see
-[Guarding propertyPath Against Renames](property-path-safety.md) for
-how to catch it anyway.
+Since these are plain strings resolved via reflection, a field rename is not caught by the compiler as it is.
+With `ecuacion-lib-validation-processor` set as an annotation processor, they are checked at compile time;
+see [Guarding propertyPath Against Renames](property-path-safety.md) for details.
 
 A name specified in `propertyPath`, `conditionPropertyPath`, `baselinePropertyPath` and so on (each node, for a nested path like `"dept.name"`)
 is resolved to the field of that name first, and to a getter (`getName()`, or `isName()` returning primitive `boolean`; `isName()` returning `Boolean` is not treated as a getter) when no such field exists.
@@ -87,7 +87,7 @@ Validates the format or type compatibility of field values. Used at the field le
 | `@IntegerString` | Must be an integer string |
 | `@EnumElement` | Must be a valid value of the specified Enum |
 | `@PatternWithDescription` | Regex match (with user-friendly message support) |
-| 8 more | ... |
+| 10 more | ... |
 
 ### Collection and Assertion Validators
 

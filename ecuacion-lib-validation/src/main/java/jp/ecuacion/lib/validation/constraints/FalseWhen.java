@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.FalseWhen.FalseWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
@@ -57,6 +58,7 @@ public @interface FalseWhen {
    *
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /**
@@ -78,6 +80,7 @@ public @interface FalseWhen {
    *
    * @return conditionPropertyPath
    */
+  @PropertyPathAttribute
   String conditionPropertyPath() default "";
 
   /**
@@ -155,6 +158,7 @@ public @interface FalseWhen {
    *
    * @return an array of string values
    */
+  @PropertyPathAttribute
   String conditionValuePropertyPath() default "";
 
   /**
@@ -196,6 +200,7 @@ public @interface FalseWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String conditionValueDisplayStringPropertyPath() default "";
 
   /**

@@ -33,8 +33,10 @@ import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.validation.constraints.AnyNotEmpty;
+import jp.ecuacion.lib.validation.constraints.BigDecimalString;
 import jp.ecuacion.lib.validation.constraints.BooleanString;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.DateString;
 import jp.ecuacion.lib.validation.constraints.GreaterThan;
 import jp.ecuacion.lib.validation.constraints.NotEmptyWhen;
 import jp.ecuacion.lib.validation.constraints.PatternWhen;
@@ -73,7 +75,7 @@ public class AllLanguagesMessagesTest {
       var messages =
           ExceptionUtil.getMessageList(validator.validate(new Bean()), locale, withItemNames);
 
-      assertThat(messages).hasSize(13).allSatisfy(m -> assertThat(m).isNotBlank()
+      assertThat(messages).hasSize(15).allSatisfy(m -> assertThat(m).isNotBlank()
           .doesNotContain("{").doesNotContain("}").doesNotContain("${"));
     }
   }
@@ -106,6 +108,10 @@ public class AllLanguagesMessagesTest {
     private String sizeString = "abc";
     @BooleanString
     private String booleanString = "maybe";
+    @BigDecimalString
+    private String bigDecimalString = "abc";
+    @DateString(format = "yyyy/MM/dd")
+    private String dateString = "abc";
     private @Nullable String a = null;
     private @Nullable String b = null;
     private Integer small = 1;

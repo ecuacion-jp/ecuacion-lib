@@ -26,7 +26,10 @@ import org.jspecify.annotations.Nullable;
  */
 public class PatternWhenValidator extends ValidateWhenValidator<PatternWhen, Object> {
 
-  private String regexp = "";
+  // Compiled once in initialize() rather than per isValid() call: the regexp is annotation
+  // (developer) input and immutable after initialize(), so sharing it across threads is safe.
+  // Put anything to avoid null error. Replaced in initialize().
+  private Pattern pattern = Pattern.compile("");
 
   /**
    * Initializes an instance.
@@ -44,7 +47,7 @@ public class PatternWhenValidator extends ValidateWhenValidator<PatternWhen, Obj
         annotation.conditionValueState(), annotation.conditions(),
         annotation.oppositeWhenConditionNotSatisfied());
 
-    this.regexp = annotation.regexp();
+    this.pattern = Pattern.compile(annotation.regexp());
   }
 
   @Override
@@ -53,8 +56,7 @@ public class PatternWhenValidator extends ValidateWhenValidator<PatternWhen, Obj
       throw new RuntimeException("The data type of propertyPath must be String.");
     }
 
-    Pattern p = Pattern.compile(regexp);
-    Matcher m = p.matcher(s);
+    Matcher m = pattern.matcher(s);
 
     // full match, in the same way as @Pattern and @PatternWithDescription
     return m.matches();

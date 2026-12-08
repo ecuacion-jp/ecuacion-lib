@@ -25,6 +25,10 @@ public class EclibValidationConstants {
   /**
    * Constants used when annotation parameter value is null 
    * because parameter cannot be null value.
+   *
+   * <p>It's used only to interpret annotation parameters, and never compared with the values
+   *     of the validated object. Otherwise a user input {@code "[null]"} would be regarded
+   *     as {@code null}.</p>
    */
   public static final String VALIDATOR_PARAMETER_NULL = "[null]";
 

@@ -53,6 +53,12 @@ baselinePropertyPath = "endDate"
 | `NUMBER` | 文字列を数値に変換してから比較 |
 | `DATE` | 文字列を日付に変換してから比較 |
 
+変換できない値（`NUMBER` での `"abc"`、`DATE` での `"2026-13-99"` など）の場合は、比較を行わず、変換できなかった項目に形式エラーを出します。
+メッセージは `@BigDecimalString`（`NUMBER`）や `@DateString`（`DATE`）と同じで、受け付ける文字列も同じなので、これらのバリデーターを項目に付ける必要はありません。
+整数に限定したい場合は、項目に `@IntegerString` を付けることもできます。その場合、数値でない値には両方のメッセージが出ます。
+
+日付は厳密に解釈するので、`2026-02-30` のように存在しない日付は変換できません。
+
 ```java
 @LessThan(
     propertyPath = "startDateStr",
@@ -74,7 +80,7 @@ baselinePropertyPath = "endDate"
 
 日付型: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
 
-文字列: バイト比較
+文字列: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
 
 ---
 

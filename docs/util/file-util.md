@@ -14,10 +14,33 @@ with corresponding strings.
 To prevent path traversal, 2 or more consecutive `.` are also replaced with `__dots__`.
 Control characters such as newlines are removed.
 
+The following are also converted, so that the result can be saved as a file on any OS (including
+Windows) and never refers to the directory itself when concatenated to a directory path.
+The conversion is applied regardless of the OS on which it runs.
+
+- Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`,
+  their superscript-digit versions, `CONIN$`, `CONOUT$`, `CLOCK$`) get `_` prepended.
+  A name is treated as reserved when the part before the first `.`, with trailing spaces ignored,
+  equals one of them (case-insensitive), like `NUL`, `nul.txt` and `NUL .txt`.
+  On Windows such a name refers to a device in any directory: for example, data written to
+  `NUL.txt` is silently discarded.
+  A name that only contains one of them, like `CONDITION.txt`, is not changed.
+- Trailing `.` and spaces, which Windows silently removes, are replaced one by one with `__dot__`
+  and `__space__` (a single `.` becomes `__dot__`).
+- An empty result (like an input of only control characters) becomes `__empty__`.
+
 ```java
 FileUtil.getFileSavableName("report: 2024/01/15");
 // → "report__colon__ 2024__slash__01__slash__15"
+
+FileUtil.getFileSavableName("NUL.txt");       // → "_NUL.txt"
+FileUtil.getFileSavableName("CONDITION.txt"); // → "CONDITION.txt"
+FileUtil.getFileSavableName("report.");       // → "report__dot__"
+FileUtil.getFileSavableName("");              // → "__empty__"
 ```
+
+The conversion cannot be reversed, since a name that already contains a replacement string
+(like `a__slash__b`) is not distinguished from the replaced one.
 
 ### Concatenating Paths
 

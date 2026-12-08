@@ -15,7 +15,8 @@ String result = MessageUtil.getItemNames(locale, itemList, showsItemNamePath, ro
 ```
 
 `Item` のリストから、表示用の項目名文字列を生成します。
-複数項目がある場合はセパレーターで連結し、先頭を大文字化して返します。
+複数項目がある場合はセパレーターで連結して返します。
+項目名は文の途中に置かれることもあるため、先頭は大文字にしません。`ExceptionUtil` は、メッセージが項目名から始まる場合にだけ、メッセージの先頭を大文字にします。
 
 ### showsItemNamePath
 
@@ -49,7 +50,7 @@ String result = MessageUtil.getItemNames(locale, itemList, showsItemNamePath, ro
 | `jp.ecuacion.lib.core.common.itemName.appendSymbol` | `」` | 項目名の後に付ける記号 |
 | `jp.ecuacion.lib.core.common.itemName.separator` | `、` | 複数項目名の区切り |
 | `jp.ecuacion.lib.core.common.itemNamePath.string` | （パス形式） | `showsItemNamePath` 時のフォーマット |
-| `jp.ecuacion.lib.core.common.itemNamePath.separator` | ` > ` | パス区切り記号 |
+| `jp.ecuacion.lib.core.common.itemNamePath.join` | `{0}の中の、{1}` | パスの外側の階層（`{0}`）と内側の階層（`{1}`）をつなぐフォーマット |
 
 ---
 

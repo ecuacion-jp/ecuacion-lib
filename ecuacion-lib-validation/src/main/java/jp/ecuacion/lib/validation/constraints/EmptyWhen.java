@@ -23,6 +23,7 @@ import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.EmptyWhen.EmptyWhenList;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
@@ -51,6 +52,7 @@ public @interface EmptyWhen {
    * 
    * @return propertyPath
    */
+  @PropertyPathAttribute
   String[] propertyPath();
 
   /**
@@ -72,6 +74,7 @@ public @interface EmptyWhen {
    *     
    * @return conditionPropertyPath
    */
+  @PropertyPathAttribute
   String conditionPropertyPath() default "";
 
   /**
@@ -149,6 +152,7 @@ public @interface EmptyWhen {
    *
    * @return an array of string values
    */
+  @PropertyPathAttribute
   String conditionValuePropertyPath() default "";
 
   /**
@@ -190,6 +194,7 @@ public @interface EmptyWhen {
    *
    * @return property path
    */
+  @PropertyPathAttribute
   String conditionValueDisplayStringPropertyPath() default "";
 
   /**

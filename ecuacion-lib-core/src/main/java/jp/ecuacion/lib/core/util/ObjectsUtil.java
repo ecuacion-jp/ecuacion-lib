@@ -46,7 +46,7 @@ public class ObjectsUtil {
   private ObjectsUtil() {}
 
   /**
-   * Validates that the argument is not {@code null} or {@code blank("")}
+   * Validates that the argument is not {@code null} or an empty string ({@code ""})
    *     and throws {@code RequireNonEmptyException} if it is.
    *     
    * @param string Any string 
@@ -61,7 +61,7 @@ public class ObjectsUtil {
   }
 
   /**
-   * Validates that multiple arguments are not {@code null} or {@code blank("")}
+   * Validates that multiple arguments are not {@code null} or an empty string ({@code ""})
    *     and throws {@code RequireNonEmptyException} if any of them is.
    *     
    * @param string1 Any string

@@ -20,8 +20,12 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.ValidationException;
 import jakarta.validation.Validator;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import jp.ecuacion.lib.core.util.ExceptionUtil;
+import jp.ecuacion.lib.core.util.ItemUtil;
 import jp.ecuacion.lib.validation.constraints.ConcreteComparisonValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -118,6 +122,17 @@ public class ComparisonTest {
     assertThat(obj.isStringValidWhenLessThanBasis("bc", "a")).isFalse();
     assertThat(obj.isStringValidWhenLessThanBasis("ab", "c")).isTrue();
     assertThat(obj.isStringValidWhenLessThanBasis("c", "ab")).isFalse();
+
+    // non-ASCII characters: compared in Unicode code point order
+    // (UTF-8 bytes of 0x80 or more must not be treated as negative values)
+    assertThat(obj.isStringValidWhenLessThanBasis("a", "あ")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "a")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "い")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("い", "あ")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("z", "é")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("é", "z")).isFalse();
+    assertThat(obj.isStringValidWhenLessThanBasis("あ", "あい")).isTrue();
+    assertThat(obj.isStringValidWhenLessThanBasis("あい", "あ")).isFalse();
   }
 
   @SuppressWarnings("null")
@@ -168,6 +183,101 @@ public class ComparisonTest {
         validator.validate(
             new ComparisonTestBean.TypeConversionFromStringBeans.DateConversionInvalid());
     assertThat(invalid).hasSize(1);
+  }
+
+  private static String messageKeyOf(ConstraintViolation<?> cv) {
+    return cv.getMessageTemplate().replace("{", "").replace("}", "");
+  }
+
+  private static final String NUMBER_KEY =
+      "jp.ecuacion.lib.validation.constraints.BigDecimalString.message";
+  private static final String DATE_KEY =
+      "jp.ecuacion.lib.validation.constraints.DateString.message";
+  private static final String LESS_THAN_KEY =
+      "jp.ecuacion.lib.validation.constraints.LessThan.message";
+
+  /** Returns "propertyPath=messageKey" of each violation, sorted. */
+  private static List<String> pathsAndKeys(Set<? extends ConstraintViolation<?>> cvs) {
+    return cvs.stream().map(cv -> cv.getPropertyPath() + "=" + messageKeyOf(cv)).sorted()
+        .toList();
+  }
+
+  @Test
+  @DisplayName("typeConversionFromString: unconvertible value creates a format violation for it")
+  public void typeConversionFromString_unconvertible() {
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberUnconvertiblePropertyPath()))).containsExactly("amount=" + NUMBER_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberUnconvertibleBaseline()))).containsExactly("limit=" + NUMBER_KEY);
+    // not regarded as equal values, since they cannot be converted
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberBothUnconvertibleAndEqual())))
+        .containsExactly("amount=" + NUMBER_KEY, "limit=" + NUMBER_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .DateUnconvertiblePropertyPath()))).containsExactly("startDate=" + DATE_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .DateUnconvertibleBaseline()))).containsExactly("endDate=" + DATE_KEY);
+    // parsed strictly, so a date which does not exist cannot be converted
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .DateNotExist()))).containsExactly("startDate=" + DATE_KEY);
+  }
+
+  @Test
+  @DisplayName("typeConversionFromString: values are compared after conversion")
+  public void typeConversionFromString_converted() {
+    // "1,000" and "1000" are equal after conversion, so @LessThan is not satisfied
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberEqualAfterConversion()))).containsExactly("=" + LESS_THAN_KEY);
+    assertThat(validator.validate(
+        new ComparisonTestBean.TypeConversionFromStringBeans.DateWithFormat())).isEmpty();
+  }
+
+  @Test
+  @DisplayName("typeConversionFromString: each of multiple propertyPaths is checked")
+  public void typeConversionFromString_multiplePropertyPaths() {
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberMultiplePropertyPathsWithUnconvertible())))
+        .containsExactly("amount2=" + NUMBER_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberMultiplePropertyPathsInvalid()))).containsExactly("=" + LESS_THAN_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .DateMultiplePropertyPathsInvalid()))).containsExactly("=" + LESS_THAN_KEY);
+    // both the format violation and the comparison violation are created
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberUnconvertibleAndComparisonInvalid())))
+        .containsExactly("=" + LESS_THAN_KEY, "amount2=" + NUMBER_KEY);
+  }
+
+  @Test
+  @DisplayName("typeConversionFromString: dot-containing and nested property paths")
+  public void typeConversionFromString_paths() {
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .DotContainingUnconvertible()))).containsExactly("rec.amount=" + NUMBER_KEY);
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NestedUnconvertible()))).containsExactly("child.limit=" + NUMBER_KEY);
+  }
+
+  @Test
+  @DisplayName("typeConversionFromString: messages are linked to the unconvertible item")
+  public void typeConversionFromString_messages() {
+    var nested = validator.validate(
+        new ComparisonTestBean.TypeConversionFromStringBeans.NestedUnconvertible());
+    assertThat(ItemUtil.getItemPropertyPaths(nested.iterator().next()))
+        .containsExactly("child.limit");
+    // the input is the value of the property, not the bean
+    assertThat(ExceptionUtil.getMessageList(nested, Locale.ENGLISH, true))
+        .containsExactly("'child.limit' must be a number. (input: 1e)");
+
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new ComparisonTestBean
+        .TypeConversionFromStringBeans.NumberUnconvertiblePropertyPath()), Locale.ENGLISH, false))
+        .containsExactly("must be a number");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new ComparisonTestBean
+        .TypeConversionFromStringBeans.DateUnconvertiblePropertyPath()), Locale.ENGLISH, false))
+        .containsExactly("must be a date in the format yyyy-MM-dd");
+    assertThat(ExceptionUtil.getMessageList(validator.validate(new ComparisonTestBean
+        .TypeConversionFromStringBeans.DateUnconvertiblePropertyPath()), Locale.JAPANESE, true))
+        .singleElement().asString()
+        .endsWith("はyyyy-MM-dd形式の日付にしてください（入力値：2026-13-99）");
   }
 
   @Test

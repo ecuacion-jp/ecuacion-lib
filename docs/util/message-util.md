@@ -15,7 +15,8 @@ String result = MessageUtil.getItemNames(locale, itemList, showsItemNamePath, ro
 ```
 
 Generates a display item name string from a list of `Item` instances.
-When there are multiple items, joins them with a separator and capitalizes the first letter.
+When there are multiple items, joins them with a separator.
+The first letter is not capitalized, since the item names may be placed in the middle of a sentence. `ExceptionUtil` capitalizes the first letter of a message only when the message starts with the item names.
 
 ### showsItemNamePath
 
@@ -49,7 +50,7 @@ The symbols before and after item names and the separator are configured in `mes
 | `jp.ecuacion.lib.core.common.itemName.appendSymbol` | `'` | Symbol appended to item name |
 | `jp.ecuacion.lib.core.common.itemName.separator` | `, ` | Separator for multiple item names |
 | `jp.ecuacion.lib.core.common.itemNamePath.string` | (path format) | Format when `showsItemNamePath` is used |
-| `jp.ecuacion.lib.core.common.itemNamePath.separator` | ` > ` | Path separator symbol |
+| `jp.ecuacion.lib.core.common.itemNamePath.join` | `{1} in {0}` | Format for joining an outer level (`{0}`) and an inner level (`{1}`) of the path |
 
 ---
 
