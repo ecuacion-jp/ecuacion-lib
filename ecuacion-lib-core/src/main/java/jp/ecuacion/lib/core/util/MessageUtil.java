@@ -36,6 +36,7 @@ public class MessageUtil {
   private static final String VALUE_APPEND_SYMBOL = MSG_CMN_VAL + "appendSymbol}";
   private static final String VALUE_SEPARATOR = MSG_CMN_VAL + "separator}";
 
+  private static final String MSG_VALUE_KEY_PREFIX = "jp.ecuacion.lib.core.common.value.";
   private static final String ipf = "jp.ecuacion.lib.core.common.itemName.";
   private static final String ppf = "jp.ecuacion.lib.core.common.itemNamePath.";
 
@@ -80,7 +81,7 @@ public class MessageUtil {
       return itemName;
     }
 
-    StringBuilder sb = new StringBuilder();
+    List<@NonNull String> layerNameList = new ArrayList<>();
     for (int i = 0; i < collectionLayerList.size(); i++) {
       String itemNameKeyPart = collectionLayerList.get(i);
       // Positions are searched in the masked string
@@ -90,14 +91,34 @@ public class MessageUtil {
       String index = itemNameKeyPart.substring(openPos + 1, maskedPart.indexOf(']', openPos));
 
       KeywordAndIndex ki = determineKeyword(itemNameKeyPart, index);
-      String itemNamePath = PropertiesFileUtil.getMessage(locale, ipf + ki.keyword(), ki.index());
-
-      sb.append(
-          (i == 0 ? "" : PropertiesFileUtil.getMessage(locale, ppf + "separator")) + itemNamePath);
+      // The key of a map is a value, so it's enclosed with the symbols for values.
+      String indexString = ki.keyword().equals("mapValue")
+          ? PropertiesFileUtil.getMessage(locale, MSG_VALUE_KEY_PREFIX + "prependSymbol")
+              + ki.index()
+              + PropertiesFileUtil.getMessage(locale, MSG_VALUE_KEY_PREFIX + "appendSymbol")
+          : ki.index();
+      layerNameList.add(PropertiesFileUtil.getMessage(locale, ipf + ki.keyword(), indexString));
     }
 
     return PropertiesFileUtil.getMessage(locale, ipf + "collectionItemName", itemName,
-        sb.toString());
+        joinPath(locale, layerNameList));
+  }
+
+  /**
+   * Joins the names of the layers from the outermost one to the innermost one
+   *     with the pattern {@code itemNamePath.join}.
+   *
+   * <p>The pattern takes the outer name as {@code {0}} and the inner one as {@code {1}},
+   *     so the order of the names in the result depends on the language
+   *     (like {@code 'c' in 'b' in 'a'} in English, from the innermost one).</p>
+   */
+  private static String joinPath(@Nullable Locale locale, List<@NonNull String> outerToInner) {
+    String rtn = outerToInner.get(0);
+    for (int i = 1; i < outerToInner.size(); i++) {
+      rtn = PropertiesFileUtil.getMessage(locale, ppf + "join", rtn, outerToInner.get(i));
+    }
+
+    return rtn;
   }
 
   private static List<@NonNull String> extractCollectionLayers(String rightMostNode) {
@@ -161,9 +182,6 @@ public class MessageUtil {
   private static String addItemNamePath(@Nullable Locale locale, Object rootBean, Item item,
       String itemName, final String prependSymbol, final String appendSymbol) {
 
-    final String pstring = PropertiesFileUtil.getMessage(locale, ppf + "string");
-    final String pseparator = PropertiesFileUtil.getMessage(locale, ppf + "separator");
-
     // Cut each itemNamePath and put them into a list.
     String leafBeanPropertyPath =
         PropertyPathUtil.getPropertyPathWithoutRightMostNode(item.getDisplayPropertyPath());
@@ -185,8 +203,8 @@ public class MessageUtil {
         itemNamePathList.stream().map(path -> getItemName(locale,
             ItemUtil.resolveItem(path, rootBean), prependSymbol, appendSymbol)).toList();
 
-    String pathString = StringUtil.getSeparatedValuesString(modifiedPathItemNameList, pseparator);
-    itemName = PropertiesFileUtil.getMessage(locale, pstring, itemName, pathString);
+    itemName = PropertiesFileUtil.getMessage(locale, ppf + "string", itemName,
+        joinPath(locale, modifiedPathItemNameList));
 
     return itemName;
   }

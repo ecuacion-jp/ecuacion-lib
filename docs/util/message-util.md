@@ -49,7 +49,7 @@ The symbols before and after item names and the separator are configured in `mes
 | `jp.ecuacion.lib.core.common.itemName.appendSymbol` | `'` | Symbol appended to item name |
 | `jp.ecuacion.lib.core.common.itemName.separator` | `, ` | Separator for multiple item names |
 | `jp.ecuacion.lib.core.common.itemNamePath.string` | (path format) | Format when `showsItemNamePath` is used |
-| `jp.ecuacion.lib.core.common.itemNamePath.separator` | ` > ` | Path separator symbol |
+| `jp.ecuacion.lib.core.common.itemNamePath.join` | `{1} in {0}` | Format for joining an outer level (`{0}`) and an inner level (`{1}`) of the path |
 
 ---
 

@@ -19,7 +19,7 @@ articleForm.tags=Tags
 ```
 
 ```text
-Element 1 contained by 'Tags' must not be null.
+Element 1 of 'Tags' must not be null.
 ```
 
 The item name shown in quotes (`Tags`) is the display name defined in `item_names.properties`.
@@ -38,8 +38,8 @@ and a description is generated using the corresponding keyword.
 | --- | --- | --- |
 | Element of `List<T>` | `order` | `element {n}` (1-based) |
 | Element of `Set<T>` | `any` | `some element` |
-| Key of `Map<K, V>` | `mapKey` | `some key element of key-value data` |
-| Value of `Map<K, V>` | `mapValue` | `element with key [{key}]` |
+| Key of `Map<K, V>` | `mapKey` | `some key` |
+| Value of `Map<K, V>` | `mapValue` | `element with key '{key}'` |
 
 For arrays (arrays of beans with `@Valid`), the item name is displayed with `order`, the same as `List<T>`.
 Constraints on the elements of an array themselves are not validated, so they do not appear in item names either
@@ -90,7 +90,7 @@ used as the class part (see [ItemNameKey](../item/item-name-key.md)).
 When a `@NotNull` violation occurs at `items[1].productCode`, setting `MessageParameters.showsItemNamePath=true` appends collection position information:
 
 ```text
-'Product Code' at element 2 contained by 'Order Items' must not be null.
+'Product Code' in element 2 of 'Order Items' must not be null.
 ```
 
 With `showsItemNamePath=false` (default), only `'Product Code'` is shown.
@@ -112,7 +112,7 @@ productForm.labels=Labels
 When the value for key `en` violates `@NotNull` (propertyPath: `labels[en].<map value>`):
 
 ```text
-Element with key [en] contained by 'Labels' must not be null.
+Element with key 'en' of 'Labels' must not be null.
 ```
 
 ---
@@ -125,9 +125,9 @@ The description text for collection elements can be overridden in `messages.prop
 | --- | --- | --- |
 | `order` | `element {0}` | The nth element of a List (`{0}` = 1-based) |
 | `any` | `some element` | Set element |
-| `mapKey` | `some key element of key-value data` | Map key |
-| `mapValue` | `element with key [{0}]` | Map value (`{0}` = key value) |
-| `collectionItemName` | `{1} contained by {0}` | Pattern for combining field name (`{0}`) and element description (`{1}`) |
+| `mapKey` | `some key` | Map key |
+| `mapValue` | `element with key {0}` | Map value (`{0}` = key value, enclosed with the symbols for values, like `'en'`) |
+| `collectionItemName` | `{1} of {0}` | Pattern for combining field name (`{0}`) and element description (`{1}`) |
 
 Customization example:
 

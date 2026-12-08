@@ -212,7 +212,7 @@ public class ExceptionUtilTest {
           .isEqualTo("'ItemContainer considered field' " + MSG);
       // itemNamePath + ItemContainer(child)
       assertThat(getMsg(new SingleLayerConChild(), true, true))
-          .isEqualTo("'ItemContainer considered field' at 'child field' " + MSG);
+          .isEqualTo("'ItemContainer considered field' in 'child field' " + MSG);
 
       // Multiple layer
 
@@ -223,22 +223,22 @@ public class ExceptionUtilTest {
       assertThat(getMsg(new MultipleLayer(), false, true)).isEqualTo("must not be null");
       // itemNamePath
       assertThat(getMsg(new MultipleLayer(), true, true)).isEqualTo(
-          "'sample field in grandChild' at 'child field' > 'grand child field' " + MSG);
+          "'sample field in grandChild' in 'grand child field' in 'child field' " + MSG);
       // itemNamePath + itemNameKeyClass: the leaf ("child.grandChild.field") and the
       // "child.grandChild" ancestor node are both nested paths, so their class parts now come
       // from the path segment itself ("grandChild" and "child" respectively), bypassing
       // GrandChild's own @ItemNameKeyClass. Only the single-segment "child" ancestor node is
       // non-nested and still honors @ItemNameKeyClass.
-      msg = "'sample field in grandChild' at '@ItemNameKeyClass considered child field' "
-          + "> 'grand child field' " + MSG;
+      msg = "'sample field in grandChild' in 'grand child field' in '@ItemNameKeyClass"
+          + " considered child field' " + MSG;
       assertThat(getMsg(new MultipleLayerInkc(), true, true)).isEqualTo(msg);
       // itemNamePath + ItemContainer(root)
-      msg = "'ItemContainer considered field' at 'ItemContainer considered child field'"
-          + " > 'ItemContainer considered grand child field' " + MSG;
+      msg = "'ItemContainer considered field' in 'ItemContainer considered grand child"
+          + " field' in 'ItemContainer considered child field' " + MSG;
       assertThat(getMsg(new MultipleLayerConRoot(), true, true)).isEqualTo(msg);
       // itemNamePath + ItemContainer(child)
-      msg = "'ItemContainer considered field' at 'child field'"
-          + " > 'ItemContainer considered grand child field' " + MSG;
+      msg = "'ItemContainer considered field' in 'ItemContainer"
+          + " considered grand child field' in 'child field' " + MSG;
       assertThat(getMsg(new MultipleLayerConChild(), true, true)).isEqualTo(msg);
     }
 
@@ -255,26 +255,26 @@ public class ExceptionUtilTest {
               + "'ItemNameKeyClass considered field 2' are always false.");
       assertThat(getMsg(new ClassSingleLayerConRoot(), true, true))
           .isEqualTo("'ItemContainer considered field 1', 'field 2' are always false.");
-      msg = "'ItemContainer considered field 1' at 'child', 'child field 2' at 'child'" + MSG;
+      msg = "'ItemContainer considered field 1' in 'child', 'child field 2' in 'child'" + MSG;
       assertThat(getMsg(new ClassSingleLayerConChild(), true, true)).isEqualTo(msg);
 
-      msg = "'field 1' at 'child field' > 'grand child field' > 'the child', "
-          + "'field 2' at 'child field' > 'grand child field' > 'the child'" + MSG;
+      msg = "'field 1' in 'the child' in 'grand child field' in 'child field',"
+          + " 'field 2' in 'the child' in 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new ClassMultipleLayer(), true, true)).isEqualTo(msg);
       // Leaf path ("child.grandChild.theChild.field1/2") is nested, so its class part now comes
       // from the path segment ("theChild"), bypassing TheChild's own @ItemNameKeyClass -- same
       // resolution (and same text) as the non-annotated ClassMultipleLayer case above.
-      msg = "'field 1' at 'child field' > 'grand child field' "
-          + "> 'the child', " + "'field 2' at 'child field' "
-          + "> 'grand child field' > 'the child'" + MSG;
+      msg = "'field 1' in 'the child' in 'grand child field' in"
+          + " 'child field'," + " 'field 2' in 'the child' in"
+          + " 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new ClassMultipleLayerInkc(), true, true)).isEqualTo(msg);
-      msg = "'ItemContainer considered the child field 1' "
-          + "at 'child field' > 'grand child field' > 'the child', "
-          + "'field 2' at 'child field' > 'grand child field' > 'the child'" + MSG;
+      msg = "'ItemContainer considered the child field 1'"
+          + " in 'the child' in 'grand child field' in 'child"
+          + " field', 'field 2' in 'the child' in 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new ClassMultipleLayerConRoot(), true, true)).isEqualTo(msg);
-      msg = "'ItemContainer considered the child field 1' "
-          + "at 'child field' > 'grand child field' > 'the child', "
-          + "'field 2' at 'child field' > 'grand child field' > 'the child'" + MSG;
+      msg = "'ItemContainer considered the child field 1'"
+          + " in 'the child' in 'grand child field' in 'child"
+          + " field', 'field 2' in 'the child' in 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new ClassMultipleLayerConChild(), true, true)).isEqualTo(msg);
     }
 
@@ -289,27 +289,27 @@ public class ExceptionUtilTest {
       assertThat(getMsg(new MethodSingleLayerInkc(), true, true)).isEqualTo(msg);
       msg = "'ItemContainer considered field 1', 'field 2'" + MSG;
       assertThat(getMsg(new MethodSingleLayerConRoot(), true, true)).isEqualTo(msg);
-      msg = "'ItemContainer considered field 1' at 'child', 'child field 2' at 'child'" + MSG;
+      msg = "'ItemContainer considered field 1' in 'child', 'child field 2' in 'child'" + MSG;
       assertThat(getMsg(new MethodSingleLayerConChild(), true, true)).isEqualTo(msg);
 
-      msg = "'field 1' at 'child field' > 'grand child field' > 'the child', "
-          + "'field 2' at 'child field' > 'grand child field' > 'the child'" + MSG;
+      msg = "'field 1' in 'the child' in 'grand child field' in 'child field',"
+          + " 'field 2' in 'the child' in 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new MethodMultipleLayer(), true, true)).isEqualTo(msg);
       // Leaf path ("child.grandChild.theChild.field1/2") is nested, so its class part now comes
       // from the path segment ("theChild"), bypassing TheChild's own @ItemNameKeyClass -- same
       // resolution (and same text) as the non-annotated MethodMultipleLayer case above.
       msg =
-          "'field 1' at 'child field' > 'grand child field' > "
-              + "'the child', 'field 2' at 'child field' "
-              + "> 'grand child field' > 'the child'" + MSG;
+          "'field 1' in 'the child' in 'grand child field' in"
+              + " 'child field', 'field 2' in 'the child'"
+              + " in 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new MethodMultipleLayerInkc(), true, true)).isEqualTo(msg);
-      msg = "'ItemContainer considered the child field 1' at 'child field' "
-          + "> 'grand child field' > 'the child', 'field 2' at 'child field' "
-          + "> 'grand child field' > 'the child'" + MSG;
+      msg = "'ItemContainer considered the child field 1' in 'the child' in"
+          + " 'grand child field' in 'child field', 'field 2' in 'the child' in"
+          + " 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new MethodMultipleLayerConRoot(), true, true)).isEqualTo(msg);
-      msg = "'ItemContainer considered the child field 1' at 'child field' "
-          + "> 'grand child field' > 'the child', 'field 2' at 'child field' "
-          + "> 'grand child field' > 'the child'" + MSG;
+      msg = "'ItemContainer considered the child field 1' in 'the child' in"
+          + " 'grand child field' in 'child field', 'field 2' in 'the child' in"
+          + " 'grand child field' in 'child field'" + MSG;
       assertThat(getMsg(new MethodMultipleLayerConChild(), true, true)).isEqualTo(msg);
     }
 
@@ -679,7 +679,7 @@ public class ExceptionUtilTest {
       strList = new ArrayList<>(List.of("a"));
       strList.add(null);
       msg = validateCollection(new StringListNotNull(strList), true, false);
-      assertThat(msg).isEqualTo("Element 2 contained by 'string list' must not be null.");
+      assertThat(msg).isEqualTo("Element 2 of 'string list' must not be null.");
 
       String MSG = " must match \"[1-9]*\". (input: a)";
 
@@ -690,22 +690,22 @@ public class ExceptionUtilTest {
       assertThat(msg).isEqualTo("must match \"[1-9]*\"");
       // itemName
       msg = validateCollection(new StringList(List.of("1", "a")), true, false);
-      assertThat(msg).isEqualTo("Element 2 contained by 'string list'" + MSG);
+      assertThat(msg).isEqualTo("Element 2 of 'string list'" + MSG);
       // itemNamePath
       msg = validateCollection(new StringList(List.of("1", "a")), true, true);
-      assertThat(msg).isEqualTo("Element 2 contained by 'string list'" + MSG);
+      assertThat(msg).isEqualTo("Element 2 of 'string list'" + MSG);
       // itemNamePath + itemNameKeyClass
       msg = validateCollection(new StringListInkc(List.of("1", "a")), true, true);
       assertThat(msg).isEqualTo(
-          "Element 2 contained by 'ItemNameKeyClass considered string list'" + MSG);
+          "Element 2 of 'ItemNameKeyClass considered string list'" + MSG);
       // itemNamePath + ItemContainer(root)
       msg = validateCollection(new StringListConRoot(List.of("1", "a")), true, true);
       assertThat(msg).isEqualTo(
-          "Element 2 contained by 'ItemContainer considered string list'" + MSG);
+          "Element 2 of 'ItemContainer considered string list'" + MSG);
       // itemNamePath + ItemContainer(child)
       StringListConChild.Child child = new StringListConChild.Child(List.of("1", "a"));
       expected =
-          "Element 2 contained by 'ItemContainer considered string list' at 'child field'" + MSG;
+          "Element 2 of 'ItemContainer considered string list' in 'child field'" + MSG;
       msg = validateCollection(new StringListConChild(child), true, true);
       assertThat(msg).isEqualTo(expected);
 
@@ -715,9 +715,9 @@ public class ExceptionUtilTest {
       assertThat(msg).isEqualTo("must match \"[1-9]*\"");
       msg = validateCollection(strMulListList, true, false);
       assertThat(msg).isEqualTo(
-          "Element 1 > element 2 contained by 'grand child string list list'" + MSG);
-      expected = "Element 1 > element 2 contained by 'grand child string list list' "
-          + "at 'child field' > 'grand child field'" + MSG;
+          "Element 2 in element 1 of 'grand child string list list'" + MSG);
+      expected = "Element 2 in element 1 of 'grand child string list list' in"
+          + " 'grand child field' in 'child field'" + MSG;
       msg = validateCollection(strMulListList, true, true);
       assertThat(msg).isEqualTo(expected);
       // itemNamePath + itemNameKeyClass
@@ -728,8 +728,8 @@ public class ExceptionUtilTest {
       // now comes from the path segment ("grandChild"), bypassing GrandChild's own
       // @ItemNameKeyClass -- same resolution (and same text) as the non-annotated
       // StringMulListList case above.
-      expected = "Element 1 > element 2 contained by "
-          + "'grand child string list list' at 'child field' > 'grand child field'"
+      expected = "Element 2 in element 1 of 'grand"
+          + " child string list list' in 'grand child field' in 'child field'"
           + MSG;
       msg = validateCollection(strMulListListInkc, true, true);
       assertThat(msg).isEqualTo(expected);
@@ -737,14 +737,14 @@ public class ExceptionUtilTest {
       StringMulListListConRoot strMulListListConRoot = new StringMulListListConRoot(
           new StringMulListList.Child(
               new StringMulListList.GrandChild(List.of(List.of("1", "a")))));
-      expected = "Element 1 > element 2 contained by 'ItemContainer considered string list list' "
-          + "at 'child field' > 'grand child field'" + MSG;
+      expected = "Element 2 in element 1 of 'ItemContainer considered string list list' in"
+          + " 'grand child field' in 'child field'" + MSG;
       msg = validateCollection(strMulListListConRoot, true, true);
       assertThat(msg).isEqualTo(expected);
       // itemNamePath + ItemContainer(child)
       StringMulListListConChild strMulListListConChild = new StringMulListListConChild();
-      expected = "Element 1 > element 2 contained by 'ItemContainer considered string list list' "
-          + "at 'child field' > 'grand child field'" + MSG;
+      expected = "Element 2 in element 1 of 'ItemContainer considered string list list' in"
+          + " 'grand child field' in 'child field'" + MSG;
       msg = validateCollection(strMulListListConChild, true, true);
       assertThat(msg).isEqualTo(expected);
     }
@@ -767,7 +767,7 @@ public class ExceptionUtilTest {
       intSet.add(1);
       intSet.add(null);
       msg = validateCollection(new ColFieldOfBasicNotNull.IntegerSet(intSet), true, false);
-      assertThat(msg).isEqualTo("Some element contained by 'integer set' must not be null.");
+      assertThat(msg).isEqualTo("Some element of 'integer set' must not be null.");
 
       // Map is null (propertyPath: strDateMap)
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(null), true, false);
@@ -777,13 +777,13 @@ public class ExceptionUtilTest {
       strDateMap.put(null, LocalDate.now());
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(strDateMap), true, false);
       assertThat(msg).isEqualTo(
-          "Some key element of key-value data contained by 'string date map' must not be null.");
+          "Some key of 'string date map' must not be null.");
       // element of Map value is null (propertyPath: strDateMap[test].<map value>)
       strDateMap.clear();
       strDateMap.put("testKey", null);
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(strDateMap), true, false);
       assertThat(msg).isEqualTo(
-          "Element with key [testKey] contained by 'string date map' must not be null.");
+          "Element with key 'testKey' of 'string date map' must not be null.");
 
       // array is null (propertyPath: blArray)
       msg = validateCollection(new ColFieldOfBasicNotNull.BooleanArray(null), true, false);
@@ -804,22 +804,22 @@ public class ExceptionUtilTest {
       intSet.add(2);
       msg = validateCollection(new ColFieldOfBasicOtherThanNotNull.IntegerSet(intSet), true, false);
       assertThat(msg).isEqualTo(
-          "Some element contained by 'integer set' must be greater than or equal to 3. (input: 2)");
+          "Some element of 'integer set' must be greater than or equal to 3. (input: 2)");
 
       // element of Map key is not regexp (propertyPath: strDateMap<K>[a].<map key>)
       Map<String, LocalDate> strDateMap = new HashMap<>();
       strDateMap.put("a", LocalDate.of(2101, 1, 1));
       msg = validateCollection(
           new ColFieldOfBasicOtherThanNotNull.StringDateMap(strDateMap), true, false);
-      assertThat(msg).isEqualTo("Some key element of key-value data contained by 'string date map' "
-          + "must match \"[1-9]*\". (input: a)");
+      assertThat(msg).isEqualTo("Some key of 'string date map' must match"
+          + " \"[1-9]*\". (input: a)");
 
       // element of Map value is future date failure
       strDateMap.clear();
       strDateMap.put("1", LocalDate.of(2001, 1, 1));
       msg = validateCollection(
           new ColFieldOfBasicOtherThanNotNull.StringDateMap(strDateMap), true, false);
-      assertThat(msg).isEqualTo("Element with key [1] contained by 'string date map' "
+      assertThat(msg).isEqualTo("Element with key '1' of 'string date map' "
           + "must be a future date. (input: 2001-01-01)");
 
       // array is null (propertyPath: blArray)
@@ -839,21 +839,21 @@ public class ExceptionUtilTest {
       strDateMap.put("1.5", null);
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(strDateMap), true, false);
       assertThat(msg).isEqualTo(
-          "Element with key [1.5] contained by 'string date map' must not be null.");
+          "Element with key '1.5' of 'string date map' must not be null.");
 
       // propertyPath: strDateMap[a]b].<map value>
       strDateMap.clear();
       strDateMap.put("a]b", null);
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(strDateMap), true, false);
       assertThat(msg).isEqualTo(
-          "Element with key [a]b] contained by 'string date map' must not be null.");
+          "Element with key 'a]b' of 'string date map' must not be null.");
 
       // propertyPath: strDateMap[[x]].<map value>
       strDateMap.clear();
       strDateMap.put("[x]", null);
       msg = validateCollection(new ColFieldOfBasicNotNull.StringDateMap(strDateMap), true, false);
       assertThat(msg).isEqualTo(
-          "Element with key [[x]] contained by 'string date map' must not be null.");
+          "Element with key '[x]' of 'string date map' must not be null.");
     }
 
     @Test
@@ -868,7 +868,7 @@ public class ExceptionUtilTest {
       intSetSet.add(intSet);
       msg = validateCollection(new ColFieldOfMulLayerBasic.IntegerSetSet(intSetSet), true, false);
       assertThat(msg).isEqualTo(
-          "Some element > some element contained by 'integer set set' must not be null.");
+          "Some element in some element of 'integer set set' must not be null.");
 
       // element of Map key in Map key is null
       Map<Map<String, LocalDate>, Map<String, LocalDate>> strDateMapMap = new HashMap<>();
@@ -880,8 +880,8 @@ public class ExceptionUtilTest {
       msg = validateCollection(
           new ColFieldOfMulLayerBasic.StringDateMapMap(strDateMapMap), true, false);
       assertThat(msg).isEqualTo(
-          "Some key element of key-value data > some key element of key-value data "
-              + "contained by 'string date map map' must not be null.");
+          "Some key in some key of 'string date"
+              + " map map' must not be null.");
       // element of Map value in Map value is null
       strDateMap.clear();
       strDateMap.put("testKey", null);
@@ -889,8 +889,8 @@ public class ExceptionUtilTest {
       strDateMapMap.put(nonnullStrDateMap, strDateMap);
       msg = validateCollection(
           new ColFieldOfMulLayerBasic.StringDateMapMap(strDateMapMap), true, false);
-      assertThat(msg).isEqualTo("Element with key [{a=2001-01-01}] > element with key [testKey] "
-          + "contained by 'string date map map' must not be null.");
+      assertThat(msg).isEqualTo("Element with key 'testKey' in element with key "
+          + "'{a=2001-01-01}' of 'string date map map' must not be null.");
 
       // element of array in array cannot be validated.
       assertThat(validator.validate(new ColFieldOfMulLayerBasic.BooleaArraynArray(
@@ -902,8 +902,8 @@ public class ExceptionUtilTest {
       Set<Map<String, @NotNull Integer>> setMap = Set.of(map);
       List<Set<Map<String, @NotNull Integer>>> listSetMap = List.of(setMap);
       msg = validateCollection(new ColFieldOfMulLayerBasic.ListSetMap(listSetMap), true, false);
-      assertThat(msg).isEqualTo("Element 1 > some element > element with key [testKey] "
-          + "contained by 'list set map' must not be null.");
+      assertThat(msg).isEqualTo("Element with key 'testKey' in some element in"
+          + " element 1 of 'list set map' must not be null.");
     }
 
     public static record StringListNotNull(@NotNull @Nullable List<@NotNull String> strList) {}
@@ -1045,16 +1045,16 @@ public class ExceptionUtilTest {
       assertThat(msg).isEqualTo("'target field'" + MSG);
       msg = validateCollection(new SingleList(targetList), true, true);
       assertThat(msg).isEqualTo(
-          "'target field' at element 2 contained by 'target list'" + MSG);
+          "'target field' in element 2 of 'target list'" + MSG);
       // The leaf collection field ("targetList[].field") is nested, so its class part now comes
       // from the path segment ("targetList"), bypassing TargetClsInkc's own @ItemNameKeyClass --
       // same resolution (and same text) as the plain SingleList case above.
       msg = validateCollection(new SingleListInkc(targetInkcList), true, true);
       assertThat(msg).isEqualTo(
-          "'target field' at element 2 contained by 'target list'" + MSG);
+          "'target field' in element 2 of 'target list'" + MSG);
       msg = validateCollection(new SingleListConRoot(targetList), true, true);
       assertThat(msg).isEqualTo(
-          "'ItemContainer considered field' at element 2 contained by 'target list'" + MSG);
+          "'ItemContainer considered field' in element 2 of 'target list'" + MSG);
       SingleListConChild.Child child =
           new SingleListConChild.Child(new SingleListConChild.GrandChild[]{
               new SingleListConChild.GrandChild(null)});
@@ -1062,8 +1062,8 @@ public class ExceptionUtilTest {
       // from the path segment ("grandChildListList"), not GrandChild's reflected class name;
       // Child's own customizedItems() registration of "field" (unqualified) never matches this
       // array-element path, so it falls through to this default resolution either way.
-      String expected = "'sample field in grandChild list list' at element 1 "
-          + "contained by 'grand child list list'" + MSG;
+      String expected = "'sample field in grandChild list list' in"
+          + " element 1 of 'grand child list list'" + MSG;
       msg = validateCollection(child, true, true);
       assertThat(msg).isEqualTo(expected);
 
@@ -1074,8 +1074,8 @@ public class ExceptionUtilTest {
       assertThat(msg).isEqualTo("must not be null");
       msg = validateCollection(mulListList, true, false);
       assertThat(msg).isEqualTo("'sample field in grandChild'" + MSG);
-      expected = "'sample field in grandChild' at 'child field' "
-          + "> element 1 contained by 'grand child field'" + MSG;
+      expected = "'sample field in grandChild' in element 1"
+          + " of 'grand child field' in 'child field'" + MSG;
       msg = validateCollection(mulListList, true, true);
       assertThat(msg).isEqualTo(expected);
       // The leaf collection field ("child.grandChildListList[].field") is nested, so its class
@@ -1084,15 +1084,15 @@ public class ExceptionUtilTest {
       // above.
       MulListInkc mulListListInkc = new MulListInkc(
           new MulListInkc.Child(new MulListInkc.GrandChild[]{new MulListInkc.GrandChild(null)}));
-      expected = "'sample field in grandChild' at 'child field' > element 1"
-          + " contained by 'grand child field'" + MSG;
+      expected = "'sample field in grandChild' in element 1 of 'grand"
+          + " child field' in 'child field'" + MSG;
       msg = validateCollection(mulListListInkc, true, true);
       assertThat(msg).isEqualTo(expected);
       MulListConRoot mulListListConRoot = new MulListConRoot(
           new MulListConRoot.Child(
               new MulListConRoot.GrandChild[]{new MulListConRoot.GrandChild(null)}));
-      expected = "'ItemContainer considered field' at 'child field' "
-          + "> element 1 contained by 'grand child list list'" + MSG;
+      expected = "'ItemContainer considered field' in element 1"
+          + " of 'grand child list list' in 'child field'" + MSG;
       msg = validateCollection(mulListListConRoot, true, true);
       assertThat(msg).isEqualTo(expected);
     }
@@ -1110,7 +1110,7 @@ public class ExceptionUtilTest {
       assertThat(validateCollection(new SingleSet(targetSet), true, false))
           .isEqualTo("'target field'" + MSG);
       assertThat(validateCollection(new SingleSet(targetSet), true, true))
-          .isEqualTo("'target field' at some element contained by 'target set'" + MSG);
+          .isEqualTo("'target field' in some element of 'target set'" + MSG);
     }
 
     @Test
@@ -1126,7 +1126,7 @@ public class ExceptionUtilTest {
           .isEqualTo("'target field'" + MSG);
       assertThat(validateCollection(new SingleMapValue(targetMapValue), true, true))
           .isEqualTo(
-              "'target field' at element with key [key1] contained by 'target map value'" + MSG);
+              "'target field' in element with key 'key1' of 'target map value'" + MSG);
     }
 
     @Test
@@ -1140,7 +1140,7 @@ public class ExceptionUtilTest {
       assertThat(validateCollection(new SingleArray(targetArray), true, false))
           .isEqualTo("'target field'" + MSG);
       assertThat(validateCollection(new SingleArray(targetArray), true, true))
-          .isEqualTo("'target field' at element 2 contained by 'target array'" + MSG);
+          .isEqualTo("'target field' in element 2 of 'target array'" + MSG);
     }
 
     @Test
@@ -1167,7 +1167,7 @@ public class ExceptionUtilTest {
 
       assertThat(validateCollection(obj, true, false)).isEqualTo("'zip code' must not be null.");
       assertThat(validateCollection(obj, true, true)).isEqualTo(
-          "'zip code' at element 2 contained by 'order list' > 'address' must not be null.");
+          "'zip code' in 'address' in element 2 of 'order list' must not be null.");
     }
 
     @Test
@@ -1177,8 +1177,8 @@ public class ExceptionUtilTest {
       map.put("key1", new TargetCls(null));
       MapInChild obj = new MapInChild(new MapInChild.Child(map));
 
-      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' at 'child field' "
-          + "> element with key [key1] contained by 'target map' must not be null.");
+      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' in element"
+          + " with key 'key1' of 'target map' in 'child field' must not be null.");
     }
 
     @Test
@@ -1189,8 +1189,8 @@ public class ExceptionUtilTest {
       obj.targetMapKey.put(new TargetCls(null), "v");
 
       assertThat(validateCollection(obj, true, false)).isEqualTo("'target field' must not be null.");
-      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' at some key element "
-          + "of key-value data contained by 'target map key' must not be null.");
+      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' in some"
+          + " key of 'target map key' must not be null.");
     }
 
     @Test
@@ -1199,8 +1199,8 @@ public class ExceptionUtilTest {
       MapOfList obj = new MapOfList();
       obj.targetMapList.put("key1", List.of(new TargetCls("a"), new TargetCls(null)));
 
-      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' at element with "
-          + "key [key1] > element 2 contained by 'target map list' must not be null.");
+      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' in element 2"
+          + " in element with key 'key1' of 'target map list' must not be null.");
     }
 
     @Test
@@ -1209,8 +1209,8 @@ public class ExceptionUtilTest {
       DotKeyInChild obj = new DotKeyInChild(new DotKeyInChild.Child());
       obj.child().targetMapValue.put("1.5", new TargetCls(null));
 
-      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' at 'child field' "
-          + "> element with key [1.5] contained by 'target map value' must not be null.");
+      assertThat(validateCollection(obj, true, true)).isEqualTo("'target field' in element"
+          + " with key '1.5' of 'target map value' in 'child field' must not be null.");
     }
 
     public static record NestedInElement(@Valid List<Order> orderList) {

@@ -37,7 +37,7 @@ articleForm.tags=タグ
 | `List<T>` の要素 | `order` | `{n}番目の要素`（1始まり） |
 | `Set<T>` の要素 | `any` | `複数の要素のいずれか` |
 | `Map<K, V>` のキー | `mapKey` | `キー項目のいずれか` |
-| `Map<K, V>` の値 | `mapValue` | `キーが[{key}]の要素` |
+| `Map<K, V>` の値 | `mapValue` | `キーが「{key}」の要素` |
 
 配列の場合（`@Valid` を付けた Bean の配列）は、`List<T>` と同じく `order` で表示されます。
 配列の要素そのものへの制約は検証されないため、項目名にも現れません（[collectionにおけるpropertyPath > 配列の場合](../item/collection-property-path.md#配列の場合) 参照）。
@@ -108,7 +108,7 @@ productForm.labels=ラベル
 キー `en` の値が `@NotNull` 違反の場合（propertyPath: `labels[en].<map value>`）:
 
 ```text
-「ラベル」のキーが[en]の要素にnullは許可されていません
+「ラベル」のキーが「en」の要素にnullは許可されていません
 ```
 
 ---
@@ -122,7 +122,7 @@ productForm.labels=ラベル
 | `order` | `{0}番目の要素` | List の n 番目（`{0}` = 1始まり） |
 | `any` | `複数の要素のいずれか` | Set の要素 |
 | `mapKey` | `キー項目のいずれか` | Map のキー |
-| `mapValue` | `キーが[{0}]の要素` | Map の値（`{0}` = キー値） |
+| `mapValue` | `キーが{0}の要素` | Map の値（`{0}` = キー値。値の括りの記号（`「」` など）で囲んで渡される） |
 | `collectionItemName` | `{0}の{1}` | フィールド名（`{0}`）と要素説明（`{1}`）の結合パターン |
 
 カスタマイズ例:

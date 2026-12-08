@@ -143,7 +143,7 @@ new Violations().validate(outerForm)
         .showsItemName(true)
         .showsItemNamePath(true))
     .throwIfAny();
-// → 'Full Name' at element 2 contained by 'Form List' is required
+// → 'Full Name' in element 2 of 'Form List' is required
 //    ↑ field item name  ↑ parent object (collection)
 ```
 
@@ -177,7 +177,7 @@ new Violations().validate(outerForm)
         .showsItemNamePath(true)
         .messagePrefix("In the uploaded Excel file, "))
     .throwIfAny();
-// → "In the uploaded Excel file, 'Full Name' at element 2 contained by 'Form List' is required"
+// → "In the uploaded Excel file, 'Full Name' in element 2 of 'Form List' is required"
 ```
 
 For details on each option of `MessageParameters`, see **violation > MessageParameters**.
