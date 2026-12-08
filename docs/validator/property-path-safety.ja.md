@@ -113,6 +113,10 @@ Gradle では `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-proc
   追加するだけでは動かないので、上のように明示的に指定してください。
 - `annotationProcessorPaths` を指定すると、classpath にあるプロセッサは使われなくなります。Lombok などを使っている場合は、
   それらも `annotationProcessorPaths` に並べてください。
+- `annotationProcessorPaths` は既定では `dependencyManagement` を見ないため、`ecuacion-lib-bom` をインポートしていても
+  `<version>` が必要です。`maven-compiler-plugin` 3.12.0 以降では、`<configuration>` に
+  `<annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>` を加えると省略でき、
+  バージョンは `ecuacion-lib-bom` から取られます。
 
 検査の内容:
 
