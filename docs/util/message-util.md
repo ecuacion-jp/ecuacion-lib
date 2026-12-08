@@ -15,7 +15,8 @@ String result = MessageUtil.getItemNames(locale, itemList, showsItemNamePath, ro
 ```
 
 Generates a display item name string from a list of `Item` instances.
-When there are multiple items, joins them with a separator and capitalizes the first letter.
+When there are multiple items, joins them with a separator.
+The first letter is not capitalized, since the item names may be placed in the middle of a sentence. `ExceptionUtil` capitalizes the first letter of a message only when the message starts with the item names.
 
 ### showsItemNamePath
 

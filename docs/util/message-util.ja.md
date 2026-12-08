@@ -15,7 +15,8 @@ String result = MessageUtil.getItemNames(locale, itemList, showsItemNamePath, ro
 ```
 
 `Item` のリストから、表示用の項目名文字列を生成します。
-複数項目がある場合はセパレーターで連結し、先頭を大文字化して返します。
+複数項目がある場合はセパレーターで連結して返します。
+項目名は文の途中に置かれることもあるため、先頭は大文字にしません。`ExceptionUtil` は、メッセージが項目名から始まる場合にだけ、メッセージの先頭を大文字にします。
 
 ### showsItemNamePath
 
