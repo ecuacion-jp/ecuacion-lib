@@ -115,6 +115,10 @@ With Gradle, add `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-p
   Adding it to `<dependency>` is not enough, so specify it explicitly as above.
 - When `annotationProcessorPaths` is specified, the processors on the classpath are not used.
   If you use Lombok or others, list them in `annotationProcessorPaths` too.
+- `annotationProcessorPaths` does not use `dependencyManagement` by default, so `<version>` is needed
+  even when you import `ecuacion-lib-bom`. With `maven-compiler-plugin` 3.12.0 or later, you can omit it
+  by adding `<annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>` to
+  `<configuration>`; the version is then taken from `ecuacion-lib-bom`.
 
 What is checked:
 
