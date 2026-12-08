@@ -659,6 +659,17 @@ public class ExceptionUtilTest {
      *     but SingleLayer test is executed just in case.
      */
     @Test
+    @DisplayName("List: the item name is capitalized only at the start of a message")
+    void itemNameCapitalizedOnlyAtStartOfMessage() {
+      // at the start of a message
+      assertThat(validateCollection(new StringList(List.of("1", "a")), true, false))
+          .startsWith("Element 2 of 'string list'");
+      // in the middle of a message
+      assertThat(validateCollection(new StringListItemNameInMiddle(List.of("1", "a")), true,
+          false)).isEqualTo("check element 2 of 'string list'");
+    }
+
+    @Test
     @DisplayName("List: item name path includes element index and containing field name")
     void list() {
       String msg = null;
@@ -909,6 +920,10 @@ public class ExceptionUtilTest {
     public static record StringListNotNull(@NotNull @Nullable List<@NotNull String> strList) {}
 
     public static record StringList(List<@Pattern(regexp = "[1-9]*") String> strList) {}
+
+    @ItemNameKeyClass("stringList")
+    public static record StringListItemNameInMiddle(
+        List<@Pattern(regexp = "[1-9]*", message = "check {0}") String> strList) {}
 
     @ItemNameKeyClass("itemNameKeyClass")
     public static record StringListInkc(List<@Pattern(regexp = "[1-9]*") String> strList) {}

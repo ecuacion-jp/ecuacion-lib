@@ -23,7 +23,6 @@ import java.util.Objects;
 import jp.ecuacion.lib.core.item.Item;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -42,6 +41,10 @@ public class MessageUtil {
 
   /**
    * Returns an array of item names considering prependSymbol, appendSymbol and separator.
+   *
+   * <p>The first letter is not capitalized, since the item names may be placed
+   *     in the middle of a sentence. {@link ExceptionUtil} capitalizes it
+   *     when a message starts with the item names.</p>
    */
   public static String getItemNames(@Nullable Locale locale, List<@NonNull Item> itemList,
       boolean showsItemNamePath, Object rootBean) {
@@ -62,9 +65,7 @@ public class MessageUtil {
       itemNameList.add(itemName);
     }
 
-    String rtn = StringUtil.getSeparatedValuesString(itemNameList, separator);
-
-    return StringUtils.capitalize(rtn);
+    return StringUtil.getSeparatedValuesString(itemNameList, separator);
   }
 
   private static String getItemName(@Nullable Locale locale, Item item, final String prependSymbol,

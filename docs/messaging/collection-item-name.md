@@ -49,7 +49,7 @@ Constraints on the elements of an array themselves are not validated, so they do
 
 ## Concrete Examples
 
-The output messages in the following examples are in English. The first letter of a message is capitalized.
+The output messages in the following examples are in English. When a message starts with the item name, its first letter is capitalized.
 
 ### Case of List&lt;String&gt; (element itself)
 

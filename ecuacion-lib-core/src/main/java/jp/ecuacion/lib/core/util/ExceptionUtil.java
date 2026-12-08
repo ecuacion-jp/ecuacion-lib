@@ -40,6 +40,7 @@ import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import jp.ecuacion.lib.core.violation.BusinessViolation;
 import jp.ecuacion.lib.core.violation.Violations;
 import jp.ecuacion.lib.core.violation.Violations.MessageParameters;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.messageinterpolation.ExpressionLanguageFeatureLevel;
 import org.hibernate.validator.messageinterpolation.HibernateMessageInterpolatorContext;
 import org.jspecify.annotations.NonNull;
@@ -499,8 +500,15 @@ public class ExceptionUtil {
       boolean isMessageDefined =
           showsItemName ? PropertiesFileUtil.hasValidationMessageWithItemName(messageKey)
               : PropertiesFileUtil.hasValidationMessage(locale, messageKey);
-      Supplier<String> itemNamesSupplier = () -> MessageUtil.getItemNames(locale,
-          bean.getItemList(), messageParameters.showsItemNamePath(), bean.getRootBean());
+      // The item names are kept to capitalize the message when it starts with them.
+      final String[] itemNames = new String[1];
+      Supplier<String> itemNamesSupplier = () -> {
+        if (itemNames[0] == null) {
+          itemNames[0] = MessageUtil.getItemNames(locale, bean.getItemList(),
+              messageParameters.showsItemNamePath(), bean.getRootBean());
+        }
+        return Objects.requireNonNull(itemNames[0]);
+      };
       if (isMessageDefined) {
         // {0} is replaced to itemName in it.
         message = PropertiesFileUtil.getValidationMessage(locale, messageKey, map, showsItemName,
@@ -519,6 +527,7 @@ public class ExceptionUtil {
         }
       }
 
+      message = capitalizeIfStartsWithItemNames(message, itemNames[0]);
       message = applyPrefixAndPostfix(message, locale, messageParameters);
 
     } catch (MissingResourceException ignored) {
@@ -645,6 +654,23 @@ public class ExceptionUtil {
         ? PropertiesFileUtil.getMessageWithItemName(locale, msgKey, namedArgs, msgArgs)
         : PropertiesFileUtil.getMessage(locale, msgKey, namedArgs, msgArgs);
 
+    message = capitalizeIfStartsWithItemNames(message, (String) namedArgs.get("item_name"));
     return applyPrefixAndPostfix(message, locale, messageParameters);
+  }
+
+  /**
+   * Capitalizes the first letter of the message when the message starts with the item names.
+   *
+   * <p>The item names are not capitalized by {@link MessageUtil#getItemNames}
+   *     since they may be placed in the middle of a sentence
+   *     (like {@code "Значение {0} ..."} in Russian),
+   *     and the message without item names keeps the case of its first letter
+   *     (like {@code "must not be null"}).</p>
+   */
+  private static String capitalizeIfStartsWithItemNames(String message,
+      @Nullable String itemNames) {
+    return itemNames != null && !itemNames.isEmpty() && message.startsWith(itemNames)
+        ? StringUtils.capitalize(message)
+        : message;
   }
 }
