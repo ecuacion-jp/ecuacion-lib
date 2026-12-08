@@ -75,16 +75,20 @@ addressRecord.zipCode=郵便番号
 
 ## 複数階層のネスト
 
-3階層以上ネストしている場合、パス内の区切りは
-`jp.ecuacion.lib.core.common.itemNamePath.separator` で指定します。
+3階層以上ネストしている場合、パス内の階層は、外側から順に
+`jp.ecuacion.lib.core.common.itemNamePath.join` でつなぎます。
+外側の階層を `{0}`、内側の階層を `{1}` として受け取るので、言語ごとに自然な順番で並べられます
+（英語は内側から、日本語は外側から）。
 
 | キー | デフォルト値（ja） | 説明 |
 | --- | --- | --- |
-| `...itemNamePath.string` | `{1}の{0}` | パス全体のフォーマット |
-| `...itemNamePath.separator` | `の中の、` | パス内の階層区切り |
+| `...itemNamePath.string` | `{1}の{0}` | 項目名（`{0}`）とパス（`{1}`）のフォーマット |
+| `...itemNamePath.join` | `{0}の中の、{1}` | パス内の外側の階層（`{0}`）と内側の階層（`{1}`）をつなぐフォーマット |
 
 例：`company.department.name` の場合（3階層）:
 
 ```text
 「会社」の中の、「部署」の「名前」にnullは許可されていません
 ```
+
+入れ子のコレクション（`List<List<T>>` など）の階層も、同じキーでつなぎます。
