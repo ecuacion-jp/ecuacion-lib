@@ -189,7 +189,7 @@ public class WhenValidatorsMultipleConditionsTest {
     @DisplayName("two conditions (en)")
     void twoConditionsEn() {
       assertThat(getMessage(new TwoConditionsBean(null, "OTHER", "a"), Locale.ENGLISH))
-          .isEqualTo("needs to be not empty when 'type' is 'OTHER' and 'status' is not empty");
+          .isEqualTo("must not be empty when 'type' is 'OTHER' and 'status' is not empty");
     }
 
     @Test
@@ -204,7 +204,7 @@ public class WhenValidatorsMultipleConditionsTest {
     @DisplayName("three conditions (en)")
     void threeConditionsEn() {
       assertThat(getMessage(new ThreeConditionsBean(null, "abc", null, true), Locale.ENGLISH))
-          .isEqualTo("needs to be not empty when 'type' does not match the pattern: ^[0-9]+$"
+          .isEqualTo("must not be empty when 'type' does not match the pattern \"^[0-9]+$\""
               + " and 'status' is empty and 'flag' is selected");
     }
 
@@ -222,7 +222,7 @@ public class WhenValidatorsMultipleConditionsTest {
         + "conditionPropertyPath")
     void singleElement() {
       assertThat(getMessage(new SingleElementBean(null, "OTHER"), Locale.ENGLISH))
-          .isEqualTo("needs to be not empty when 'type' is 'OTHER'");
+          .isEqualTo("must not be empty when 'type' is 'OTHER'");
       assumeJapaneseMessagesAvailable();
       assertThat(getMessage(new SingleElementBean(null, "OTHER"), Locale.JAPANESE))
           .isEqualTo("「種別」が「OTHER」の場合は空欄以外にしてください");
@@ -232,8 +232,8 @@ public class WhenValidatorsMultipleConditionsTest {
     @DisplayName("with oppositeWhenConditionNotSatisfied")
     void oppositeWhenConditionNotSatisfied() {
       assertThat(getMessage(new NotSatisfiedBean(null, "OTHER", "a"), Locale.ENGLISH))
-          .isEqualTo("needs to be not empty when 'type' is 'OTHER' and 'status' is not empty"
-              + ", and empty when otherwise");
+          .isEqualTo("must not be empty when 'type' is 'OTHER' and 'status' is not empty"
+              + ", and empty otherwise");
     }
 
     @Test
@@ -242,7 +242,7 @@ public class WhenValidatorsMultipleConditionsTest {
       assertThat(
           getMessage(new DisplayStringBean(null, "OTHER", "value.from.enum_names", "a", "a"),
               Locale.ENGLISH))
-          .isEqualTo("needs to be not empty when 'type' is 'some value' and 'status' is 'a'");
+          .isEqualTo("must not be empty when 'type' is 'some value' and 'status' is 'a'");
     }
   }
 

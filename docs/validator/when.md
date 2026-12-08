@@ -153,7 +153,7 @@ backtracking (e.g. nested quantifiers like `(a+)+`), which can make matching tak
 public class ApplicationForm { ... }
 ```
 
-The error message shows the values of `string` (`... needs to be one of 'BUSINESS', 'ENTERPRISE' when ...`).
+The error message shows the values of `string` (`... must be one of 'BUSINESS', 'ENTERPRISE' when ...`).
 When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
 [conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
 (useful when the values of `string` are codes whose labels are shown on the screen).
@@ -171,12 +171,12 @@ When `valueDisplayStringPropertyPath` is specified, the value of that field is s
 public class AccountSettingsForm { ... }
 ```
 
-The error message shows the value of `valuePropertyPath` (`... needs to be 'Admin' when ...`).
+The error message shows the value of `valuePropertyPath` (`... must be 'Admin' when ...`).
 When `valueDisplayStringPropertyPath` is specified, the value of that field is shown instead, in the same way as
 [conditionValueDisplayStringPropertyPath](#conditionvaluedisplaystringpropertypath--display-name-of-the-condition-value)
 (useful when the value is a code whose label is shown on the screen).
 When the field of `valuePropertyPath` is set to `hideValue()` (like a password), its item name is shown instead of its value
-(`... needs to be the same value as 'new password' when ...`; see [Item](../item/item.md)).
+(`... must be the same value as 'new password' when ...`; see [Item](../item/item.md)).
 
 ---
 
@@ -349,7 +349,7 @@ Default is `false`, and nothing is validated when the condition is not met.
     conditionValueBoolean = true,
     oppositeWhenConditionNotSatisfied = true
 )
-// → 'mail address' needs to be not empty when 'send mail' is selected, and empty when otherwise.
+// → 'mail address' must not be empty when 'send mail' is selected, and empty otherwise.
 ```
 
 ### conditions — Multiple Conditions (AND)
@@ -362,7 +362,7 @@ To specify two or more conditions, list `@Condition` annotations in `conditions`
 @NotEmptyWhen(propertyPath = "otherTypeDetail", conditions = {
     @Condition(propertyPath = "type", valueString = "OTHER"),
     @Condition(propertyPath = "status", valueState = ConditionValueState.NOT_EMPTY)})
-// → needs to be not empty when 'type' is 'OTHER' and 'status' is not empty
+// → must not be empty when 'type' is 'OTHER' and 'status' is not empty
 ```
 
 Each attribute of `@Condition` has the same meaning as the When annotation's attribute of the same
