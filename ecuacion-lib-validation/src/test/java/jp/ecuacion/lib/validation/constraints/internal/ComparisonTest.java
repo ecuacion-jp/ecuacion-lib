@@ -277,7 +277,7 @@ public class ComparisonTest {
     assertThat(ExceptionUtil.getMessageList(validator.validate(new ComparisonTestBean
         .TypeConversionFromStringBeans.DateUnconvertiblePropertyPath()), Locale.JAPANESE, true))
         .singleElement().asString()
-        .endsWith("はyyyy-MM-dd形式の日付にしてください（入力値：2026-13-99）");
+        .endsWith("はyyyy-MM-dd形式の日付にしてください。（入力値：2026-13-99）");
   }
 
   @Test

@@ -6,13 +6,13 @@
 itemNamePath なし:
 
 ```text
-「郵便番号」にnullは許可されていません
+「郵便番号」にnullは許可されていません。
 ```
 
 itemNamePath あり:
 
 ```text
-「住所」の「郵便番号」にnullは許可されていません
+「住所」の「郵便番号」にnullは許可されていません。
 ```
 
 itemNamePath を表示する設定（`showsItemNamePath`）方法の詳細は [MessageParameters > showsItemNamePath](../validation/message-parameters.md#showsitemnamepath--項目名パスの表示) を参照してください。
@@ -68,7 +68,7 @@ addressRecord.zipCode=郵便番号
 `address.zipCode` で `@NotNull` 違反が発生した場合:
 
 ```text
-「住所」の「郵便番号」にnullは許可されていません
+「住所」の「郵便番号」にnullは許可されていません。
 ```
 
 ---
@@ -88,7 +88,7 @@ addressRecord.zipCode=郵便番号
 例：`company.department.name` の場合（3階層）:
 
 ```text
-「会社」の中の、「部署」の「名前」にnullは許可されていません
+「会社」の中の、「部署」の「名前」にnullは許可されていません。
 ```
 
 入れ子のコレクション（`List<List<T>>` など）の階層も、同じキーでつなぎます。
