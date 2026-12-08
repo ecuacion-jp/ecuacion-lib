@@ -205,7 +205,7 @@ public class WhenValidatorsMultipleConditionsTest {
     void threeConditionsEn() {
       assertThat(getMessage(new ThreeConditionsBean(null, "abc", null, true), Locale.ENGLISH))
           .isEqualTo("needs to be not empty when 'type' does not match the pattern: ^[0-9]+$"
-              + " and 'status' is empty and 'flag' is ON");
+              + " and 'status' is empty and 'flag' is selected");
     }
 
     @Test

@@ -349,7 +349,7 @@ Default is `false`, and nothing is validated when the condition is not met.
     conditionValueBoolean = true,
     oppositeWhenConditionNotSatisfied = true
 )
-// → 'mail address' needs to be not empty when 'send mail' is ON, and empty when otherwise.
+// → 'mail address' needs to be not empty when 'send mail' is selected, and empty when otherwise.
 ```
 
 ### conditions — Multiple Conditions (AND)
