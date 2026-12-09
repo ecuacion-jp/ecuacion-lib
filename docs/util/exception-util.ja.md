@@ -93,6 +93,26 @@ List<String> messages = ExceptionUtil.getMessageList(constraintViolationSet, Loc
 
 ---
 
+## メッセージの順番
+
+`ConstraintViolation` の `Set` の順は決まっていません（Hibernate Validator は `HashSet` を返し、入力値やメッセージのロケールで順番が変わります）。
+そのため `getMessageList` は、`Set`（`ConstraintViolationException` の違反を含む）のメッセージを、違反が結び付く項目のフィールドの宣言順で返します。
+多くの場合、画面の項目の順と一致します。
+
+- プロパティパスを1段ずつ比べます。項目は、その段の値のクラスのフィールドの宣言順（親クラスのフィールドが先）、
+  List・配列の要素は添字順、Map の要素はキーの順です。子の bean の中のフィールドも順に並びます。
+- `@LessThan` のような class-level の validator の違反は、`propertyPath` で指定した項目の位置に並びます。
+  複数の項目に結び付く違反（`@AnyNotEmpty` など）は、そのうち最初の項目の位置です。
+- 項目に結び付かない違反は最後です。並べ替えで違反が落ちることはなく、同じ項目の違反は必ず連続します。
+
+`Violations` のメッセージは、追加された順に意味がある場合があるため、そのリストの順のまま返します。
+`Violations#validate(...)` と `addAll(Set)` は、`Set` の違反を上の順にして追加します（[Violation](../validation/violation.md) を参照）。
+`BusinessViolation` のメッセージは、`ConstraintViolation` のメッセージのあとに、追加された順で続きます。
+
+同じ順に自分で並べたい場合は、`ConstraintViolationUtil.sortByDeclarationOrder(...)` を使います。
+
+---
+
 ## showsItemNameAsDefault パラメータ
 
 一部のオーバーロードには `showsItemNameAsDefault` フラグがあります。

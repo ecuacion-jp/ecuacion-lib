@@ -19,13 +19,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.validation.constraints.AssertTrue;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.FalseWhen;
 import jp.ecuacion.lib.validation.constraints.NotEmptyWhen;
 import jp.ecuacion.lib.validation.constraints.NotNullWhen;
 import jp.ecuacion.lib.validation.constraints.NullWhen;
+import jp.ecuacion.lib.validation.constraints.TrueWhen;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,19 +57,27 @@ public class BusinessMessagesTest {
   static Stream<Arguments> beanAndExpectedMessages() {
     return Stream.of(
         Arguments.of(new NotNullWhenBean(),
-            "must be provided when 'notNullWhenBean.cond' is on, and left empty otherwise",
-            "「notNullWhenBean.cond」がオンの場合は入力、それ以外の場合は未入力にしてください"),
+            "must be provided when 'notNullWhenBean.cond' is selected, and left empty otherwise",
+            "「notNullWhenBean.cond」が選択されている場合は入力、それ以外の場合は未入力にしてください"),
         Arguments.of(new NullWhenBean(),
-            "must be left empty when 'nullWhenBean.cond' is on, and provided otherwise",
-            "「nullWhenBean.cond」がオンの場合は未入力に、それ以外の場合は入力してください"),
+            "must be left empty when 'nullWhenBean.cond' is selected, and provided otherwise",
+            "「nullWhenBean.cond」が選択されている場合は未入力に、それ以外の場合は入力してください"),
         Arguments.of(new NotEmptyWhenConditionNullBean(),
             "must be provided when 'notEmptyWhenConditionNullBean.cond' is not provided",
             "「notEmptyWhenConditionNullBean.cond」が未入力の場合は入力してください"),
         Arguments.of(new NotEmptyWhenMultipleConditionsBean(),
             "must be provided when 'notEmptyWhenMultipleConditionsBean.cond1' is blank"
-            + " and 'notEmptyWhenMultipleConditionsBean.cond2' is on",
+            + " and 'notEmptyWhenMultipleConditionsBean.cond2' is selected",
             "「notEmptyWhenMultipleConditionsBean.cond1」が空欄で、かつ"
-            + "「notEmptyWhenMultipleConditionsBean.cond2」がオンの場合は入力してください"));
+            + "「notEmptyWhenMultipleConditionsBean.cond2」が選択されている場合は入力してください"),
+        Arguments.of(new TrueWhenBean(),
+            "must be selected when 'trueWhenBean.cond' is selected, and not selected otherwise",
+            "「trueWhenBean.cond」が選択されている場合は選択し、それ以外の場合は選択しないようにしてください"),
+        Arguments.of(new FalseWhenBean(),
+            "must not be selected when 'falseWhenBean.cond' is not selected, and selected otherwise",
+            "「falseWhenBean.cond」が選択されていない場合は選択しないようにし、"
+            + "それ以外の場合は選択するようにしてください"),
+        Arguments.of(new AssertTrueBean(), "must be selected", "選択してください"));
   }
 
   @NotNullWhen(propertyPath = "field", conditionPropertyPath = "cond",
@@ -101,5 +112,27 @@ public class BusinessMessagesTest {
     private String field = "";
     private String cond1 = "";
     private boolean cond2 = true;
+  }
+
+  @TrueWhen(propertyPath = "field", conditionPropertyPath = "cond",
+      conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class TrueWhenBean {
+    private boolean field = false;
+    private boolean cond = true;
+  }
+
+  @FalseWhen(propertyPath = "field", conditionPropertyPath = "cond",
+      conditionValueBoolean = false, oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class FalseWhenBean {
+    private boolean field = true;
+    private boolean cond = false;
+  }
+
+  @SuppressWarnings("unused")
+  private static class AssertTrueBean {
+    @AssertTrue
+    private boolean field = false;
   }
 }

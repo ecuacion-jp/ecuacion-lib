@@ -14,8 +14,14 @@ must not be null
 With item name:
 
 ```text
-'name' must not be null
+'name' must not be null.
 ```
+
+A message with item names is a sentence with the item name as its subject, so it ends with the period
+of the language (`。` in Japanese and Chinese, `।` in Hindi and Bengali; none in Thai, which does not use one).
+When the input value is shown, the period comes before it (like `... characters long. (input: abc)`).
+A message without item names ends without a period, as the messages of Hibernate Validator do.
+This applies to `ecuacion-lib-validation-business-messages` as well.
 
 For details on how to set up messages with item names (`showsItemName`), see [MessageParameters > showsItemName](../validation/message-parameters.md#showsitemname--switching-between-messages-withwithout-item-names).
 
@@ -32,7 +38,7 @@ Key in item_names.properties
   ↓  retrieves value
 Display name (e.g., Full Name)
   ↓  substituted into ValidationMessagesWithItemNames.properties
-Error message (e.g., 'Full Name' must not be null)
+Error message (e.g., 'Full Name' must not be null.)
 ```
 
 For the message text used in the last step (`ValidationMessagesWithItemNames.properties`), when it is used,

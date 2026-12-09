@@ -86,23 +86,23 @@ public class ValidateWhenValidatorMessageTest {
   static Stream<Arguments> validatorBeanAndExpectedMessage() {
     return Stream.of(
         Arguments.of(new EmptyWhenTest(),
-            "must be empty when 'condition field' is selected"),
+            "must be empty when 'condition field' is true"),
         Arguments.of(new NotEmptyWhenTest(),
-            "must not be empty when 'condition field' is selected"),
+            "must not be empty when 'condition field' is true"),
         Arguments.of(new TrueWhenTest(),
-            "must be true when 'condition field' is selected"),
+            "must be true when 'condition field' is true"),
         Arguments.of(new FalseWhenTest(),
-            "must be false when 'condition field' is selected"),
+            "must be false when 'condition field' is true"),
         Arguments.of(new StringWhenTest(),
-            "must be 'expected' when 'condition field' is selected"),
+            "must be 'expected' when 'condition field' is true"),
         Arguments.of(new NotStringWhenTest(),
-            "must be other than 'forbidden' when 'condition field' is selected"),
+            "must be other than 'forbidden' when 'condition field' is true"),
         Arguments.of(new PatternWhenTest(),
-            "must match the pattern \"\\d+\" when 'condition field' is selected"),
+            "must match the pattern \"\\d+\" when 'condition field' is true"),
         Arguments.of(new NotPatternWhenTest(),
-            "must not match the pattern \"\\d+\" when 'condition field' is selected"),
+            "must not match the pattern \"\\d+\" when 'condition field' is true"),
         Arguments.of(new ValueOfPropertyPathWhenTest(),
-            "must be 'xyz' when 'condition field' is selected")
+            "must be 'xyz' when 'condition field' is true")
     );
   }
 
@@ -118,7 +118,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   static Stream<@NonNull Arguments> patternDescriptionAndExpectedMessage() {
-    String postfix = " when 'condition field' is selected";
+    String postfix = " when 'condition field' is true";
     return Stream.of(
         // description is empty: the regexp itself is shown
         Arguments.of(new PatternWhenTest(), "must match the pattern \"\\d+\"" + postfix),
@@ -140,18 +140,18 @@ public class ValidateWhenValidatorMessageTest {
     assertThat(ExceptionUtil
         .getMessageList(validator.validate(new PatternWhenWithDescTest()), Locale.ENGLISH, true)
         .get(0)).isEqualTo("'field' must match the pattern \"digits only\""
-            + " when 'condition field' is selected.");
+            + " when 'condition field' is true.");
   }
 
   @Test
   @DisplayName("braces in the regexp are displayed as they are")
   void bracesInRegexpTest() {
     assertThat(getMessage(new PatternWhenWithBracesTest()))
-        .isEqualTo("must match the pattern \"\\d{3}\" when 'condition field' is selected");
+        .isEqualTo("must match the pattern \"\\d{3}\" when 'condition field' is true");
     assertThat(ExceptionUtil
         .getMessageList(validator.validate(new PatternWhenWithBracesTest()), Locale.ENGLISH, true)
         .get(0)).isEqualTo("'field' must match the pattern \"\\d{3}\""
-            + " when 'condition field' is selected.");
+            + " when 'condition field' is true.");
   }
 
   @ParameterizedTest(name = "{0}")
@@ -200,14 +200,14 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new EmptyNotEqualToBean(null, "a"), p2 + "is not empty"),
         Arguments.of(new NotEmptyNotEqualToBean(null, null), p2 + "is empty"),
         // TRUE / FALSE with EQUAL_TO / NOT_EQUAL_TO
-        Arguments.of(new TrueEqualToBean(null, true), p2 + "is selected"),
-        Arguments.of(new TrueNotEqualToBean(null, false), p2 + "is not selected"),
-        Arguments.of(new FalseEqualToBean(null, false), p2 + "is not selected"),
-        Arguments.of(new FalseNotEqualToBean(null, true), p2 + "is selected"),
+        Arguments.of(new TrueEqualToBean(null, true), p2 + "is true"),
+        Arguments.of(new TrueNotEqualToBean(null, false), p2 + "is not true"),
+        Arguments.of(new FalseEqualToBean(null, false), p2 + "is false"),
+        Arguments.of(new FalseNotEqualToBean(null, true), p2 + "is not false"),
         // conditionValue inferred from conditionValueBoolean / conditionValueState: the
         // message parameter creator must resolve the same way ValidateWhenValidator does,
         // since ConstraintViolation attributes carry the raw (unresolved) annotation value.
-        Arguments.of(new InferredTrueBean(null, true), p2 + "is selected"),
+        Arguments.of(new InferredTrueBean(null, true), p2 + "is true"),
         Arguments.of(new InferredStateEmptyBean(null, null), p2 + "is empty"),
         // STRING, EQUAL_TO: no displayString
         Arguments.of(new StringEqualToSinBean(null, "test"), p2 + "is 'test'"),
@@ -347,7 +347,7 @@ public class ValidateWhenValidatorMessageTest {
   public void conditionPropertyPathItemNameUsesFieldName() {
     String msg = ExceptionUtil
         .getMessageList(validator.validate(new WhenOuter()), Locale.ENGLISH).get(0);
-    assertThat(msg).isEqualTo("must not be empty when 'condition field of inner' is selected");
+    assertThat(msg).isEqualTo("must not be empty when 'condition field of inner' is true");
   }
 
   @Test
@@ -357,7 +357,7 @@ public class ValidateWhenValidatorMessageTest {
     String msg = ExceptionUtil
         .getMessageList(validator.validate(new WhenOuterWithAnnotatedField()), Locale.ENGLISH)
         .get(0);
-    assertThat(msg).isEqualTo("must not be empty when 'condition field' is selected");
+    assertThat(msg).isEqualTo("must not be empty when 'condition field' is true");
   }
 
   @ItemNameKeyClass("whenOuterBean")
@@ -509,7 +509,7 @@ public class ValidateWhenValidatorMessageTest {
   }
 
   static Stream<@NonNull Arguments> valueDescriptionAndExpectedMessage() {
-    String postfix = " when 'condition field' is selected";
+    String postfix = " when 'condition field' is true";
     return Stream.of(
         // the value itself
         Arguments.of(new ValueOfPropertyPathWhenTest(), "must be 'xyz'" + postfix),
@@ -526,7 +526,7 @@ public class ValidateWhenValidatorMessageTest {
             "must be a different value from 'other field'" + postfix),
         // oppositeWhenConditionNotSatisfied
         Arguments.of(new ValueOfOppositeTest(),
-            "must be 'abc' when 'condition field' is selected"
+            "must be 'abc' when 'condition field' is true"
                 + ", and a different value otherwise"),
         // the values of string of @StringWhen / @NotStringWhen
         Arguments.of(new StringWhenMultipleTest(),
@@ -538,7 +538,7 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new StringWhenOneDisplayStringTest(),
             "must be 'some value'" + postfix),
         Arguments.of(new StringWhenOppositeTest(),
-            "must be 'A' when 'condition field' is selected"
+            "must be 'A' when 'condition field' is true"
                 + ", and a different value otherwise"));
   }
 

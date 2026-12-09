@@ -74,6 +74,6 @@ public class MethodValidationMessageTest {
         ExceptionUtil.getMessageList(cvs, Locale.ENGLISH, true).stream().sorted().toList();
     assertThat(messages).containsExactly(
         "'check-in date' must be less than the value of 'check-out date'.",
-        "'company name' must not be empty when 'corporate booking' is selected.");
+        "'company name' must not be empty when 'corporate booking' is true.");
   }
 }

@@ -131,7 +131,7 @@ class OuterForm {
 new Violations().validate(outerForm)
     .withMessageParameters(p -> p.showsItemName(true))
     .throwIfAny();
-// → 「名前」は入力必須です
+// → 「名前」は入力必須です。
 
 // showsItemNamePath=true
 new Violations().validate(outerForm)
@@ -139,7 +139,7 @@ new Violations().validate(outerForm)
         .showsItemName(true)
         .showsItemNamePath(true))
     .throwIfAny();
-// → 「フォームリスト」の2番目の要素の「名前」は入力必須です
+// → 「フォームリスト」の2番目の要素の「名前」は入力必須です。
 //    ↑ 親オブジェクト（コレクション）      ↑ フィールドの項目名
 ```
 

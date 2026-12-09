@@ -135,7 +135,7 @@ class OuterForm {
 new Violations().validate(outerForm)
     .withMessageParameters(p -> p.showsItemName(true))
     .throwIfAny();
-// → 'Full Name' is required
+// → 'Full Name' is required.
 
 // showsItemNamePath=true
 new Violations().validate(outerForm)
@@ -143,7 +143,7 @@ new Violations().validate(outerForm)
         .showsItemName(true)
         .showsItemNamePath(true))
     .throwIfAny();
-// → 'Full Name' in element 2 of 'Form List' is required
+// → 'Full Name' in element 2 of 'Form List' is required.
 //    ↑ field item name  ↑ parent object (collection)
 ```
 

@@ -6,13 +6,13 @@ to the item name when an error occurs in a nested object.
 Without itemNamePath:
 
 ```text
-'zipCode' must not be null
+'zipCode' must not be null.
 ```
 
 With itemNamePath:
 
 ```text
-'zipCode' in 'Address' must not be null
+'zipCode' in 'Address' must not be null.
 ```
 
 For details on how to set up the display of itemNamePath (`showsItemNamePath`), see [MessageParameters > showsItemNamePath](../validation/message-parameters.md#showsitemnamepath--displaying-the-item-name-path).
@@ -68,7 +68,7 @@ addressRecord.zipCode=Zip Code
 When a `@NotNull` violation occurs at `address.zipCode`:
 
 ```text
-'Zip Code' in 'Address' must not be null
+'Zip Code' in 'Address' must not be null.
 ```
 
 ---
@@ -88,7 +88,7 @@ in its natural order (from the innermost one in English, from the outermost one 
 Example: For `company.department.name` (3 levels):
 
 ```text
-'Name' in 'Department' in 'Company' must not be null
+'Name' in 'Department' in 'Company' must not be null.
 ```
 
 The levels of nested collections (like `List<List<T>>`) are joined with the same key

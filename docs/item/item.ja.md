@@ -36,19 +36,19 @@ new Item("password").hideValue()
 例えば、以下のようなメッセージ定義がある場合、
 
 ```properties
-jakarta.validation.constraints.Size.message.base = {0}は{min}から{max}の間のサイズにしてください（入力値：{invalidValue}）
+jakarta.validation.constraints.Size.message.base = {0}は{min}から{max}の間のサイズにしてください。（入力値：{invalidValue}）
 ```
 
 `hideValue()` を指定しない場合、実際の入力値がそのままメッセージに出力されます。
 
 ```
-passwordは8から20の間のサイズにしてください（入力値：abc）
+passwordは8から20の間のサイズにしてください。（入力値：abc）
 ```
 
 `hideValue()` を指定した場合、`{invalidValue}` の部分が非表示を表す文言に置き換わります。
 
 ```
-passwordは8から20の間のサイズにしてください（入力値：（非表示））
+passwordは8から20の間のサイズにしてください。（入力値：（非表示））
 ```
 
 デフォルトは値を表示する設定（`showsValue = true`）です。
@@ -57,7 +57,7 @@ passwordは8から20の間のサイズにしてください（入力値：（非
 `valuePropertyPath` や、条件付きバリデータの `conditionValuePropertyPath` に指定されたときは、値の代わりに項目名が表示されます。
 
 ```
-「確認用パスワード」は、「パスワードを変更」がONの場合は「パスワード」と同じ値にしてください
+「確認用パスワード」は、「パスワードを変更」がtrueの場合は「パスワード」と同じ値にしてください。
 ```
 
 ### itemNameKey()

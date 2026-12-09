@@ -72,6 +72,11 @@ public class MessagePropertiesFilesTest {
   private static final Pattern EL_EXPRESSION = Pattern.compile("\\$\\{[^}]*}");
   private static final Pattern PLACEHOLDER = Pattern.compile("\\{[A-Za-z0-9_.]+}");
   private static final Pattern SYMBOL_KEY = Pattern.compile("\\.(prepend|append)Symbol(\\.|$)");
+  private static final Pattern MESSAGE_KEY = Pattern.compile("\\.message(\\.(base|default))?$");
+  /** The input value in parentheses at the end of a message, like {@code (input: {invalidValue})}. */
+  private static final Pattern INPUT_VALUE =
+      Pattern.compile("\\s*[(（][^()（）]*\\{invalidValue}[^()（）]*[)）]$");
+  private static final Pattern PERIOD = Pattern.compile("[.。।]$");
 
   /** base name -> (locale -> properties). The default file has the locale {@code ""}. */
   private static final Map<String, Map<String, Properties>> BUNDLES = new TreeMap<>();
@@ -221,6 +226,40 @@ public class MessagePropertiesFilesTest {
     }
 
     assertThat(errors).as("messages with ASCII apostrophes").isEmpty();
+  }
+
+  @Test
+  @DisplayName("messages with item names end with a period, and messages without do not")
+  void periods() {
+    // Messages with item names are sentences with the item name as the subject, so they end
+    // with the period of the language (before the input value in parentheses, if any).
+    // Messages without item names end without a period, as those of Hibernate Validator do.
+    // Thai does not use a period at the end of a sentence.
+    List<String> errors = new ArrayList<>();
+    for (Map.Entry<String, Map<String, Properties>> bundle : BUNDLES.entrySet()) {
+      boolean withItemNames = bundle.getKey().startsWith("ValidationMessagesWithItemNames_");
+      if (!withItemNames && !bundle.getKey().startsWith("ValidationMessages_")) {
+        continue;
+      }
+
+      for (Map.Entry<String, Properties> entry : bundle.getValue().entrySet()) {
+        for (String key : entry.getValue().stringPropertyNames()) {
+          if (!MESSAGE_KEY.matcher(key).find()) {
+            continue;
+          }
+          String value = INPUT_VALUE.matcher(
+              Objects.requireNonNull(entry.getValue().getProperty(key)).strip()).replaceFirst("");
+          boolean endsWithPeriod = PERIOD.matcher(value).find();
+          boolean expected = withItemNames && !entry.getKey().equals("th");
+          if (endsWithPeriod != expected) {
+            errors.add(bundle.getKey() + (entry.getKey().isEmpty() ? "" : "_" + entry.getKey())
+                + ": " + key);
+          }
+        }
+      }
+    }
+
+    assertThat(errors).as("messages with a wrong period").isEmpty();
   }
 
   /**

@@ -342,7 +342,7 @@ public class AccountSettingsForm { ... }
     conditionValueBoolean = true,
     oppositeWhenConditionNotSatisfied = true
 )
-// → 「メールアドレス」は、「メール送信」が選択された場合は空欄以外、それ以外の値の場合は空欄にしてください
+// → 「メールアドレス」は、「メール送信」がtrueの場合は空欄以外、それ以外の値の場合は空欄にしてください。
 ```
 
 ### conditions — 複数条件（AND）
