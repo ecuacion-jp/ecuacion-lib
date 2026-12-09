@@ -17,16 +17,29 @@ package jp.ecuacion.lib.validation.processor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.net.URI;
+import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.Processor;
+import javax.annotation.processing.RoundEnvironment;
+import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.lang.model.SourceVersion;
+import javax.lang.model.element.TypeElement;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,8 +60,25 @@ class PropertyPathProcessorTest {
       import jp.ecuacion.lib.validation.constraints.enums.*;
       """;
 
+  /** Returns a new temporary directory for the sources created by processors. */
+  private static String generatedSourceDir() {
+    try {
+      return Files.createTempDirectory("processor-test").toString();
+    } catch (IOException ex) {
+      throw new UncheckedIOException(ex);
+    }
+  }
+
   /** Compiles the source of the class {@code sample.Sample} with the processor. */
   private static Result compile(String body) {
+    return compile(body, List.of());
+  }
+
+  /**
+   * Compiles the source of the class {@code sample.Sample} with the processor
+   *     and other processors.
+   */
+  private static Result compile(String body, List<Processor> otherProcessors) {
     JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
     JavaFileObject source = new SimpleJavaFileObject(
@@ -60,11 +90,13 @@ class PropertyPathProcessorTest {
     };
 
     JavaCompiler.CompilationTask task = compiler.getTask(null, null, diagnostics,
-        List.of("-proc:only", "-classpath",
+        List.of("-proc:only", "-s", generatedSourceDir(), "-classpath",
             Objects.requireNonNull(System.getProperty("java.class.path"))),
         null,
         List.of(source));
-    task.setProcessors(List.of(new PropertyPathProcessor()));
+    List<Processor> processors = new ArrayList<>(otherProcessors);
+    processors.add(new PropertyPathProcessor());
+    task.setProcessors(processors);
     task.call();
 
     List<Diagnostic<? extends JavaFileObject>> list = diagnostics.getDiagnostics().stream()
@@ -248,6 +280,76 @@ class PropertyPathProcessorTest {
 
       assertThat(result.errors()).isEmpty();
       assertThat(result.warnings()).hasSize(1);
+    }
+  }
+
+  /**
+   * Creates the class {@code sample.Names} with constants of field names in the first round,
+   *     like Lombok's {@code @FieldNameConstants} or a JPA static metamodel.
+   */
+  @SupportedAnnotationTypes("*")
+  private static class NamesGenerator extends AbstractProcessor {
+
+    private boolean isGenerated;
+
+    @Override
+    public SourceVersion getSupportedSourceVersion() {
+      return SourceVersion.latestSupported();
+    }
+
+    @Override
+    public boolean process(@Nullable Set<? extends TypeElement> annotations,
+        @Nullable RoundEnvironment roundEnv) {
+      if (isGenerated) {
+        return false;
+      }
+
+      isGenerated = true;
+      try (Writer writer = processingEnv.getFiler().createSourceFile("sample.Names").openWriter()) {
+        writer.write("""
+            package sample;
+            public class Names {
+              public static final String A = "a";
+              public static final String DEPT = "dept";
+              public static final String NAME = "name";
+              public static final String TYPO = "typo";
+            }
+            """);
+      } catch (IOException ex) {
+        throw new UncheckedIOException(ex);
+      }
+
+      return false;
+    }
+  }
+
+  @Nested
+  @DisplayName("constants of a class created by another processor")
+  class GeneratedConstants {
+
+    @Test
+    @DisplayName("valid property paths: no errors")
+    void valid() {
+      Result result = compile("""
+          class Dept { String name; }
+          @AnyNotNull(propertyPath = {Names.A, Names.DEPT + "." + Names.NAME})
+          class Sample { String a; Dept dept; }
+          """, List.of(new NamesGenerator()));
+
+      assertThat(result.errors()).isEmpty();
+      assertThat(result.warnings()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("property path not found: one error with the resolved value")
+    void notFound() {
+      Result result = compile("""
+          @AnyNotNull(propertyPath = {Names.A, Names.TYPO})
+          class Sample { String a; }
+          """, List.of(new NamesGenerator()));
+
+      assertThat(result.errors()).hasSize(1);
+      assertThat(result.errors().get(0)).contains("\"typo\"");
     }
   }
 
