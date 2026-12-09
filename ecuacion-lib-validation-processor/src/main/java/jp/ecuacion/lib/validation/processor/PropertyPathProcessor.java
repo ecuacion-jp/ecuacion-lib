@@ -16,6 +16,7 @@
 package jp.ecuacion.lib.validation.processor;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -74,6 +75,9 @@ public class PropertyPathProcessor extends AbstractProcessor {
   static final String PROPERTY_PATH_ATTRIBUTE =
       "jp.ecuacion.lib.core.annotation.PropertyPathAttribute";
 
+  /** Are the names of the root classes of all the rounds, checked in the last round. */
+  private final Set<String> rootTypeNames = new LinkedHashSet<>();
+
   /**
    * Constructs a new instance.
    */
@@ -93,6 +97,11 @@ public class PropertyPathProcessor extends AbstractProcessor {
   /**
    * Checks the property paths of the annotations in the root elements.
    *
+   * <p>The root classes are only recorded in each round, and checked in the last round.
+   *     A property path may be a constant of a class which another processor creates
+   *     (like the {@code Fields} class of Lombok's {@code @FieldNameConstants},
+   *     or a JPA static metamodel), which cannot be resolved until the class is created.</p>
+   *
    * <p>The parameters are {@code @Nullable} to override the unannotated method
    *     without Eclipse null analysis errors. They are never {@code null} at runtime.</p>
    *
@@ -109,7 +118,18 @@ public class PropertyPathProcessor extends AbstractProcessor {
     }
 
     for (Element root : roundEnv.getRootElements()) {
-      scan(root);
+      if (root instanceof TypeElement typeElement) {
+        rootTypeNames.add(typeElement.getQualifiedName().toString());
+      }
+    }
+
+    if (roundEnv.processingOver()) {
+      for (String name : rootTypeNames) {
+        TypeElement typeElement = processingEnv.getElementUtils().getTypeElement(name);
+        if (typeElement != null) {
+          scan(typeElement);
+        }
+      }
     }
 
     return false;
