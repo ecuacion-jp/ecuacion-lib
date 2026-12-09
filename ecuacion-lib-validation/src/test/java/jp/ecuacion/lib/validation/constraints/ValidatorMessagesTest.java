@@ -64,7 +64,7 @@ public class ValidatorMessagesTest {
   }
 
   static Stream<@NonNull Arguments> validatorsAndMessages() {
-    final String when = " when 'condition' is selected.";
+    final String when = " when 'condition' is true.";
     return Stream.of(
         // single field
         Arguments.of("@SizeString", new SizeStringBean("a"),

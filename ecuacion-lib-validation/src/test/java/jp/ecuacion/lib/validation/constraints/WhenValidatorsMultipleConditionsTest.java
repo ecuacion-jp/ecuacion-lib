@@ -205,7 +205,7 @@ public class WhenValidatorsMultipleConditionsTest {
     void threeConditionsEn() {
       assertThat(getMessage(new ThreeConditionsBean(null, "abc", null, true), Locale.ENGLISH))
           .isEqualTo("must not be empty when 'type' does not match the pattern \"^[0-9]+$\""
-              + " and 'status' is empty and 'flag' is selected");
+              + " and 'status' is empty and 'flag' is true");
     }
 
     @Test
@@ -214,7 +214,7 @@ public class WhenValidatorsMultipleConditionsTest {
       assumeJapaneseMessagesAvailable();
       assertThat(getMessage(new ThreeConditionsBean(null, "abc", null, true), Locale.JAPANESE))
           .isEqualTo("「種別」が「^[0-9]+$」に合致せず、かつ「ステータス」が空欄で、"
-              + "かつ「フラグ」が選択された場合は空欄以外にしてください");
+              + "かつ「フラグ」がtrueの場合は空欄以外にしてください");
     }
 
     @Test
