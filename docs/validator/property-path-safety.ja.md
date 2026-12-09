@@ -121,8 +121,9 @@ Maven では、`maven-compiler-plugin` の `annotationProcessorPaths` に追加�
 
 Gradle では `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-processor:x.x.x"` を追加します。
 
-- JDK 23 以降、javac は classpath にあるアノテーションプロセッサを既定では動かしません。依存（`<dependency>`）に
-  追加するだけでは動かないので、上のように明示的に指定してください。
+- 依存（`<dependency>`）への追加は不要です。プロセッサはコンパイル時にだけ使い、アプリの実行時には使いません。
+- 依存に追加する形では、JDK 23 以降は動きません。JDK 23 から、javac は classpath にあるアノテーションプロセッサを
+  既定では動かさなくなったためです。JDK のバージョンに関係なく確実に動かすために、上のように `annotationProcessorPaths` に指定してください。
 - `annotationProcessorPaths` を指定すると、classpath にあるプロセッサは使われなくなります。Lombok などを使っている場合は、
   それらも `annotationProcessorPaths` に並べてください。
 - `annotationProcessorPaths` は既定では `dependencyManagement` を見ないため、`ecuacion-lib-bom` をインポートしていても

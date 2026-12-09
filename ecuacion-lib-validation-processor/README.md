@@ -30,9 +30,9 @@ None. It recognizes `@PropertyPathAttribute` by its name.
 
 ## Installation
 
-Add it to `annotationProcessorPaths` of `maven-compiler-plugin`.
-(Since JDK 23, javac does not run annotation processors on the classpath by default,
-so adding it to `<dependency>` is not enough.)
+Add it to `annotationProcessorPaths` of `maven-compiler-plugin`. It is not needed in `<dependency>`,
+since it is used only at compile time. (Added to `<dependency>` instead, it does not run on JDK 23 or
+later, since javac no longer runs annotation processors on the classpath by default.)
 
 ```xml
 <plugin>

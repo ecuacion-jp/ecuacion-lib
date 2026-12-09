@@ -124,8 +124,11 @@ With Maven, add it to `annotationProcessorPaths` of `maven-compiler-plugin`.
 
 With Gradle, add `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-processor:x.x.x"`.
 
-- Since JDK 23, javac does not run annotation processors on the classpath by default.
-  Adding it to `<dependency>` is not enough, so specify it explicitly as above.
+- It is not needed in `<dependency>`: the processor is used only at compile time, not at runtime of
+  the application.
+- Added to `<dependency>` instead, it does not run on JDK 23 or later, since javac no longer runs
+  annotation processors on the classpath by default. Specify it in `annotationProcessorPaths` as above
+  so that it runs on any JDK.
 - When `annotationProcessorPaths` is specified, the processors on the classpath are not used.
   If you use Lombok or others, list them in `annotationProcessorPaths` too.
 - `annotationProcessorPaths` does not use `dependencyManagement` by default, so `<version>` is needed
