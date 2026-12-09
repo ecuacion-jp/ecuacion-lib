@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import jp.ecuacion.lib.core.exception.ViolationException;
 import jp.ecuacion.lib.core.exception.ViolationWarningException;
+import jp.ecuacion.lib.core.util.ConstraintViolationUtil;
 import jp.ecuacion.lib.core.util.PropertiesFileUtil.Arg;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -125,11 +126,17 @@ public class Violations {
   /**
    * Adds a set of {@link ConstraintViolation}s.
    *
+   * <p>The order of a {@code Set} is not decided, so the violations are added
+   *     in the order of the declarations of the fields they are linked to
+   *     (see {@link ConstraintViolationUtil#sortByDeclarationOrder(java.util.Collection)}),
+   *     after the violations already added.
+   *     The same applies to {@link #validate(Object)}.</p>
+   *
    * @param violations set of constraint violations to add
    * @return this instance for method chaining
    */
   public Violations addAll(Set<? extends ConstraintViolation<?>> violations) {
-    constraintViolations.addAll(violations);
+    constraintViolations.addAll(ConstraintViolationUtil.sortByDeclarationOrder(violations));
     return this;
   }
 

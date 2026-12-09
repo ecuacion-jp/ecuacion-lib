@@ -85,6 +85,10 @@ violations.validate(form, UpdateGroup.class);
 
 検証済みの `Set<ConstraintViolation>` は `addAll(...)`、1件の `ConstraintViolation` は `add(...)` で追加します。
 
+`Violations` は、違反を追加された順に保持します。`Set` の順は決まっていない（Hibernate Validator は `HashSet` を返し、
+入力値やロケールで順番が変わる）ため、`validate(...)` と `addAll(Set)` は、その中の違反を、結び付く項目のフィールドの宣言順にして追加します
+（[ExceptionUtil](../util/exception-util.md) の「メッセージの順番」を参照）。`add(...)` で1件ずつ追加した違反は、追加した順のままです。
+
 ### 別の Violations の取り込み
 
 `addAll(Violations)` は、別の `Violations` に追加されたすべての違反（`ConstraintViolation` と `BusinessViolation` の両方）を取り込みます。
