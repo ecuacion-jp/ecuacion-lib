@@ -16,7 +16,17 @@
 package jp.ecuacion.lib.core.util;
 
 import jakarta.validation.ConstraintViolation;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import jp.ecuacion.lib.core.jakartavalidation.internal.BeanRootedConstraintViolation;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides utility methods for {@link ConstraintViolation}.
@@ -60,5 +70,109 @@ public final class ConstraintViolationUtil {
    */
   public static ConstraintViolation<?> toBeanViolation(ConstraintViolation<?> cv) {
     return BeanRootedConstraintViolation.of(cv);
+  }
+
+  /**
+   * Returns the violations sorted in the order of the declarations of the fields
+   *     they are linked to.
+   *
+   * <p>Jakarta Validation returns violations in a {@code Set} whose order is not decided
+   *     (Hibernate Validator uses a {@code HashSet}), so the order may change with the input
+   *     values or the locale of the messages. This method sorts them so that they follow
+   *     the order of the fields on the screen in most cases.
+   *     {@link ExceptionUtil} sorts violations by this method before building messages,
+   *     so you don't need to call it before passing violations to {@link ExceptionUtil}.</p>
+   *
+   * <ul>
+   * <li>The fields a violation is linked to are obtained by
+   *     {@link ItemUtil#getItemPropertyPaths(ConstraintViolation)}
+   *     after {@link #toBeanViolation(ConstraintViolation)}.
+   *     So a violation of a class-level validator like {@code @LessThan} is placed at
+   *     the field designated by {@code propertyPath}, and one linked to more than one field
+   *     (like {@code @AnyNotEmpty}) at the first of them.</li>
+   * <li>The property path of a field (like {@code address.zipCode} or {@code rooms[0].type})
+   *     is compared level by level: a property by the order of the declarations of the fields
+   *     in the class of the value at that level (the fields of superclasses first),
+   *     an element of a list or an array by its index, and an element of a map by its key
+   *     as a string. A property without a field (only with a getter) comes after the fields
+   *     at that level.</li>
+   * <li>Violations not linked to any field, and those whose position cannot be decided
+   *     (like an exception while following the path), come last.
+   *     Sorting never drops a violation.</li>
+   * <li>Violations at the same position (including those placed last) are sorted by
+   *     the property paths of the fields and then by the message templates,
+   *     so the violations of the same field are always next to each other
+   *     and the order is the same every time.</li>
+   * <li>Violations of different root beans (like those of two objects validated
+   *     one after another) are not mixed: they are grouped by the root bean,
+   *     in the order the root beans first appear, and sorted in each group.</li>
+   * </ul>
+   *
+   * <p>The order of the fields is obtained by {@link Class#getDeclaredFields()}, which returns
+   *     them in the order of the declarations in the major JVMs, though the Java specification
+   *     does not guarantee it.</p>
+   *
+   * @param <T> the type of the violations
+   * @param violations the violations
+   * @return a new list of the violations, sorted
+   */
+  public static <T extends ConstraintViolation<?>> List<T> sortByDeclarationOrder(
+      Collection<T> violations) {
+    Map<Object, Integer> groups = new IdentityHashMap<>();
+    List<SortEntry<T>> entries = new ArrayList<>();
+    for (T violation : violations) {
+      entries.add(SortEntry.of(violation, groups));
+    }
+    entries.sort(SortEntry.COMPARATOR);
+    return entries.stream().map(SortEntry::violation).toList();
+  }
+
+  /**
+   * Is a violation with what is needed to sort it.
+   *
+   * @param violation the violation
+   * @param group the order in which the root bean of the violation first appears
+   * @param key the key of the first field, or {@code null} when it's not linked to any field
+   *     or the key cannot be created
+   * @param fields the fields the violation is linked to, joined with commas
+   */
+  record SortEntry<T extends ConstraintViolation<?>>(T violation, int group,
+      @Nullable DeclarationOrderKey key, String fields) {
+
+    /**
+     * Sorts by the root bean, the key (the violations without keys last),
+     *     then by the fields and the message template.
+     */
+    static final Comparator<SortEntry<?>> COMPARATOR = Comparator
+        .<SortEntry<?>>comparingInt(SortEntry::group)
+        .thenComparing(SortEntry::key, Comparator.nullsLast(Comparator.naturalOrder()))
+        .thenComparing(SortEntry::fields)
+        .thenComparing(entry -> String.valueOf(entry.violation().getMessageTemplate()));
+
+    static <T extends ConstraintViolation<?>> SortEntry<T> of(T violation,
+        Map<Object, Integer> groups) {
+      ConstraintViolation<?> bean;
+      List<@NonNull String> fields;
+      try {
+        bean = toBeanViolation(violation);
+        fields = Arrays.asList(ItemUtil.getItemPropertyPaths(bean));
+      } catch (RuntimeException ex) {
+        // Sorting never prevents the messages from being built.
+        return new SortEntry<>(violation, group(groups, violation.getRootBean()), null, "");
+      }
+
+      Object rootBean = bean.getRootBean();
+      DeclarationOrderKey key = fields.stream()
+          .map(field -> DeclarationOrderKey.ofOrNull(rootBean, field))
+          .filter(Objects::nonNull).map(Objects::requireNonNull)
+          .min(Comparator.naturalOrder()).orElse(null);
+      return new SortEntry<>(violation, group(groups, rootBean), key, String.join(",", fields));
+    }
+
+    private static int group(Map<Object, Integer> groups, @Nullable Object rootBean) {
+      // A violation without a root bean is put in the group of the root bean "null".
+      Object groupKey = rootBean == null ? groups : rootBean;
+      return Objects.requireNonNull(groups.computeIfAbsent(groupKey, k -> groups.size()));
+    }
   }
 }

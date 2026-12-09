@@ -85,6 +85,12 @@ violations.validate(form, UpdateGroup.class);
 
 Add an already obtained `Set<ConstraintViolation>` with `addAll(...)`, and a single `ConstraintViolation` with `add(...)`.
 
+`Violations` keeps the violations in the order they were added. The order of a `Set` is not decided
+(Hibernate Validator returns a `HashSet`, whose order may change with the input values or the locale),
+so `validate(...)` and `addAll(Set)` add its violations in the order of the declarations of the fields
+they are linked to (see "Order of Messages" in [ExceptionUtil](../util/exception-util.md)).
+Violations added one by one with `add(...)` are kept in the order you added them.
+
 ### Merging Another Violations
 
 `addAll(Violations)` merges all the violations (both `ConstraintViolation`s and `BusinessViolation`s) added to another `Violations`.

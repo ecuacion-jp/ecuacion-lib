@@ -94,6 +94,31 @@ List<String> messages = ExceptionUtil.getMessageList(constraintViolationSet, Loc
 
 ---
 
+## Order of Messages
+
+The order of a `Set` of `ConstraintViolation`s is not decided (Hibernate Validator returns a `HashSet`,
+whose order may change with the input values or the locale of the messages).
+So `getMessageList` returns the messages of a `Set` (including those of a `ConstraintViolationException`)
+in the order of the declarations of the fields the violations are linked to, which usually matches
+the order of the fields on the screen:
+
+- The property path is compared level by level: a property by the order of the declared fields
+  of the class of the value at that level (those of superclasses first), an element of a list or
+  an array by its index, and an element of a map by its key. So the fields of child beans are also ordered.
+- A violation of a class-level validator like `@LessThan` is placed at the field designated by
+  `propertyPath`, and one linked to more than one field (like `@AnyNotEmpty`) at the first of them.
+- Violations not linked to any field come last. Sorting never drops a violation, and the violations
+  of the same field are always next to each other.
+
+The messages of `Violations` are returned in the order of its list as it is, since the order in which
+violations were added may be intended. `Violations#validate(...)` and `addAll(Set)` add the violations
+of a `Set` in the order above (see [Violation](../validation/violation.md)).
+The messages of `BusinessViolation`s follow those of `ConstraintViolation`s in the order they were added.
+
+To sort violations yourself in the same way, use `ConstraintViolationUtil.sortByDeclarationOrder(...)`.
+
+---
+
 ## showsItemNameAsDefault Parameter
 
 Some overloads have an `showsItemNameAsDefault` flag.

@@ -48,6 +48,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Provides available utilities for Exceptions including AppExceptions.
+ *
+ * <p>The messages of a {@code Set} of {@code ConstraintViolation}s (including those of
+ *     {@code ConstraintViolationException}) are returned in the order of the declarations
+ *     of the fields the violations are linked to
+ *     (see {@link ConstraintViolationUtil#sortByDeclarationOrder(java.util.Collection)}),
+ *     since the order of a {@code Set} is not decided.
+ *     The messages of {@link Violations} are returned in the order of its list as it is,
+ *     since the order in which violations were added may be intended
+ *     ({@link Violations#addAll(java.util.Set)} and {@link Violations#validate(Object)} add
+ *     the violations of a {@code Set} in the order of the declarations).
+ *     The messages of {@code BusinessViolation}s follow them in the order they were added.</p>
  */
 public class ExceptionUtil {
 
@@ -277,7 +288,8 @@ public class ExceptionUtil {
 
     Locale nonNullLocale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
     List<@NonNull String> result = new ArrayList<>();
-    for (ConstraintViolation<T> cv : constraintViolations) {
+    for (ConstraintViolation<T> cv
+        : ConstraintViolationUtil.sortByDeclarationOrder(constraintViolations)) {
       result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv,
           messageParameters));
     }
@@ -388,7 +400,8 @@ public class ExceptionUtil {
           ? cvewp.getMessageParameters()
           : Violations.newMessageParameters();
 
-      for (ConstraintViolation<?> cv : cve.getConstraintViolations()) {
+      for (ConstraintViolation<?> cv
+          : ConstraintViolationUtil.sortByDeclarationOrder(cve.getConstraintViolations())) {
         rtnList.add(
             getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault, cv, params));
       }
@@ -454,6 +467,7 @@ public class ExceptionUtil {
     List<@NonNull String> result = new ArrayList<>();
     Locale nonNullLocale = locale == null ? LocaleUtil.getFallbackLocale() : locale;
 
+    // Not sorted: the order of the list is kept (Violations sorts a Set when it's added).
     for (ConstraintViolation<?> cv : violations.getConstraintViolations()) {
       result.add(getMessageFromConstraintViolation(nonNullLocale, showsItemNameAsDefault,
           cv, violations.messageParameters()));
