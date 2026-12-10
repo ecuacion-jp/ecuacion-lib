@@ -1364,6 +1364,78 @@ public class ExceptionUtilTest {
   }
 
   // -------------------------------------------------------------------------
+  // jp.ecuacion.lib.core.item-name.list-index-base
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("list-index-base: how the elements of a List are numbered in item names")
+  class ListIndexBase {
+
+    private String validateWithListIndexBase(@Nullable String listIndexBase, Object object,
+        Locale locale) {
+      String key = MessageUtil.PROP_KEY_LIST_INDEX_BASE;
+      try {
+        if (listIndexBase != null) {
+          // JVM system properties take precedence over application.properties.
+          System.setProperty(key, listIndexBase);
+        }
+        Violations violations = new Violations().validate(object)
+            .withMessageParameters(p -> p.showsItemName(true).showsItemNamePath(true));
+        return ExceptionUtil.getMessageList(violations, locale, true).get(0);
+
+      } finally {
+        System.clearProperty(key);
+      }
+    }
+
+    private final Object listElement =
+        new BasicCollectionTypes.StringList(List.of("1", "a"));
+
+    private final Object customObjectInList = new CustomObjectsInCollections.SingleList(List.of(
+        new CustomObjectsInCollections.TargetCls("a"),
+        new CustomObjectsInCollections.TargetCls(null)));
+
+    @Test
+    @DisplayName("not set: numbered from 1")
+    void notSet() {
+      assertThat(validateWithListIndexBase(null, listElement, Locale.ENGLISH))
+          .startsWith("Element 2 of 'string list'");
+      assertThat(validateWithListIndexBase(null, customObjectInList, Locale.ENGLISH))
+          .isEqualTo("'target field' in element 2 of 'target list' must not be null.");
+    }
+
+    @Test
+    @DisplayName("1: numbered from 1")
+    void oneBased() {
+      assertThat(validateWithListIndexBase("1", listElement, Locale.ENGLISH))
+          .startsWith("Element 2 of 'string list'");
+      assertThat(validateWithListIndexBase("1", customObjectInList, Locale.ENGLISH))
+          .isEqualTo("'target field' in element 2 of 'target list' must not be null.");
+    }
+
+    @Test
+    @DisplayName("0: shown by the index, the same as the one in the property path")
+    void zeroBased() {
+      assertThat(validateWithListIndexBase("0", listElement, Locale.ENGLISH))
+          .startsWith("Element with index 1 of 'string list'");
+      assertThat(validateWithListIndexBase("0", customObjectInList, Locale.ENGLISH)).isEqualTo(
+          "'target field' in element with index 1 of 'target list' must not be null.");
+      assertThat(validateWithListIndexBase("0", customObjectInList, Locale.JAPANESE))
+          .contains("indexが1の要素");
+    }
+
+    @Test
+    @DisplayName("other values: an exception is thrown")
+    void invalidValue() {
+      org.assertj.core.api.Assertions
+          .assertThatThrownBy(
+              () -> validateWithListIndexBase("2", customObjectInList, Locale.ENGLISH))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining(MessageUtil.PROP_KEY_LIST_INDEX_BASE);
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // getMessageList from Throwable
   // -------------------------------------------------------------------------
 

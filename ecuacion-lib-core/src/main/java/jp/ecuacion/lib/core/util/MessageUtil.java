@@ -40,6 +40,19 @@ public class MessageUtil {
   private static final String ppf = "jp.ecuacion.lib.core.common.itemNamePath.";
 
   /**
+   * Is the key of the setting in {@code application.properties} which decides how
+   *     the elements of a {@code List} are numbered in item names: {@code 1} (default)
+   *     or {@code 0}.
+   *
+   * <p>With {@code 1}, an element is shown by its position from 1,
+   *     like {@code element 2} for {@code lines[1]}, which is natural for end users.
+   *     With {@code 0}, it's shown by its index, like {@code element with index 1}
+   *     for {@code lines[1]}, which is the same as the index in the property path.</p>
+   */
+  public static final String PROP_KEY_LIST_INDEX_BASE =
+      "jp.ecuacion.lib.core.item-name.list-index-base";
+
+  /**
    * Returns an array of item names considering prependSymbol, appendSymbol and separator.
    *
    * <p>The first letter is not capitalized, since the item names may be placed
@@ -158,10 +171,7 @@ public class MessageUtil {
         case PropertyPathUtil.EL_MAP_VAL -> "mapValue";
         default -> throw new RuntimeException("Not assumed.");
       };
-      String adjustedIndex =
-          PropertyPathUtil.EL_LIST.equals(elType) ? Integer.toString(Integer.parseInt(index) + 1)
-              : index;
-      return new KeywordAndIndex(keyword, adjustedIndex);
+      return keyword.equals("order") ? listElement(index) : new KeywordAndIndex(keyword, index);
 
     } else if (index.isEmpty()) {
       // Set element: empty index means unordered collection
@@ -169,15 +179,34 @@ public class MessageUtil {
 
     } else {
       try {
-        KeywordAndIndex rtn =
-            new KeywordAndIndex("order", Integer.toString(Integer.parseInt(index) + 1));
-        return rtn;
+        Integer.parseInt(index);
+        return listElement(index);
 
       } catch (NumberFormatException ex) {
         // Non-integer index means Map value access via @Valid cascade
         return new KeywordAndIndex("mapValue", index);
       }
     }
+  }
+
+  /*
+   * Returns the keyword and the number of an element of a List,
+   * following the setting of PROP_KEY_LIST_INDEX_BASE.
+   */
+  private static KeywordAndIndex listElement(String index) {
+    return isZeroBasedListIndex() ? new KeywordAndIndex("index", index)
+        : new KeywordAndIndex("order", Integer.toString(Integer.parseInt(index) + 1));
+  }
+
+  private static boolean isZeroBasedListIndex() {
+    String value = Objects.requireNonNullElse(
+        PropertiesFileUtil.getApplicationOrElse(PROP_KEY_LIST_INDEX_BASE, null), "1");
+    return switch (value) {
+      case "1" -> false;
+      case "0" -> true;
+      default -> throw new IllegalArgumentException("The value of '" + PROP_KEY_LIST_INDEX_BASE
+          + "' must be '1' or '0', but it's '" + value + "'.");
+    };
   }
 
   private static String addItemNamePath(@Nullable Locale locale, Object rootBean, Item item,
