@@ -36,7 +36,7 @@ and a description is generated using the corresponding keyword.
 
 | Collection Type | Keyword | Default Display (English) |
 | --- | --- | --- |
-| Element of `List<T>` | `order` | `element {n}` (1-based) |
+| Element of `List<T>` | `order` | `element {n}` (1-based; see [Numbering of List Elements](#numbering-of-list-elements)) |
 | Element of `Set<T>` | `any` | `some element` |
 | Key of `Map<K, V>` | `mapKey` | `some key` |
 | Value of `Map<K, V>` | `mapValue` | `element with key '{key}'` |
@@ -44,6 +44,29 @@ and a description is generated using the corresponding keyword.
 For arrays (arrays of beans with `@Valid`), the item name is displayed with `order`, the same as `List<T>`.
 Constraints on the elements of an array themselves are not validated, so they do not appear in item names either
 (see [propertyPath in Collections > Arrays](../item/collection-property-path.md#arrays)).
+
+---
+
+## Numbering of List Elements
+
+By default, an element of a `List` is shown by its position from 1, like `element 2` for
+`lines[1]`, which is natural for the end users who read the message.
+To show it by its index instead, the same as the one in the property path, set the following in
+`application.properties`:
+
+```properties
+jp.ecuacion.lib.core.item-name.list-index-base=0
+```
+
+| Value | Keyword | Display for `lines[1]` (English) |
+| --- | --- | --- |
+| `1` (default) | `order` | `element 2` |
+| `0` | `index` | `element with index 1` |
+
+With `0`, the wording says "index", so that it is not read as the position from 1.
+Other values cause an exception when a message is built.
+The setting is read from `application.properties` by `PropertiesFileUtil`
+(see [PropertiesFileUtil](../properties-file-util/basic-usage.md)).
 
 ---
 
@@ -124,6 +147,7 @@ The description text for collection elements can be overridden in `messages.prop
 | Key (jp.ecuacion.lib.core.common.itemName.*) | Default Value (en) | Description |
 | --- | --- | --- |
 | `order` | `element {0}` | The nth element of a List (`{0}` = 1-based) |
+| `index` | `element with index {0}` | An element of a List with `list-index-base=0` (`{0}` = 0-based index) |
 | `any` | `some element` | Set element |
 | `mapKey` | `some key` | Map key |
 | `mapValue` | `element with key {0}` | Map value (`{0}` = key value, enclosed with the symbols for values, like `'en'`) |
