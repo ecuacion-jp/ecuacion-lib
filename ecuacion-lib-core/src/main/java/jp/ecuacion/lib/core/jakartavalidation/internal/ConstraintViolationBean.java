@@ -97,7 +97,7 @@ public class ConstraintViolationBean<T> {
       @NonNull T rootBean, Object leafBean, @Nullable Object invalidValue, String messageTemplate,
       Map<@NonNull String, @Nullable Object> embeddedParameterMap,
       String constraintViolationPropertyPath, String resolvedMessage,
-      ConstraintDescriptor<?> constraintDescriptor, String... propertyPaths) {
+      ConstraintDescriptor<?> constraintDescriptor, @NonNull String... propertyPaths) {
 
     this.rootBean = rootBean;
     this.leafBean = leafBean;
