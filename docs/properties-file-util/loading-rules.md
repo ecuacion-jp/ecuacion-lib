@@ -52,6 +52,27 @@ PropertiesFileUtil.addResourceBundlePostfix("mymodule");
 
 ---
 
+## Reading Message Files with Other Names
+
+Files whose names do not follow the convention above, like `i18n/app-messages.properties`, can be
+read as files of the `messages` kind by registering their base names:
+
+```java
+PropertiesFileUtil.addMessagesBaseName("i18n/app-messages");
+// → i18n/app-messages[_xxx].properties are read wherever messages.properties is read
+```
+
+- They are read with the same rules as `messages.properties`: the locale, the duplicate detection,
+  and the fallbacks from `item_names` and `enum_names` (so item names written in them are found).
+- The base name is a classpath location following the convention of `ResourceBundle`
+  (`i18n/app-messages` or `i18n.app-messages`; a leading `classpath:` is ignored).
+
+With Spring Boot, `ecuacion-validation-spring-boot-starter` (also used by ecuacion-splib)
+registers the base names of `spring.messages.basename` in this way, so the message files of
+the application are read by ecuacion too, whatever their names are.
+
+---
+
 ## Behavior When a Key Does Not Exist
 
 | File Type | Behavior When Key Is Not Found |

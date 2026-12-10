@@ -571,6 +571,29 @@ public class PropertiesFileUtil {
   }
 
   /**
+   * Adds a base name of properties files which are read as files of the messages kind,
+   *     in addition to {@code messages[_postfix].properties}.
+   *
+   * <p>It's for the files of messages and item names whose names do not follow
+   *     the convention of ecuacion, like those designated by {@code spring.messages.basename}
+   *     of Spring Boot (like {@code i18n/app-messages}).
+   *     The files are read wherever {@code messages.properties} is read,
+   *     including the fallbacks from {@code item_names.properties} and
+   *     {@code enum_names.properties}, with the same rules
+   *     (like the locale and the duplicate check of keys).</p>
+   *
+   * <p>The base name is a classpath location following the convention of
+   *     {@link java.util.ResourceBundle} (like {@code i18n/app-messages} or
+   *     {@code i18n.app-messages}; a leading {@code classpath:} is ignored).
+   *     {@code messages}, which is always read, and a base name already added are ignored.</p>
+   *
+   * @param baseName the base name, like {@code i18n/app-messages}
+   */
+  public static void addMessagesBaseName(String baseName) {
+    PropertiesFileUtilBundleReader.addToAdditionalMessagesBaseNameList(baseName);
+  }
+
+  /**
    * Registers (or clears, with {@code null}) the resolver backing
    * {@code application.properties} key lookups.
    *
