@@ -48,6 +48,24 @@ PropertiesFileUtil.addResourceBundlePostfix("mymodule");
 
 ---
 
+## 別の名前のメッセージファイルを読む
+
+`i18n/app-messages.properties` のように上記の命名規則に沿わないファイルも、ベース名を登録すると、
+`messages` の種類のファイルとして読まれます。
+
+```java
+PropertiesFileUtil.addMessagesBaseName("i18n/app-messages");
+// → messages.properties を読む場面で、i18n/app-messages[_xxx].properties も読まれる
+```
+
+- `messages.properties` と同じルールで読まれます（ロケール、重複検知、`item_names`・`enum_names` からのフォールバック。そのため、ここに書いた項目名も見つかります）。
+- ベース名は、`ResourceBundle` の規則に沿ったクラスパス上の場所です（`i18n/app-messages` または `i18n.app-messages`。先頭の `classpath:` は無視されます）。
+
+Spring Boot では、`ecuacion-validation-spring-boot-starter`（ecuacion-splib も使用）が `spring.messages.basename` のベース名をこの方法で登録するため、
+アプリのメッセージファイルは、名前によらず ecuacion からも読まれます。
+
+---
+
 ## キーが存在しない場合の挙動
 
 | ファイル種別 | キー未存在時の挙動 |
