@@ -123,7 +123,9 @@ public class PropertiesFileUtilBundleReader {
 
   private static String normalizeBaseName(String baseName) {
     String rtn = Objects.requireNonNull(baseName).trim();
-    rtn = StringUtils.removeStart(rtn, "classpath:");
+    if (rtn.startsWith("classpath:")) {
+      rtn = rtn.substring("classpath:".length());
+    }
     rtn = StringUtils.stripStart(rtn, "/").replace('.', '/');
     if (rtn.isEmpty()) {
       throw new IllegalArgumentException("The base name is empty: '" + baseName + "'.");
