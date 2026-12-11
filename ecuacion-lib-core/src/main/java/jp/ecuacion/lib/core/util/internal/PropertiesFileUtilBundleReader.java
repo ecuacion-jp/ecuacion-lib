@@ -94,6 +94,60 @@ public class PropertiesFileUtilBundleReader {
     return new ArrayList<>(dynamicPostfixList);
   }
 
+  /** The prefix of the files of the messages kind. */
+  private static final String MESSAGES_PREFIX = "messages";
+
+  // CopyOnWriteArrayList: for the same reason as dynamicPostfixList.
+  private static final List<@NonNull String> additionalMessagesBaseNameList =
+      new CopyOnWriteArrayList<>();
+
+  /**
+   * Adds a base name of resource bundles which are read as files of the messages kind,
+   *     in addition to {@code messages[_postfix].properties}.
+   *
+   * <p>The base name is normalized to the form with slashes
+   *     (like {@code i18n/app-messages}): a leading {@code classpath:} and {@code /}
+   *     are removed, and dots are replaced with slashes, following the convention of
+   *     {@link ResourceBundle} base names (like {@code i18n.app-messages}).
+   *     {@code messages}, which is always read, and a base name already added are ignored.</p>
+   *
+   * @param baseName the base name
+   */
+  public static void addToAdditionalMessagesBaseNameList(String baseName) {
+    String normalized = normalizeBaseName(baseName);
+    if (!normalized.equals(MESSAGES_PREFIX)
+        && !additionalMessagesBaseNameList.contains(normalized)) {
+      additionalMessagesBaseNameList.add(normalized);
+    }
+  }
+
+  private static String normalizeBaseName(String baseName) {
+    String rtn = Objects.requireNonNull(baseName).trim();
+    if (rtn.startsWith("classpath:")) {
+      rtn = rtn.substring("classpath:".length());
+    }
+    rtn = StringUtils.stripStart(rtn, "/").replace('.', '/');
+    if (rtn.isEmpty()) {
+      throw new IllegalArgumentException("The base name is empty: '" + baseName + "'.");
+    }
+
+    return rtn;
+  }
+
+  /*
+   * Is accessible only from the same package for unit test.
+   */
+  static List<@NonNull String> getAdditionalMessagesBaseNameList() {
+    return new ArrayList<>(additionalMessagesBaseNameList);
+  }
+
+  /*
+   * Is accessible only from the same package for unit test.
+   */
+  static void removeFromAdditionalMessagesBaseNameList(String baseName) {
+    additionalMessagesBaseNameList.remove(normalizeBaseName(baseName));
+  }
+
   /**
    * Clears the JDK's internal {@link ResourceBundle} cache, so that the next
    * {@code get...} call re-reads {@code *.properties} files from disk instead of
@@ -263,6 +317,15 @@ public class PropertiesFileUtilBundleReader {
         @Nullable ResourceBundle bundle = getResourceBundle(filename, locale);
         rbMap.put(filename, bundle);
       }
+
+      // The files added as the messages kind (like the base names of Spring's MessageSource)
+      // are read wherever messages[_postfix].properties are read, including the fallbacks
+      // from other file kinds (like item_names).
+      if (prefix.equals(MESSAGES_PREFIX)) {
+        for (String baseName : additionalMessagesBaseNameList) {
+          rbMap.put(baseName, getResourceBundle(baseName, locale));
+        }
+      }
     }
 
     String valueNonDefault = getValueAndDuplicationCheck(rbMap, key);
@@ -320,6 +383,18 @@ public class PropertiesFileUtilBundleReader {
 
       } catch (MissingResourceException | UnsupportedOperationException e) {
         // do nothing.
+      }
+
+      // A named module (like ecuacion-lib-core itself in its tests), where Control cannot be
+      // used: for the files added by addToAdditionalMessagesBaseNameList, which are not
+      // provided by the SPI of ecuacion-lib.
+      if (additionalMessagesBaseNameList.contains(bundleId)) {
+        try {
+          return getBundleWithoutDefaultLocaleFallback(bundleId, locale);
+
+        } catch (MissingResourceException e) {
+          // do nothing.
+        }
       }
 
       return null;

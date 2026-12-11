@@ -34,13 +34,33 @@ articleForm.tags=タグ
 
 | コレクション種別 | キーワード | デフォルト表示（日本語） |
 | --- | --- | --- |
-| `List<T>` の要素 | `order` | `{n}番目の要素`（1始まり） |
+| `List<T>` の要素 | `order` | `{n}番目の要素`（1始まり。[List の要素の番号](#list-の要素の番号) 参照） |
 | `Set<T>` の要素 | `any` | `複数の要素のいずれか` |
 | `Map<K, V>` のキー | `mapKey` | `キー項目のいずれか` |
 | `Map<K, V>` の値 | `mapValue` | `キーが「{key}」の要素` |
 
 配列の場合（`@Valid` を付けた Bean の配列）は、`List<T>` と同じく `order` で表示されます。
 配列の要素そのものへの制約は検証されないため、項目名にも現れません（[collectionにおけるpropertyPath > 配列の場合](../item/collection-property-path.md#配列の場合) 参照）。
+
+---
+
+## List の要素の番号
+
+既定では、`List` の要素は1始まりの位置で表示されます（`lines[1]` なら「2番目の要素」）。メッセージを読む利用者にとって自然なためです。
+propertyPath と同じ添字（0始まり）で表示したい場合は、`application.properties` に次のように指定します。
+
+```properties
+jp.ecuacion.lib.core.item-name.list-index-base=0
+```
+
+| 値 | キーワード | `lines[1]` の表示（日本語） |
+| --- | --- | --- |
+| `1`（既定） | `order` | `2番目の要素` |
+| `0` | `index` | `indexが1の要素` |
+
+`0` のときは、1始まりの位置と読み違えないよう、「index」と明示した文言になります。
+それ以外の値を指定すると、メッセージの組み立て時に例外になります。
+この設定は、`PropertiesFileUtil` が `application.properties` から読み込みます（[PropertiesFileUtil](../properties-file-util/basic-usage.md) 参照）。
 
 ---
 
@@ -120,6 +140,7 @@ productForm.labels=ラベル
 | キー（jp.ecuacion.lib.core.common.itemName.*） | デフォルト値（ja） | 説明 |
 | --- | --- | --- |
 | `order` | `{0}番目の要素` | List の n 番目（`{0}` = 1始まり） |
+| `index` | `indexが{0}の要素` | `list-index-base=0` のときの List の要素（`{0}` = 0始まりの添字） |
 | `any` | `複数の要素のいずれか` | Set の要素 |
 | `mapKey` | `キー項目のいずれか` | Map のキー |
 | `mapValue` | `キーが{0}の要素` | Map の値（`{0}` = キー値。値の括りの記号（`「」` など）で囲んで渡される） |

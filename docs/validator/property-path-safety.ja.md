@@ -76,6 +76,18 @@ propertyPath = UserProfile.Fields.dept + "." + Dept.Fields.name
 なお、[ecuacion-tool-code-generator](https://github.com/ecuacion-jp/ecuacion-tool-code-generator) で生成した Entity や Record にも、
 Lombok と同様の `Fields` クラスが自動生成されるので、それを使うこともできます（例: `UserRecord.Fields.USER_NAME`）。
 
+Lombok の `@FieldNameConstants` の定数を使う場合、同じアノテーションを複数並べる（`@NotEmptyWhen` を2つ書くなど）と、
+コンパイルエラーになります。これは Lombok の制約で、ecuacion-lib を使わなくても同じです。
+複数並べるときは、コンテナのアノテーション（`@NotEmptyWhen` なら `@NotEmptyWhen.NotEmptyWhenList`）で囲んで書いてください。
+
+```java
+@FieldNameConstants
+@NotEmptyWhenList({
+    @NotEmptyWhen(propertyPath = UserProfile.Fields.name, ...),
+    @NotEmptyWhen(propertyPath = UserProfile.Fields.dept, ...)})
+public record UserProfile(String name, Dept dept) {}
+```
+
 ---
 
 ## 対策3: アノテーションプロセッサでコンパイル時に検査する
@@ -109,8 +121,9 @@ Maven では、`maven-compiler-plugin` の `annotationProcessorPaths` に追加�
 
 Gradle では `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-processor:x.x.x"` を追加します。
 
-- JDK 23 以降、javac は classpath にあるアノテーションプロセッサを既定では動かしません。依存（`<dependency>`）に
-  追加するだけでは動かないので、上のように明示的に指定してください。
+- 依存（`<dependency>`）への追加は不要です。プロセッサはコンパイル時にだけ使い、アプリの実行時には使いません。
+- 依存に追加する形では、JDK 23 以降は動きません。JDK 23 から、javac は classpath にあるアノテーションプロセッサを
+  既定では動かさなくなったためです。JDK のバージョンに関係なく確実に動かすために、上のように `annotationProcessorPaths` に指定してください。
 - `annotationProcessorPaths` を指定すると、classpath にあるプロセッサは使われなくなります。Lombok などを使っている場合は、
   それらも `annotationProcessorPaths` に並べてください。
 - `annotationProcessorPaths` は既定では `dependencyManagement` を見ないため、`ecuacion-lib-bom` をインポートしていても
@@ -127,6 +140,8 @@ Gradle では `annotationProcessor "jp.ecuacion.lib:ecuacion-lib-validation-proc
   `conditions` の中の `@Condition` も検査します。空文字（属性を使っていない）は検査しません。
 - 型が実行時にしか決まらない場合は、エラーではなく警告にします。インターフェース・抽象クラス・型変数の上限に
   項目がない場合（実行時のサブクラスにはあるかもしれないため）や、raw 型の要素の型が決まらない場合です。
+- 定数で書いたパス（対策2）も検査します。Lombok の `Fields` や JPA の静的メタモデルのように、
+  ほかのアノテーションプロセッサが作るクラスの定数でもかまいません。
 - 自作の制約アノテーションも、項目のパスを受け取る属性に `@PropertyPathAttribute` を付ければ検査の対象になります。
 
 ```java

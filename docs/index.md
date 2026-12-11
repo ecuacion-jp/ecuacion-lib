@@ -10,13 +10,14 @@ It can be used standalone, but is typically used in combination with a base libr
 
 ## Module Structure
 
-ecuacion library consists of the following 6 modules.
+ecuacion library consists of the following 7 modules.
 
 | Module Name | Role |
 | --- | --- |
 | `ecuacion-lib-core` | Core features (Item, Violation, PropertiesFileUtil, various utilities, etc.) |
 | `ecuacion-lib-validation` | Custom Jakarta Validation validators |
 | `ecuacion-lib-validation-business-messages` | Business-oriented validation messages |
+| `ecuacion-lib-validation-processor` | Annotation processor which checks strings like `propertyPath` at compile time (optional) |
 | `ecuacion-lib-parent` | Parent POM (version management for ecuacion-lib modules) |
 | `ecuacion-lib-bom` | BOM (version management for external libraries that ecuacion-lib depends on) |
 | `ecuacion-lib-dependencies` | Used for building ecuacion modules (not recommended for general application developers) |
@@ -40,6 +41,9 @@ top-most module among the features you want to use; the modules below it are pul
 
 - Declare `ecuacion-lib-validation-business-messages` → `ecuacion-lib-validation` and `ecuacion-lib-core` are included as well
 - Declare `ecuacion-lib-validation` → `ecuacion-lib-core` is included as well
+
+`ecuacion-lib-validation-processor` is set as an annotation processor, not as a dependency, so it is not
+part of the dependencies above (see "ecuacion-lib-validation-processor" below).
 
 ---
 
@@ -110,6 +114,17 @@ The message keys provided by this module can be overridden on the application si
 `.default` suffix mechanism shared across ecuacion modules. See "Overriding Default Values with
 `.default` Suffix" in [PropertiesFileUtil](properties-file-util/loading-rules.md)
 for details.
+
+### ecuacion-lib-validation-processor
+
+The `propertyPath`, `conditionPropertyPath` and similar attributes of the class-level validators (like
+`@LessThan` and `@XxxWhen`) are strings, so a typo or a renamed field is otherwise not noticed until
+runtime. This module is an annotation processor which checks those strings at compile time and reports
+a compile error when they point to a property that does not exist (optional).
+
+Add it to `annotationProcessorPaths` of `maven-compiler-plugin` (`annotationProcessor` in Gradle), not as a
+dependency. See "Mitigation 3" in [Guarding propertyPath Against Renames](validator/property-path-safety.md)
+for the configuration and what is checked.
 
 ### ecuacion-lib-parent
 

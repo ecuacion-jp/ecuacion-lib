@@ -10,13 +10,14 @@ ecuacion library は、アプリケーション開発で共通的に必要とな
 
 ## モジュール構成
 
-ecuacion library は以下の 6 つのモジュールで構成されています。
+ecuacion library は以下の 7 つのモジュールで構成されています。
 
 | モジュール名 | 役割 |
 | --- | --- |
 | `ecuacion-lib-core` | コア機能（Item・Violation・PropertiesFileUtil・各種 Util など） |
 | `ecuacion-lib-validation` | Jakarta Validation 独自バリデーター群 |
 | `ecuacion-lib-validation-business-messages` | ビジネス向けバリデーションメッセージ |
+| `ecuacion-lib-validation-processor` | `propertyPath` などの文字列をコンパイル時に検査するアノテーションプロセッサ（任意） |
 | `ecuacion-lib-parent` | 親 POM（ecuacion-lib 各モジュールのバージョン管理） |
 | `ecuacion-lib-bom` | BOM（ecuacion-lib が依存する外部ライブラリのバージョン管理） |
 | `ecuacion-lib-dependencies` | ecuacion モジュールのビルド用に使用（一般アプリ開発者向けには非推奨） |
@@ -37,6 +38,8 @@ ecuacion-lib-validation-business-messages
 
 - `ecuacion-lib-validation-business-messages` を指定 → `ecuacion-lib-validation`・`ecuacion-lib-core` も入る
 - `ecuacion-lib-validation` を指定 → `ecuacion-lib-core` も入る
+
+`ecuacion-lib-validation-processor` は dependency ではなくアノテーションプロセッサとして設定するもので、上の依存関係には含まれません（下記「ecuacion-lib-validation-processor」参照）。
 
 ---
 
@@ -97,6 +100,15 @@ Jakarta Validation 標準アノテーションと ecuacion-lib-validation 独自
 
 このモジュールが提供するメッセージキーは、ecuacion モジュール共通の `.default` サフィックスの仕組みでアプリ側から上書きできます。詳細は [PropertiesFileUtil](properties-file-util/loading-rules.md)
 の「`.default` サフィックスによるデフォルト値の上書き」を参照してください。
+
+### ecuacion-lib-validation-processor
+
+クラスレベルのバリデーター（`@LessThan`・`@XxxWhen` など）の `propertyPath`・`conditionPropertyPath` などは文字列で指定するため、
+綴り間違いや項目名の変更は、そのままでは実行時まで分かりません。このモジュールはそれらの文字列をコンパイル時に検査し、
+存在しない項目を指していればコンパイルエラーにするアノテーションプロセッサです（任意）。
+
+dependency ではなく、`maven-compiler-plugin` の `annotationProcessorPaths`（Gradle では `annotationProcessor`）に追加します。
+設定方法と検査の内容は [propertyPathのリネーム対策](validator/property-path-safety.md) の「対策3」を参照してください。
 
 ### ecuacion-lib-parent
 
