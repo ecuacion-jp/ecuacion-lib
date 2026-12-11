@@ -1,0 +1,83 @@
+name: 'Check published on Maven Central'
+description: 'Fails when the latest version tag of an ecuacion-* repository is not on Maven Central yet.'
+
+# The deploy workflows resolve the ecuacion dependencies to the latest version on Maven Central.
+# Publishing there needs a manual step after the deploy workflow succeeds. When that step has been
+# forgotten, the build would silently use the previous version (or fail to compile) without this
+# check.
+#
+# The check is skipped when the version in the pom is not a SNAPSHOT: the version is then
+# pinned on purpose, such as on a maintenance branch of an older major version.
+
+inputs:
+  repository:
+    description: 'owner/repo of the dependency'
+    required: true
+  group-id:
+    description: 'groupId of the artifact to look up'
+    required: true
+  artifact-id:
+    description: 'artifactId of the artifact to look up'
+    required: true
+  pom:
+    description: 'Path of the pom.xml which has the version of the dependency'
+    required: true
+  version-property:
+    description: 'Name of the property which holds the version. Empty reads the version of <parent>.'
+    required: false
+    default: ''
+
+outputs:
+  pinned:
+    description: '"true" when the version is pinned in the pom, which means it must not be updated'
+    value: ${{ steps.check.outputs.pinned }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+        GROUP_ID: ${{ inputs.group-id }}
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+        POM: ${{ inputs.pom }}
+        VERSION_PROPERTY: ${{ inputs.version-property }}
+      run: |
+        if [ -n "$VERSION_PROPERTY" ]; then
+          name="$VERSION_PROPERTY"
+          version=$(sed -n "s|.*<$VERSION_PROPERTY>\(.*\)</$VERSION_PROPERTY>.*|\1|p" "$POM" | head -n 1)
+        else
+          name="The parent version"
+          version=$(sed -n '/<parent>/,/<\/parent>/s|.*<version>\(.*\)</version>.*|\1|p' "$POM" | head -n 1)
+        fi
+        if [ -z "$version" ]; then
+          echo "::error::$name was not found in $POM."
+          exit 1
+        fi
+        if [[ "$version" != *-SNAPSHOT ]]; then
+          echo "$name is pinned to $version, so the check is skipped."
+          echo "pinned=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        echo "pinned=false" >> "$GITHUB_OUTPUT"
+
+        # "-" is replaced with "~" while sorting, because sort -V puts "~" before the end of the
+        # string: 17.0.0-rc.3 has to come before 17.0.0.
+        tags=$(git ls-remote --tags --refs "https://github.com/$REPOSITORY")
+        latest=$(echo "$tags" | sed 's|.*refs/tags/||' \
+          | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || true; } \
+          | tr '-' '~' | sort -V | tail -n 1 | tr '~' '-')
+        if [ -z "$latest" ]; then
+          echo "::error::No version tag was found in $REPOSITORY."
+          exit 1
+        fi
+
+        # maven-metadata.xml is also what versions-maven-plugin reads to find the latest version.
+        url="https://repo1.maven.org/maven2/${GROUP_ID//.//}/$ARTIFACT_ID/maven-metadata.xml"
+        metadata=$(curl -fsSL --retry 3 "$url")
+        if ! grep -qF "<version>$latest</version>" <<< "$metadata"; then
+          echo "::error::$REPOSITORY $latest is not on Maven Central yet. Publish it at https://central.sonatype.com/publishing/deployments, wait until it appears in $url, and re-run this workflow."
+          exit 1
+        fi
+        echo "$REPOSITORY $latest is on Maven Central."
