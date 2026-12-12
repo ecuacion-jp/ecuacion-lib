@@ -95,7 +95,9 @@ public final class ConstraintViolationUtil {
    *     in the class of the value at that level (the fields of superclasses first),
    *     an element of a list or an array by its index, and an element of a map by its key
    *     as a string. A property without a field (only with a getter) comes after the fields
-   *     at that level.</li>
+   *     at that level, and the levels after it are not distinguished.
+   *     The path is followed by reading the values of the fields: no getter is called,
+   *     since a getter may have side effects (like lazy loading of a JPA entity).</li>
    * <li>Violations not linked to any field, and those whose position cannot be decided
    *     (like an exception while following the path), come last.
    *     Sorting never drops a violation.</li>
@@ -119,9 +121,12 @@ public final class ConstraintViolationUtil {
   public static <T extends ConstraintViolation<?>> List<T> sortByDeclarationOrder(
       Collection<T> violations) {
     Map<Object, Integer> groups = new IdentityHashMap<>();
+    // Shared in this sort, so that the elements of a collection are not searched
+    // from the beginning for each violation.
+    DeclarationOrderKey.ElementLookup lookup = new DeclarationOrderKey.ElementLookup();
     List<SortEntry<T>> entries = new ArrayList<>();
     for (T violation : violations) {
-      entries.add(SortEntry.of(violation, groups));
+      entries.add(SortEntry.of(violation, groups, lookup));
     }
     entries.sort(SortEntry.COMPARATOR);
     return entries.stream().map(SortEntry::violation).toList();
@@ -150,7 +155,7 @@ public final class ConstraintViolationUtil {
         .thenComparing(entry -> String.valueOf(entry.violation().getMessageTemplate()));
 
     static <T extends ConstraintViolation<?>> SortEntry<T> of(T violation,
-        Map<Object, Integer> groups) {
+        Map<Object, Integer> groups, DeclarationOrderKey.ElementLookup lookup) {
       ConstraintViolation<?> bean;
       List<@NonNull String> fields;
       try {
@@ -162,8 +167,9 @@ public final class ConstraintViolationUtil {
       }
 
       Object rootBean = bean.getRootBean();
+      @Nullable
       DeclarationOrderKey key = fields.stream()
-          .map(field -> DeclarationOrderKey.ofOrNull(rootBean, field))
+          .map(field -> DeclarationOrderKey.ofOrNull(rootBean, field, lookup))
           .filter(Objects::nonNull).map(Objects::requireNonNull)
           .min(Comparator.naturalOrder()).orElse(null);
       return new SortEntry<>(violation, group(groups, rootBean), key, String.join(",", fields));
