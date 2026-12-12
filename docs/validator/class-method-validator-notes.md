@@ -1,6 +1,6 @@
 # Notes on Class and Method Validators
 
-This page contains notes common to ecuacion-lib's class validators (`@NotEmptyWhen`, `@LessThan`, `@ReturnTrue`, etc.)
+This page contains notes common to ecuacion-lib's class validators (`@NotEmptyWhen`, `@LessThan`, `@AssertTrueWithMethodName`, etc.)
 and `@AssertTrueWithPropertyPath` placed on a method (method validator).
 All of them specify the fields to which the error is associated with the `propertyPath` attribute.
 
@@ -50,7 +50,7 @@ Validator validator = Validation.byDefaultProvider().configure()
 
 With method validators, the property name of the annotated method is added at the beginning.
 When combined with a mechanism that maps `getPropertyPath()` directly to fields,
-class validators (`@ReturnTrue`, etc.) are easier to handle.
+class validators (`@AssertTrueWithMethodName`, etc.) are easier to handle.
 
 Since ecuacion-lib internally uses the approach of generating 1 `ConstraintViolation`, this factory is optional.
 Note that generating multiple violations makes it harder to distinguish them from errors from other validators.

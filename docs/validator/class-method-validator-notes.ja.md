@@ -1,6 +1,6 @@
 # クラス・メソッドバリデーターの補足
 
-このページは、ecuacion-lib のクラスバリデーター（`@NotEmptyWhen`、`@LessThan`、`@ReturnTrue` など）と、
+このページは、ecuacion-lib のクラスバリデーター（`@NotEmptyWhen`、`@LessThan`、`@AssertTrueWithMethodName` など）と、
 メソッドに付与する `@AssertTrueWithPropertyPath`（メソッドバリデーター）に共通する補足です。
 いずれも `propertyPath` 属性で、エラーを紐付けるフィールドを指定します。
 
@@ -47,6 +47,6 @@ Validator validator = Validation.byDefaultProvider().configure()
 | メソッドバリデーター（`isDateRangeValid()` に付与） | `dateRangeValid`（1 件） | `dateRangeValid.startDate`、`dateRangeValid.endDate`（2 件） |
 
 メソッドバリデーターでは、付与したメソッドのプロパティ名が先頭に付きます。
-`getPropertyPath()` をそのままフィールドに対応付ける仕組みと組み合わせる場合は、クラスバリデーター（`@ReturnTrue` など）の方が扱いやすくなります。
+`getPropertyPath()` をそのままフィールドに対応付ける仕組みと組み合わせる場合は、クラスバリデーター（`@AssertTrueWithMethodName` など）の方が扱いやすくなります。
 
 ecuacion-lib 内部では1件の `ConstraintViolation` を生成する方式を標準としているため、このファクトリはオプションです。複数件生成すると複数バリデータ由来のエラーとの判別が難しくなる点に注意してください。
