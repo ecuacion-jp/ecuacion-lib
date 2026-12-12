@@ -128,10 +128,10 @@ public class MiscValidatorsTest {
     }
 
     @Test
-    @DisplayName("Japanese message shows description in 「」")
+    @DisplayName("Japanese message shows description in the same words as @Pattern")
     void japaneseMessage() {
       assertThat(ExceptionUtil.getMessageList(validator.validate(new Bean("abc")), Locale.JAPANESE)
-          .get(0)).isEqualTo("「digits only」に合致する値にしてください");
+          .get(0)).isEqualTo("\"digits only\" にマッチさせてください");
     }
 
     private String getMessage(Object bean) {

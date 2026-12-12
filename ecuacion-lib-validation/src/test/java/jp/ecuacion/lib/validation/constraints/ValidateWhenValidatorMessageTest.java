@@ -98,7 +98,7 @@ public class ValidateWhenValidatorMessageTest {
         Arguments.of(new NotStringWhenTest(),
             "must be other than 'forbidden' when 'condition field' is true"),
         Arguments.of(new PatternWhenTest(),
-            "must match the pattern \"\\d+\" when 'condition field' is true"),
+            "must match \"\\d+\" when 'condition field' is true"),
         Arguments.of(new NotPatternWhenTest(),
             "must not match the pattern \"\\d+\" when 'condition field' is true"),
         Arguments.of(new ValueOfPropertyPathWhenTest(),
@@ -121,15 +121,15 @@ public class ValidateWhenValidatorMessageTest {
     String postfix = " when 'condition field' is true";
     return Stream.of(
         // description is empty: the regexp itself is shown
-        Arguments.of(new PatternWhenTest(), "must match the pattern \"\\d+\"" + postfix),
+        Arguments.of(new PatternWhenTest(), "must match \"\\d+\"" + postfix),
         Arguments.of(new NotPatternWhenTest(),
             "must not match the pattern \"\\d+\"" + postfix),
         // description exists in ValidationMessagesPatternDescriptions: the value is shown
         Arguments.of(new PatternWhenWithResolvedDescTest(),
-            "must match the pattern \"alphanumeric, \".\", \"-\" and \"_\"\"" + postfix),
+            "must match \"alphanumeric, \".\", \"-\" and \"_\"\"" + postfix),
         // description does not exist in the properties file: the string itself is shown
         Arguments.of(new PatternWhenWithDescTest(),
-            "must match the pattern \"digits only\"" + postfix),
+            "must match \"digits only\"" + postfix),
         Arguments.of(new NotPatternWhenWithDescTest(),
             "must not match the pattern \"digits only\"" + postfix));
   }
@@ -139,7 +139,7 @@ public class ValidateWhenValidatorMessageTest {
   void patternDescriptionWithItemNameTest() {
     assertThat(ExceptionUtil
         .getMessageList(validator.validate(new PatternWhenWithDescTest()), Locale.ENGLISH, true)
-        .get(0)).isEqualTo("'field' must match the pattern \"digits only\""
+        .get(0)).isEqualTo("'field' must match \"digits only\""
             + " when 'condition field' is true.");
   }
 
@@ -147,10 +147,10 @@ public class ValidateWhenValidatorMessageTest {
   @DisplayName("braces in the regexp are displayed as they are")
   void bracesInRegexpTest() {
     assertThat(getMessage(new PatternWhenWithBracesTest()))
-        .isEqualTo("must match the pattern \"\\d{3}\" when 'condition field' is true");
+        .isEqualTo("must match \"\\d{3}\" when 'condition field' is true");
     assertThat(ExceptionUtil
         .getMessageList(validator.validate(new PatternWhenWithBracesTest()), Locale.ENGLISH, true)
-        .get(0)).isEqualTo("'field' must match the pattern \"\\d{3}\""
+        .get(0)).isEqualTo("'field' must match \"\\d{3}\""
             + " when 'condition field' is true.");
   }
 
