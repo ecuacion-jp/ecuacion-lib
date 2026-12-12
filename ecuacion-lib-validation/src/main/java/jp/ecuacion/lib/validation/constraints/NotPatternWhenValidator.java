@@ -44,8 +44,8 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
         annotation.conditionPropertyPath(), annotation.conditionOperator(),
         annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
         annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
-        annotation.conditionValueState(), annotation.conditions(),
-        annotation.oppositeWhenConditionNotSatisfied());
+        annotation.conditionValueState(), annotation.conditionValueRange(),
+        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied());
 
     this.pattern = Pattern.compile(annotation.regexp());
   }

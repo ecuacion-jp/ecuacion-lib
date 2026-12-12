@@ -40,8 +40,8 @@ public class NotStringWhenValidator extends ValidateWhenValidator<NotStringWhen,
         annotation.conditionPropertyPath(), annotation.conditionOperator(),
         annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
         annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
-        annotation.conditionValueState(), annotation.conditions(),
-        annotation.oppositeWhenConditionNotSatisfied());
+        annotation.conditionValueState(), annotation.conditionValueRange(),
+        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied());
 
     this.propertyValueString = annotation.string();
   }

@@ -29,6 +29,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -37,9 +38,15 @@ import jp.ecuacion.lib.validation.constraints.AnyNotEmpty;
 import jp.ecuacion.lib.validation.constraints.BigDecimalString;
 import jp.ecuacion.lib.validation.constraints.BooleanString;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.ConditionRange;
+import jp.ecuacion.lib.validation.constraints.DateRangeWhen;
 import jp.ecuacion.lib.validation.constraints.DateString;
+import jp.ecuacion.lib.validation.constraints.DigitsWhen;
 import jp.ecuacion.lib.validation.constraints.GreaterThan;
+import jp.ecuacion.lib.validation.constraints.NotBlankWhen;
 import jp.ecuacion.lib.validation.constraints.NotEmptyWhen;
+import jp.ecuacion.lib.validation.constraints.NotNullWhen;
+import jp.ecuacion.lib.validation.constraints.NumberRangeWhen;
 import jp.ecuacion.lib.validation.constraints.PatternWhen;
 import jp.ecuacion.lib.validation.constraints.SizeString;
 import jp.ecuacion.lib.validation.constraints.StringWhen;
@@ -75,7 +82,7 @@ public class AllLanguagesBusinessMessagesTest {
       List<String> messages =
           ExceptionUtil.getMessageList(validator.validate(new Bean()), locale, withItemNames);
 
-      assertThat(messages).hasSize(15).allSatisfy(m -> assertThat(m).isNotBlank()
+      assertThat(messages).hasSize(21).allSatisfy(m -> assertThat(m).isNotBlank()
           .doesNotContain("{").doesNotContain("}").doesNotContain("${"));
     }
   }
@@ -89,6 +96,20 @@ public class AllLanguagesBusinessMessagesTest {
       @Condition(propertyPath = "cond", valueBoolean = true)})
   @PatternWhen(propertyPath = "pat", regexp = "^[0-9]+$", conditionPropertyPath = "cond3",
       conditionValuePatternRegexp = "^a.*$")
+  @NotBlankWhen(propertyPath = "blank", conditionPropertyPath = "cond",
+      conditionValueBoolean = true)
+  @NumberRangeWhen(propertyPath = "num", min = "1", max = "10", conditionPropertyPath = "cond",
+      conditionValueBoolean = true, oppositeWhenConditionNotSatisfied = true)
+  @DateRangeWhen(propertyPath = "date", min = "2025-04-01", max = "now+P1Y",
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @DateRangeWhen(propertyPath = "date", min = "now", minInclusive = false,
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @DigitsWhen(propertyPath = "digitsWhen", integer = 3, fraction = 2,
+      conditionPropertyPath = "cond", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @NotNullWhen(propertyPath = "nn2", conditions = {
+      @Condition(propertyPath = "age", valueRange = @ConditionRange(min = "18", max = "65")),
+      @Condition(propertyPath = "birthDate", valueRange = @ConditionRange(max = "now-P18Y"))})
   @SuppressWarnings("unused")
   private static class Bean {
     @SuppressWarnings("MultipleNullnessAnnotations")
@@ -122,5 +143,12 @@ public class AllLanguagesBusinessMessagesTest {
     private String cond2 = "p";
     private String pat = "abc";
     private String cond3 = "abc";
+    private String blank = " ";
+    private int num = 11;
+    private LocalDate date = LocalDate.of(2000, 1, 1);
+    private BigDecimal digitsWhen = new BigDecimal("1234.5");
+    private @Nullable String nn2 = null;
+    private int age = 20;
+    private LocalDate birthDate = LocalDate.of(2000, 1, 1);
   }
 }

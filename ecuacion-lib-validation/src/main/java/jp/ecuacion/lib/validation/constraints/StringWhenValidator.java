@@ -40,8 +40,8 @@ public class StringWhenValidator extends ValidateWhenValidator<StringWhen, Objec
         annotation.conditionPropertyPath(), annotation.conditionOperator(),
         annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
         annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
-        annotation.conditionValueState(), annotation.conditions(),
-        annotation.oppositeWhenConditionNotSatisfied());
+        annotation.conditionValueState(), annotation.conditionValueRange(),
+        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied());
 
     this.string = annotation.string();
   }

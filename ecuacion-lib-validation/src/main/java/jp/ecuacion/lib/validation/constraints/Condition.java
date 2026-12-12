@@ -125,6 +125,16 @@ public @interface Condition {
   ConditionValueState valueState() default ConditionValueState.UNSPECIFIED;
 
   /**
+   * Specifies condition value range.
+   *
+   * <p>See {@link NotEmptyWhen#conditionValueRange()}.
+   *     Setting two or more values throws an exception.</p>
+   *
+   * @return an array holding at most one range
+   */
+  ConditionRange[] valueRange() default {};
+
+  /**
    * Specifies the display string of the condition value.
    *
    * <p>See {@link NotEmptyWhen#conditionValueDisplayStringPropertyPath()}.</p>

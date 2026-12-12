@@ -15,10 +15,9 @@
  */
 package jp.ecuacion.lib.validation.constraints.internal;
 
-import static jp.ecuacion.lib.validation.constraints.enums.ConditionValue.STRING;
-import static jp.ecuacion.lib.validation.constraints.enums.ConditionValue.VALUE_OF_PROPERTY_PATH;
-
 import jakarta.validation.ConstraintViolation;
+import java.time.Clock;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -34,6 +33,7 @@ import jp.ecuacion.lib.core.util.PropertyPathUtil;
 import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.ConditionRange;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
@@ -112,10 +112,10 @@ public class ValidateWhenValidatorMessageParameterCreator
           .map(c -> new ConditionAttributes(c.propertyPath(),
               ValidateWhenValidator.resolveConditionValue(c.valueString(),
                   c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(),
-                  c.valueState()),
+                  c.valueState(), c.valueRange()),
               c.operator(), List.of(c.valueString()), c.valuePatternRegexp(),
               c.valuePatternDescription(), c.valuePropertyPath(),
-              c.valueDisplayStringPropertyPath()))
+              c.valueDisplayStringPropertyPath(), List.of(c.valueRange())))
           .toList();
     }
 
@@ -125,12 +125,15 @@ public class ValidateWhenValidatorMessageParameterCreator
         (String) Objects.requireNonNull(paramMap.get("conditionValuePatternRegexp"));
     String conditionValuePropertyPath = (String) Objects
         .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_PROPERTY_PATH));
+    ConditionRange[] conditionValueRange = (ConditionRange[]) Objects
+        .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_RANGE));
     ConditionValue conditionValue = ValidateWhenValidator.resolveConditionValue(
         conditionValueString, conditionValuePatternRegexp, conditionValuePropertyPath,
         (boolean[]) Objects
             .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_BOOLEAN)),
         (ConditionValueState) Objects
-            .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_STATE)));
+            .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_VALUE_STATE)),
+        conditionValueRange);
 
     String conditionValueDisplayStringPropertyPath = (String) Objects.requireNonNull(paramMap
         .get(ValidateWhenValidator.CONDITION_VALUE_PROPERTY_PATH_DISPLAY_STRING_PROPERTY_PATH));
@@ -143,7 +146,8 @@ public class ValidateWhenValidatorMessageParameterCreator
             .requireNonNull(paramMap.get(ValidateWhenValidator.CONDITION_OPERATOR)),
         List.of(conditionValueString), conditionValuePatternRegexp,
         (String) Objects.requireNonNull(paramMap.get("conditionValuePatternDescription")),
-        conditionValuePropertyPath, conditionValueDisplayStringPropertyPath));
+        conditionValuePropertyPath, conditionValueDisplayStringPropertyPath,
+        List.of(conditionValueRange)));
   }
 
   private ItemNameParam conditionItemName(ConstraintViolation<?> cv,
@@ -162,37 +166,46 @@ public class ValidateWhenValidatorMessageParameterCreator
     // when the item is set to hideValue().
     boolean showsItemName = false;
 
-    if (conditionPtn == VALUE_OF_PROPERTY_PATH) {
-      if (isValueHidden(cv, condition.valuePropertyPath())) {
-        showsItemName = true;
-        displayStringOfConditionValueArg = itemNameParam(cv, condition.valuePropertyPath());
+    switch (conditionPtn) {
+      case VALUE_OF_PROPERTY_PATH -> {
+        if (isValueHidden(cv, condition.valuePropertyPath())) {
+          showsItemName = true;
+          displayStringOfConditionValueArg = itemNameParam(cv, condition.valuePropertyPath());
 
-      } else {
-        Object values =
-            PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
-        displayStringOfConditionValueArg =
-            displayStringOfValues(cv, condition.valueDisplayStringPropertyPath(), values);
+        } else {
+          Object values =
+              PropertyPathUtil.getValue(cv.getLeafBean(), condition.valuePropertyPath());
+          displayStringOfConditionValueArg =
+              displayStringOfValues(cv, condition.valueDisplayStringPropertyPath(), values);
+        }
       }
-
-    } else if (conditionPtn == STRING) {
-      // VALIDATOR_PARAMETER_NULL means null, so it's shown in the same way as a null value of
-      // conditionValuePropertyPath, not as "[null]". It's kept as a value (not removed)
-      // so that the number of the values matches that of the display strings.
-      List<@Nullable Object> values = new ArrayList<>();
-      for (String v : condition.valueString()) {
-        values.add(EclibValidationConstants.VALIDATOR_PARAMETER_NULL.equals(v) ? null : v);
+      case STRING -> {
+        // VALIDATOR_PARAMETER_NULL means null, so it's shown in the same way as a null value of
+        // conditionValuePropertyPath, not as "[null]". It's kept as a value (not removed)
+        // so that the number of the values matches that of the display strings.
+        List<@Nullable Object> values = new ArrayList<>();
+        for (String v : condition.valueString()) {
+          values.add(EclibValidationConstants.VALIDATOR_PARAMETER_NULL.equals(v) ? null : v);
+        }
+        displayStringOfConditionValueArg = displayStringOfValues(cv,
+            condition.valueDisplayStringPropertyPath(), values.toArray());
       }
-      displayStringOfConditionValueArg = displayStringOfValues(cv,
-          condition.valueDisplayStringPropertyPath(), values.toArray());
-
-    } else if (conditionPtn == ConditionValue.PATTERN) {
-      // Resolved from ValidationMessagesPatternDescriptions in the same way as
-      // description of @PatternWithDescription.
-      String description = condition.valuePatternDescription();
-      displayStringOfConditionValueArg = PatternDescriptionParameter.of(
-          condition.valuePatternRegexp(),
-          description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL) ? ""
-              : description);
+      case PATTERN -> {
+        // Resolved from ValidationMessagesPatternDescriptions in the same way as
+        // description of @PatternWithDescription.
+        String description = condition.valuePatternDescription();
+        displayStringOfConditionValueArg = PatternDescriptionParameter.of(
+            condition.valuePatternRegexp(),
+            description.equals(EclibValidationConstants.VALIDATOR_PARAMETER_NULL) ? ""
+                : description);
+      }
+      case RANGE -> {
+        displayStringOfConditionValueArg = rangeDescription(condition.valueRange().get(0),
+            PropertyPathUtil.getValue(cv.getLeafBean(), condition.propertyPath()));
+      }
+      default -> {
+        // The other conditions have no value to show.
+      }
     }
 
     String propKey = COMMON_MESSAGE_PREFIX + ".messagePart."
@@ -201,6 +214,39 @@ public class ValidateWhenValidatorMessageParameterCreator
         + StringUtil.getLowerCamelFromSnake(condition.operator().toString())
         + (isConjunctive ? ".conjunctive" : "");
     return Arg.message(propKey, displayStringOfConditionValueArg);
+  }
+
+  /**
+   * Returns the message parameter which describes the range of {@code @ConditionRange},
+   *     like "greater than or equal to 18 and less than 65".
+   *
+   * <p>Whether the range is of numbers or of dates is decided by the bounds, since the value
+   *     of the condition field may be {@code null}: the parts for numbers are used when
+   *     the bounds can be read as numbers. {@code "now"} (with or without an amount) is shown
+   *     as the date and time it means, obtained from the system clock; it is shown as a date
+   *     when the value of the condition field is {@code null} or a {@code LocalDate}.
+   *     When both bounds are specified, they are joined
+   *     with the message part {@code minAndMax}.</p>
+   */
+  private Arg rangeDescription(ConditionRange range, @Nullable Object valueOfCondition) {
+    boolean isNumber = NumberRange.isNumberRange(range.min(), range.max());
+    String prefix =
+        COMMON_MESSAGE_PREFIX + ".messagePart.range." + (isNumber ? "number." : "date.");
+    // "now" (with or without an amount) is shown as the date and time it means, and
+    // date-times are shown with a space instead of "T", like the bounds of @DateRangeWhen.
+    Clock clock = Clock.system(ZoneId.systemDefault());
+    String min = isNumber || range.min().isEmpty() ? range.min()
+        : DateRange.displayString(range.min(), valueOfCondition, clock, null);
+    String max = isNumber || range.max().isEmpty() ? range.max()
+        : DateRange.displayString(range.max(), valueOfCondition, clock, null);
+
+    Arg minArg =
+        Arg.message(prefix + "min." + (range.minInclusive() ? "inclusive" : "exclusive"), min);
+    Arg maxArg =
+        Arg.message(prefix + "max." + (range.maxInclusive() ? "inclusive" : "exclusive"), max);
+
+    return range.min().isEmpty() ? maxArg
+        : range.max().isEmpty() ? minArg : Arg.message(prefix + "minAndMax", minArg, maxArg);
   }
 
   /**
@@ -309,6 +355,6 @@ public class ValidateWhenValidatorMessageParameterCreator
   private record ConditionAttributes(String propertyPath, ConditionValue conditionValue,
       ConditionOperator operator, List<@NonNull String> valueString, String valuePatternRegexp,
       String valuePatternDescription, String valuePropertyPath,
-      String valueDisplayStringPropertyPath) {
+      String valueDisplayStringPropertyPath, List<@NonNull ConditionRange> valueRange) {
   }
 }
