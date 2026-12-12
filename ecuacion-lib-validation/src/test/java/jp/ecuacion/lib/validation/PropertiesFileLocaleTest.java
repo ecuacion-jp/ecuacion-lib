@@ -78,7 +78,7 @@ public class PropertiesFileLocaleTest {
             "embeddedParameter")).isEqualTo("alphanumeric, \".\", \"-\" and \"_\"");
 
         assertThat(PropertiesFileUtil.getValidationMessage(Locale.JAPANESE, key, new HashMap<>()))
-            .isEqualTo("「{description}」に合致する値にしてください");
+            .isEqualTo("\"{description}\" にマッチさせてください");
         assertThat(PropertiesFileUtil.getValidationMessagePatternDescription(Locale.JAPANESE,
             "embeddedParameter")).isEqualTo("半角英数と\".\"、\"-\"、\"_\"");
       }

@@ -68,7 +68,7 @@ public class ValidatorMessagesTest {
     return Stream.of(
         // single field
         Arguments.of("@SizeString", new SizeStringBean("a"),
-            "'value' must be between 2 and 3 characters long. (input: a)"),
+            "'value' must have a size between 2 and 3. (input: a)"),
         Arguments.of("@BooleanString", new BooleanStringBean("x"),
             "'value' must be a boolean value (\"true\", \"false\", \"on\", "
                 + "\"off\", \"yes\", \"no\", \"t\", \"f\", \"y\", \"n\", \"\u25CB\", "
@@ -135,7 +135,7 @@ public class ValidatorMessagesTest {
         Arguments.of("@NotStringWhen", new NotStringWhenBean("x", true),
             "'value' must be other than 'x'" + when),
         Arguments.of("@PatternWhen", new PatternWhenBean("a", true),
-            "'value' must match the pattern \"[0-9]+\"" + when),
+            "'value' must match \"[0-9]+\"" + when),
         Arguments.of("@NotPatternWhen", new NotPatternWhenBean("1", true),
             "'value' must not match the pattern \"[0-9]+\"" + when),
         Arguments.of("@ValueOfPropertyPathWhen", new ValueOfPropertyPathWhenBean("a", "b", true),
