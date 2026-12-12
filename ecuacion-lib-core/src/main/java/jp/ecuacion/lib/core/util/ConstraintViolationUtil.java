@@ -22,7 +22,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import jp.ecuacion.lib.core.jakartavalidation.internal.BeanRootedConstraintViolation;
 import org.jspecify.annotations.NonNull;
@@ -120,7 +119,7 @@ public final class ConstraintViolationUtil {
    */
   public static <T extends ConstraintViolation<?>> List<T> sortByDeclarationOrder(
       Collection<T> violations) {
-    Map<Object, Integer> groups = new IdentityHashMap<>();
+    IdentityHashMap<Object, Integer> groups = new IdentityHashMap<>();
     // Shared in this sort, so that the elements of a collection are not searched
     // from the beginning for each violation.
     DeclarationOrderKey.ElementLookup lookup = new DeclarationOrderKey.ElementLookup();
@@ -155,7 +154,7 @@ public final class ConstraintViolationUtil {
         .thenComparing(entry -> String.valueOf(entry.violation().getMessageTemplate()));
 
     static <T extends ConstraintViolation<?>> SortEntry<T> of(T violation,
-        Map<Object, Integer> groups, DeclarationOrderKey.ElementLookup lookup) {
+        IdentityHashMap<Object, Integer> groups, DeclarationOrderKey.ElementLookup lookup) {
       ConstraintViolation<?> bean;
       List<@NonNull String> fields;
       try {
@@ -175,7 +174,7 @@ public final class ConstraintViolationUtil {
       return new SortEntry<>(violation, group(groups, rootBean), key, String.join(",", fields));
     }
 
-    private static int group(Map<Object, Integer> groups, @Nullable Object rootBean) {
+    private static int group(IdentityHashMap<Object, Integer> groups, @Nullable Object rootBean) {
       // A violation without a root bean is put in the group of the root bean "null".
       Object groupKey = rootBean == null ? groups : rootBean;
       return Objects.requireNonNull(groups.computeIfAbsent(groupKey, k -> groups.size()));
