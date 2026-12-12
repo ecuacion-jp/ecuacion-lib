@@ -296,6 +296,7 @@ public class StringValidatorsTest {
 
     @Test
     @DisplayName("CharSequence other than String is supported, as with @Size")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void charSequence() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("abc")))).isEmpty();
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a")))).hasSize(1);
