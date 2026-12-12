@@ -680,6 +680,11 @@ public class PropertiesFileUtil {
      *
      * <p>{@link Arg} instances and plain {@code Object}s may be freely mixed.</p>
      *
+     * <p>Never put a value from users in {@code formattedString}: the {@code #{...}} in it are
+     *     resolved, including {@code #{application:...}}, which reads any application property
+     *     (like a database password). Pass such a value in {@code args}, whose {@code #{...}} are
+     *     not resolved.</p>
+     *
      * @param formattedString format template
      * @param args arguments to substitute into the template;
      *     {@link Arg} instances and plain {@code Object}s may be mixed
