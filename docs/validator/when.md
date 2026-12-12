@@ -77,6 +77,9 @@ The When annotations are listed below. They differ in what they validate for `pr
 To require a value, combine them with `@NotEmptyWhen` (`@NotNullWhen` for `@TrueWhen` / `@FalseWhen`) with the same condition
 (see [Handling of null and Empty Strings](blank-handling.md)).
 
+`@NumberRangeWhen` and `@DigitsWhen` read a `CharSequence` value as a number with the same limits as `@BigDecimalString` (see [Limits of Number Strings](field.md#limits-of-number-strings)).
+A value out of the limits is invalid, also when the opposite is validated.
+
 ### Examples
 
 Positive and negative pairs (such as `@TrueWhen` and `@FalseWhen`) are shown in one example.
@@ -432,6 +435,7 @@ and the bounds are written in the same way as `@NumberRangeWhen` / `@DateRangeWh
 For a `CharSequence` field, the value is read as a number when the bounds are numbers, and otherwise as a date (or date-time) in the ISO 8601 format.
 As with `conditionValuePatternRegexp`, `null` and a value which cannot be read (like `""`) are not within the range,
 so with `NOT_EQUAL_TO` the condition is met when the value is `null`.
+A number string out of the [limits](field.md#limits-of-number-strings) (like `1E999999999`) cannot be read either.
 In the message, `"now"` (with or without an amount) is shown as the date and time it means (`When 'birth date' is on or before 2007-04-01 ...`).
 
 ---

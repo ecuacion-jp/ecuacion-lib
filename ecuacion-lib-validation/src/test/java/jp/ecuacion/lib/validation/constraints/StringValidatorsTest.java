@@ -172,6 +172,21 @@ public class StringValidatorsTest {
     }
 
     @Test
+    @DisplayName("a too long string or a too large scale is invalid")
+    void limits() {
+      // up to 1000 characters after commas are removed
+      assertThat(validator.validate(new Bean("9".repeat(1000)))).isEmpty();
+      assertThat(validator.validate(new Bean("9".repeat(1000) + ",,,"))).isEmpty();
+      assertThat(validator.validate(new Bean("9".repeat(1001)))).hasSize(1);
+      // the absolute value of the scale is up to 1000
+      assertThat(validator.validate(new Bean("1E1000"))).isEmpty();
+      assertThat(validator.validate(new Bean("1E-1000"))).isEmpty();
+      assertThat(validator.validate(new Bean("1E1001"))).hasSize(1);
+      assertThat(validator.validate(new Bean("1E-1001"))).hasSize(1);
+      assertThat(validator.validate(new Bean("1E999999999"))).hasSize(1);
+    }
+
+    @Test
     @DisplayName("message says it must be a number")
     void message() {
       assertThat(ExceptionUtil.getMessageList(validator.validate(new Bean("abc")),

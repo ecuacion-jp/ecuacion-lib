@@ -57,6 +57,7 @@ When a value cannot be converted (like `"abc"` for `NUMBER`, or `"2026-13-99"` f
 The message is the same as `@BigDecimalString` (`NUMBER`) or `@DateString` (`DATE`), and the strings accepted are also the same, so you don't have to add those validators to the fields.
 To restrict the values to integers, you can add `@IntegerString` to the fields; in that case both messages are shown for a value which is not a number.
 
+A number string longer than 1,000 characters, or with a large exponent like `1E999999999`, cannot be converted either (see [Limits of Number Strings](field.md#limits-of-number-strings)).
 The date is parsed strictly, so a date which does not exist (like `2026-02-30`) cannot be converted.
 
 ```java

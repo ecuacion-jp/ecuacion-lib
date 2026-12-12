@@ -76,6 +76,9 @@ When系アノテーションには、次のものがあります。`propertyPath
 入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen`（`@TrueWhen` / `@FalseWhen` なら `@NotNullWhen`）を組み合わせてください
 （[null・空文字の扱い](blank-handling.md)を参照）。
 
+`@NumberRangeWhen` と `@DigitsWhen` は、`CharSequence` の値を `@BigDecimalString` と同じ上限で数値として読みます（[数値文字列の上限](field.md#数値文字列の上限)を参照）。
+上限を超えた値は、反対を検証するときも NG です。
+
 ### 使用例
 
 肯定・否定で対になっているもの（`@TrueWhen` と `@FalseWhen` など）は、まとめて1つの例を示します。
@@ -418,6 +421,7 @@ Jakarta Validation の標準の制約に対応する When 系アノテーショ�
 数値の範囲か日付の範囲かは、`conditionPropertyPath` のフィールドの型で決まります。範囲の書き方は `@NumberRangeWhen` / `@DateRangeWhen` と同じです（`"now"` も使えます）。
 `CharSequence` のフィールドは、範囲が数値なら数値として、そうでなければ ISO 8601 形式の日付（日時）として読みます。
 `conditionValuePatternRegexp` と同じく、`null` と読めない値（`""` など）は範囲内ではないので、`NOT_EQUAL_TO` では `null` のときに条件が成立します。
+[上限](field.md#数値文字列の上限)を超えた数値文字列（`1E999999999` など）も読めない値です。
 メッセージでは、`"now"`（期間付きを含む）は計算した日時で表示します（「「生年月日」が2007-04-01以前の場合は〜」）。
 
 ---

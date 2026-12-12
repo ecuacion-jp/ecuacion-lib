@@ -726,6 +726,11 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new StringBean("abc", true))).hasSize(1);
       // commas are not removed, as with @DecimalMin
       assertThat(validator.validate(new StringBean("1,000", true))).hasSize(1);
+      // a value out of the limits of the length and the scale cannot be read
+      assertThat(validator.validate(new StringBean("0".repeat(999) + "5", true))).isEmpty();
+      assertThat(validator.validate(new StringBean("0".repeat(1000) + "5", true))).hasSize(1);
+      assertThat(validator.validate(new StringBean("5E-1001", true))).hasSize(1);
+      assertThat(validator.validate(new OppositeBean("1E999999999", false))).hasSize(1);
     }
 
     @Test
@@ -842,6 +847,9 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new StringBean("123.45", true))).isEmpty();
       assertThat(validator.validate(new StringBean("abc", true))).hasSize(1);
       assertThat(validator.validate(new StringBean("", true))).isEmpty();
+      // a value out of the limits of the length and the scale cannot be read
+      assertThat(validator.validate(new StringBean("0".repeat(1000) + "1", true))).hasSize(1);
+      assertThat(validator.validate(new OppositeBean("1E999999999", false))).hasSize(1);
       assertThatThrownBy(() -> validator.validate(new ObjectBean(LocalDate.now(), true)))
           .hasStackTraceContaining("The data type of propertyPath must be Number or CharSequence.");
     }
@@ -1112,6 +1120,9 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new StringNumberBean(null, "18"))).hasSize(1);
       assertThat(validator.validate(new StringNumberBean(null, "17.9"))).isEmpty();
       assertThat(validator.validate(new StringNumberBean(null, "abc"))).isEmpty();
+      // a number out of the limits of the length and the scale is not within the range
+      assertThat(validator.validate(new StringNumberBean(null, "1E999999999"))).isEmpty();
+      assertThat(validator.validate(new StringNumberBean(null, "9".repeat(1001)))).isEmpty();
       assertThat(validator.validate(new StringNumberBean(null, ""))).isEmpty();
       assertThat(validator.validate(new StringDateBean(null, "2025-04-02"))).hasSize(1);
       assertThat(validator.validate(new StringDateBean(null, "2025-04-01"))).isEmpty();

@@ -43,7 +43,9 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
  *     {@code Float} and {@code CharSequence} (like {@code String}).
  *     A {@code CharSequence} is read with {@code new BigDecimal(String)}, as with
  *     {@code @DecimalMin}; a value which cannot be read as a number is invalid
- *     (with {@code oppositeWhenConditionNotSatisfied} too). {@code NaN} is invalid,
+ *     (with {@code oppositeWhenConditionNotSatisfied} too).
+ *     A value out of the limits of the length and the scale (see {@link BigDecimalString})
+ *     is also regarded as a value which cannot be read. {@code NaN} is invalid,
  *     and the infinities are compared as values larger or smaller than any number.</p>
  *
  * <p>Empty values ({@code null} and {@code ""}) of {@code propertyPath} are always valid,

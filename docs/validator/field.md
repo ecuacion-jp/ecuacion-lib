@@ -36,6 +36,28 @@ public class SearchForm {
 
 For the number validators, commas are removed before checking, so `1,234` is valid (the positions of the commas are not checked).
 
+### Limits of Number Strings
+
+`@BigDecimalString` accepts the strings `new BigDecimal(String)` can read (like `1.5`, `-0.5`, `+1` and `1E3`), within the following limits.
+
+| Limit | Value | Example of an invalid value |
+| ---- | ---- | ---- |
+| Length (after commas are removed) | Up to 1,000 characters | A number of 1,001 digits |
+| Absolute value of the scale | Up to 1,000 | `1E1001`, `1E-1001`, `1E999999999` |
+
+The value is sent by end users, and reading a long number string takes time in proportion to the square of its length
+(a string of hundreds of thousands of digits takes seconds).
+A number with a large exponent like `1E999999999` is read quickly, but converting it in the application after the validation
+(like `toPlainString()` or `setScale(2)`) would run out of memory or time.
+The limits prevent such values from being accepted. They are not configurable, since they are far beyond the numbers used in practice.
+
+The same limits apply wherever a string is read as a number:
+`typeConversionFromString = NUMBER` of the [comparison validators](comparison.md), and `@NumberRangeWhen`, `@DigitsWhen` and `conditionValueRange` of the [conditional validators](when.md).
+A value out of the limits is treated in the same way as a value which is not a number.
+
+Note that `@DecimalMin` / `@DecimalMax` / `@Digits` of Jakarta Validation (Hibernate Validator) have no such limits for a `CharSequence`.
+For them, limit the size of requests (like `server.tomcat.max-http-form-post-size` of Spring Boot).
+
 `@DateString` parses the date strictly: a date which does not exist, like `2026-02-30` or `2026-13-01`, is invalid.
 `format` is a pattern of `DateTimeFormatter`, and both `yyyy` and `uuuu` can be used for the year.
 
