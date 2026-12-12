@@ -17,6 +17,7 @@ package jp.ecuacion.lib.validation.constraints;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
 import org.jspecify.annotations.Nullable;
 
@@ -88,12 +89,21 @@ public class DigitsWhenValidator extends ValidateWhenValidator<DigitsWhen, Objec
     if (valueOfField instanceof BigDecimal b) {
       bd = b;
 
-    } else if (valueOfField instanceof Number || valueOfField instanceof CharSequence) {
+    } else if (valueOfField instanceof CharSequence cs) {
+      // A value sent by end users: read with the limits of the length and the scale.
+      BigDecimal parsed = BigDecimalStringUtil.parseOrNull(cs.toString());
+      if (parsed == null) {
+        return null;
+      }
+
+      bd = parsed;
+
+    } else if (valueOfField instanceof Number) {
       try {
         bd = new BigDecimal(valueOfField.toString());
 
       } catch (NumberFormatException e) {
-        // like a CharSequence which is not a number, or NaN
+        // like NaN or infinity of Double / Float
         return null;
       }
 

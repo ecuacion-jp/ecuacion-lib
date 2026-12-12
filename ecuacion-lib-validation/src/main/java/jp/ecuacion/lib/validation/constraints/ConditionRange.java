@@ -42,7 +42,9 @@ import java.lang.annotation.Target;
  *     </li>
  * <li>{@code CharSequence} (like {@code String}): the value is read as a number when the bounds
  *     are numbers, and otherwise as a {@code LocalDate} or a {@code LocalDateTime}
- *     in the ISO 8601 format, in the same format as the bounds.</li>
+ *     in the ISO 8601 format, in the same format as the bounds.
+ *     A number out of the limits of the length and the scale (see {@link BigDecimalString})
+ *     cannot be read, and is not within the range.</li>
  * </ul>
  *
  * <p>For dates and times, {@code "now"} can also be specified as a bound, with an amount

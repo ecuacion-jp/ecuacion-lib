@@ -274,6 +274,14 @@ public class ComparisonTestBean {
 
     @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
         typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
+    public static class NumberOutOfLimits {
+      // out of the limits of BigDecimalStringUtil: regarded as unconvertible
+      private String amount = "1E999999999";
+      private String limit = "9".repeat(1001);
+    }
+
+    @LessThan(propertyPath = "amount", baselinePropertyPath = "limit",
+        typeConversionFromString = jp.ecuacion.lib.validation.constraints.enums.TypeConversionFromString.NUMBER)
     public static class NumberUnconvertibleBaseline {
       private String amount = "3,000";
       private String limit = "1e";

@@ -36,6 +36,26 @@ public class SearchForm {
 
 数値系のバリデーターは、カンマを取り除いてからチェックするので、`1,234` も有効です（カンマの位置はチェックしません）。
 
+### 数値文字列の上限
+
+`@BigDecimalString` は、`new BigDecimal(String)` で読める文字列（`1.5`、`-0.5`、`+1`、`1E3` など）を、次の上限の範囲で受け付けます。
+
+| 上限 | 値 | 無効になる値の例 |
+| ---- | ---- | ---- |
+| 文字数（カンマを取り除いた後） | 1,000 文字まで | 1,001 桁の数値 |
+| スケールの絶対値 | 1,000 まで | `1E1001`、`1E-1001`、`1E999999999` |
+
+値はエンドユーザーが送るもので、長い数値文字列の読み込みには長さの2乗に比例した時間がかかります（数十万桁で数秒）。
+`1E999999999` のように指数が大きい数値は読み込み自体は速いものの、検証後にアプリで変換すると（`toPlainString()` や `setScale(2)` など）メモリや時間を使い切ります。
+上限は、こうした値を受け付けないためのものです。実用上の数値よりはるかに大きいので、設定では変えられません。
+
+同じ上限は、文字列を数値として読むすべての箇所に適用されます。
+[比較バリデーター](comparison.md)の `typeConversionFromString = NUMBER`、[条件付きバリデーター](when.md)の `@NumberRangeWhen`・`@DigitsWhen`・`conditionValueRange` です。
+上限を超えた値は、数値でない値と同じ扱いになります。
+
+なお、Jakarta Validation（Hibernate Validator）の `@DecimalMin` / `@DecimalMax` / `@Digits` には、`CharSequence` に対するこのような上限はありません。
+これらを使う場合は、リクエストのサイズを制限してください（Spring Boot の `server.tomcat.max-http-form-post-size` など）。
+
 `@DateString` は日付を厳密に解釈します。`2026-02-30` や `2026-13-01` のように存在しない日付は無効です。
 `format` は `DateTimeFormatter` のパターンで、年は `yyyy` と `uuuu` のどちらでも指定できます。
 

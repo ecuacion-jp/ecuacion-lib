@@ -41,7 +41,9 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
  *     {@code Integer} or {@code Double}) or a {@code CharSequence} (like {@code String}).
  *     A {@code CharSequence} is read with {@code new BigDecimal(String)}, as with
  *     {@code @Digits}; a value which cannot be read as a number is invalid
- *     (with {@code oppositeWhenConditionNotSatisfied} too).</p>
+ *     (with {@code oppositeWhenConditionNotSatisfied} too).
+ *     A value out of the limits of the length and the scale (see {@link BigDecimalString})
+ *     is also regarded as a value which cannot be read.</p>
  *
  * <p>Empty values ({@code null} and {@code ""}) of {@code propertyPath} are always valid,
  *     both when the condition is satisfied and when the opposite is validated

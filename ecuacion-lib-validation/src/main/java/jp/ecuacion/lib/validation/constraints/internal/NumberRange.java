@@ -23,7 +23,9 @@ import org.jspecify.annotations.Nullable;
  * Holds a range of numbers and decides where a value is relative to the range.
  *
  * <p>Used by {@code @NumberRangeWhen} and the condition value range ({@code @ConditionRange}).
- *     The bounds are read with {@code new BigDecimal(String)}, as with {@code @DecimalMin}.</p>
+ *     The bounds are read with {@code new BigDecimal(String)}, as with {@code @DecimalMin}.
+ *     A {@code CharSequence} value is read with {@link BigDecimalStringUtil#parseOrNull(String)},
+ *     which has limits of the length and the scale, since it's a value sent by end users.</p>
  */
 public class NumberRange {
 
@@ -171,12 +173,8 @@ public class NumberRange {
     } else if (value instanceof CharSequence cs) {
       // Read in the same way as Hibernate Validator's DecimalMin / DecimalMax validators
       // for CharSequence: a value which cannot be read is invalid. Commas are not removed.
-      try {
-        return new BigDecimal(cs.toString());
-
-      } catch (NumberFormatException e) {
-        return null;
-      }
+      // A value out of the limits of BigDecimalStringUtil is also regarded as unreadable.
+      return BigDecimalStringUtil.parseOrNull(cs.toString());
 
     } else {
       throw new RuntimeException("The data type must be one of BigDecimal, BigInteger, Long, "

@@ -302,7 +302,8 @@ public abstract class ComparisonValidator<A extends Annotation, T> extends Class
   private @Nullable Object convert(String value) {
     try {
       if (typeConversionFromString == TypeConversionFromString.NUMBER) {
-        return new BigDecimal(value.replaceAll(",", ""));
+        // null (unconvertible) also when it's out of the limits of BigDecimalStringUtil.
+        return BigDecimalStringUtil.parseOrNull(value.replaceAll(",", ""));
       }
 
       return LocalDate.parse(value, dateFormatter);
