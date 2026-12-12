@@ -38,6 +38,9 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
  *     ({@code oppositeWhenConditionNotSatisfied}), in the same way as the other validators
  *     checking the format of a value. To require a value while the condition is satisfied,
  *     add {@link NotEmptyWhen} with the same condition.</p>
+ *
+ * <p>The datatype of {@code propertyPath} is {@code CharSequence} (like {@code String}),
+ *     as with {@code jakarta.validation.constraints.Pattern}.</p>
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -130,7 +133,8 @@ public @interface StringWhen {
    *     one of the values of this field is equal to the value of conditionPropertyPath.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    *
    * @return an array of string values
    */
@@ -153,7 +157,8 @@ public @interface StringWhen {
    *     To skip the validation when the value is empty, add the condition
    *     {@code conditionValueState = NOT_EMPTY} to {@code conditions}.</p>
    *
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    *
    * @return regular expression
    */

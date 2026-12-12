@@ -31,6 +31,9 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 
 /**
  * Checks if specified {@code propertyPath} is empty only when condition is satisfied.
+ *
+ * <p>{@code null} and a {@code CharSequence} (like {@code String}) of length {@code 0}
+ *     are empty. Any other value is not empty.</p>
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -92,7 +95,8 @@ public @interface EmptyWhen {
    *     one of the values of this field is equal to the value of conditionPropertyPath.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    * 
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    * 
    * @return an array of string values
    */
@@ -115,7 +119,8 @@ public @interface EmptyWhen {
    *     To skip the validation when the value is empty, add the condition
    *     {@code conditionValueState = NOT_EMPTY} to {@code conditions}.</p>
    *     
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    * 
    * @return regular expression
    */

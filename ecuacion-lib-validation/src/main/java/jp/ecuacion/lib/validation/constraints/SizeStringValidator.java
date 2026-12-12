@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Provides the validation logic for {@code SizeString}.
  */
-public class SizeStringValidator implements ConstraintValidator<SizeString, String> {
+public class SizeStringValidator implements ConstraintValidator<SizeString, CharSequence> {
 
   private int min;
   private int max;
@@ -56,7 +56,8 @@ public class SizeStringValidator implements ConstraintValidator<SizeString, Stri
    *     (= an empty string ("")) or not (= null).</p>
    */
   @Override
-  public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
+  public boolean isValid(@Nullable CharSequence value,
+      @Nullable ConstraintValidatorContext context) {
 
     // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {

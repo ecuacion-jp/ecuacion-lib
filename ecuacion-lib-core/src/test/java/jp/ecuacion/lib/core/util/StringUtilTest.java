@@ -139,6 +139,13 @@ public class StringUtilTest {
     }
 
     @Test
+    @DisplayName("CharSequence other than String is checked by its length")
+    void charSequenceCheckedByLength() {
+      assertThat(StringUtil.isObjectNullOrEmpty(new StringBuilder())).isTrue();
+      assertThat(StringUtil.isObjectNullOrEmpty(new StringBuilder("a"))).isFalse();
+    }
+
+    @Test
     @DisplayName("non-String non-null object returns false")
     void nonStringNonNullReturnsFalse() {
       assertThat(StringUtil.isObjectNullOrEmpty(1)).isFalse();

@@ -78,9 +78,12 @@ baselinePropertyPath = "endDate"
 
 数値型: `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`, `BigInteger`, `BigDecimal`
 
-日付型: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
+日付・時刻型: `LocalDate`, `LocalDateTime`, `LocalTime`, `OffsetDateTime`, `OffsetTime`, `ZonedDateTime`, `Instant`, `Year`, `YearMonth`, `MonthDay`, `java.util.Date`, `java.util.Calendar`, `JapaneseDate` などの `ChronoLocalDate`（`@Future` / `@Past` が対象とする型と同じ）
 
-文字列: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
+数値・日付・時刻の比較は、`equals` ではなく大小の順序で行います。
+`BigDecimal` の `1.0` と `1.00` や、オフセットが違っても同じ時点を表す `OffsetDateTime` は、等しい値として扱います。
+
+文字列（`String`・`StringBuilder` などの `CharSequence`）: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
 
 ---
 

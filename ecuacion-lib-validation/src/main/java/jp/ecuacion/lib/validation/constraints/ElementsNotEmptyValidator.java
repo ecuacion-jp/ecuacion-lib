@@ -17,7 +17,9 @@ package jp.ecuacion.lib.validation.constraints;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import java.lang.reflect.Array;
 import java.util.Collection;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,9 +37,10 @@ public class ElementsNotEmptyValidator implements ConstraintValidator<ElementsNo
   public void initialize(@Nullable ElementsNotEmpty constraintAnnotation) {}
 
   /**
-   * Checks if an array or a {@code Collection} has at least one element.
+   * Checks if an array, a {@code Collection} or a {@code Map} has at least one element.
    *
-   * <p>{@code null} and an array / {@code Collection} of size {@code 0} are invalid.</p>
+   * <p>{@code null} and an array / {@code Collection} / {@code Map} of size {@code 0}
+   *     are invalid.</p>
    */
   @Override
   public boolean isValid(@Nullable Object value, @Nullable ConstraintValidatorContext context) {
@@ -45,16 +48,21 @@ public class ElementsNotEmptyValidator implements ConstraintValidator<ElementsNo
       return false;
     }
 
-    if (value instanceof Object[] array) {
-      return array.length > 0;
+    // Covers arrays of primitives (like int[]) as well as arrays of objects.
+    if (value.getClass().isArray()) {
+      return Array.getLength(value) > 0;
     }
 
     if (value instanceof Collection<?> collection) {
       return !collection.isEmpty();
     }
 
+    if (value instanceof Map<?, ?> map) {
+      return !map.isEmpty();
+    }
+
     throw new IllegalArgumentException(
-        "@ElementsNotEmpty can only be used on an array or a Collection. Actual type: "
+        "@ElementsNotEmpty can only be used on an array, a Collection or a Map. Actual type: "
             + value.getClass());
   }
 }

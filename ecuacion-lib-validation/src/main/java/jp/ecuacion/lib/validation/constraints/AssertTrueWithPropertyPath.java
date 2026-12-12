@@ -26,6 +26,9 @@ import jp.ecuacion.lib.core.annotation.PropertyPathAttribute;
 
 /**
  * Is valid when the return value of the method is {@code true}.
+ *
+ * <p>{@code null} (of a method returning {@code Boolean}) is also valid,
+ *     as with {@code jakarta.validation.constraints.AssertTrue}.</p>
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

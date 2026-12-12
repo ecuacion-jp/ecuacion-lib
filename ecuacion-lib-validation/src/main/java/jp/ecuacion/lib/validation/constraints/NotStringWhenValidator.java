@@ -48,11 +48,11 @@ public class NotStringWhenValidator extends ValidateWhenValidator<NotStringWhen,
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (!(valueOfField instanceof String)) {
-      throw new RuntimeException("The data type of propertyPath must be String.");
+    if (!(valueOfField instanceof CharSequence cs)) {
+      throw new RuntimeException("The data type of propertyPath must be CharSequence.");
     }
 
-    return !Arrays.asList(propertyValueString).contains(valueOfField);
+    return !Arrays.asList(propertyValueString).contains(cs.toString());
   }
 
   @Override
