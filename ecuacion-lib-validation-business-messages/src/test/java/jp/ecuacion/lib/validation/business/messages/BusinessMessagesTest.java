@@ -20,14 +20,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.AssertTrue;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.DateRangeWhen;
+import jp.ecuacion.lib.validation.constraints.DigitsWhen;
 import jp.ecuacion.lib.validation.constraints.FalseWhen;
 import jp.ecuacion.lib.validation.constraints.NotEmptyWhen;
 import jp.ecuacion.lib.validation.constraints.NotNullWhen;
 import jp.ecuacion.lib.validation.constraints.NullWhen;
+import jp.ecuacion.lib.validation.constraints.NumberRangeWhen;
+import jp.ecuacion.lib.validation.constraints.PatternWhen;
 import jp.ecuacion.lib.validation.constraints.TrueWhen;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.junit.jupiter.api.DisplayName;
@@ -77,6 +83,36 @@ public class BusinessMessagesTest {
             "must not be selected when 'falseWhenBean.cond' is not selected, and selected otherwise",
             "「falseWhenBean.cond」が選択されていない場合は選択しないようにし、"
             + "それ以外の場合は選択するようにしてください"),
+        Arguments.of(new PatternWhenBean(),
+            "must be in the correct format (digits only) when 'patternWhenBean.cond' is selected,"
+            + " and must not be in that format otherwise",
+            "「patternWhenBean.cond」が選択されている場合は適切な形式（digits only）で入力し、"
+            + "それ以外の場合は指定の形式以外で入力してください"),
+        Arguments.of(new NumberRangeWhenBean(),
+            "must be at least 1 and at most 10 when 'numberRangeWhenBean.cond' is selected,"
+            + " and must be outside that range otherwise",
+            "「numberRangeWhenBean.cond」が選択されている場合は1以上10以下の数値を入力し、"
+            + "それ以外の場合はその範囲外の数値を入力してください"),
+        Arguments.of(new NumberRangeWhenExclusiveBean(),
+            "must be greater than 0 when 'numberRangeWhenExclusiveBean.cond' is selected",
+            "「numberRangeWhenExclusiveBean.cond」が選択されている場合は0より大きい数値を入力してください"),
+        Arguments.of(new DateRangeWhenBean(),
+            "must be on or after 2025-04-01 and today or earlier"
+            + " when 'dateRangeWhenBean.cond' is selected",
+            "「dateRangeWhenBean.cond」が選択されている場合は2025-04-01以降、今日以前の日付を入力してください"),
+        Arguments.of(new DateRangeWhenFutureBean(),
+            "must be after today when 'dateRangeWhenFutureBean.cond' is selected",
+            "「dateRangeWhenFutureBean.cond」が選択されている場合は今日より後の日付を入力してください"),
+        Arguments.of(new DigitsWhenBean(),
+            "must have at most 3 integer digits and 2 fractional digits"
+            + " when 'digitsWhenBean.cond' is selected",
+            "「digitsWhenBean.cond」が選択されている場合は整数3桁以内、小数点以下2桁以内の数値を入力してください"),
+        Arguments.of(new DigitsWhenOppositeBean(),
+            "must have at most 3 integer digits and 2 fractional digits"
+            + " when 'digitsWhenOppositeBean.cond' is selected,"
+            + " and must be outside that range otherwise",
+            "「digitsWhenOppositeBean.cond」が選択されている場合は整数3桁以内、小数点以下2桁以内の数値を入力し、"
+            + "それ以外の場合はその範囲外の数値を入力してください"),
         Arguments.of(new AssertTrueBean(), "must be selected", "選択してください"));
   }
 
@@ -128,6 +164,65 @@ public class BusinessMessagesTest {
   private static class FalseWhenBean {
     private boolean field = true;
     private boolean cond = false;
+  }
+
+  @PatternWhen(propertyPath = "field", regexp = "\\d+", description = "digits only",
+      conditionPropertyPath = "cond", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class PatternWhenBean {
+    private String field = "abc";
+    private boolean cond = true;
+  }
+
+  @NumberRangeWhen(propertyPath = "field", min = "1", max = "10",
+      conditionPropertyPath = "cond", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class NumberRangeWhenBean {
+    private int field = 11;
+    private boolean cond = true;
+  }
+
+  @NumberRangeWhen(propertyPath = "field", min = "0", minInclusive = false,
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class NumberRangeWhenExclusiveBean {
+    private int field = 0;
+    private boolean cond = true;
+  }
+
+  @DateRangeWhen(propertyPath = "field", min = "2025-04-01", max = "now",
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class DateRangeWhenBean {
+    private LocalDate field = LocalDate.of(2025, 3, 31);
+    private boolean cond = true;
+  }
+
+  @DateRangeWhen(propertyPath = "field", min = "now", minInclusive = false,
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class DateRangeWhenFutureBean {
+    private LocalDate field = LocalDate.of(2000, 1, 1);
+    private boolean cond = true;
+  }
+
+  @DigitsWhen(propertyPath = "field", integer = 3, fraction = 2,
+      conditionPropertyPath = "cond", conditionValueBoolean = true)
+  @SuppressWarnings("unused")
+  private static class DigitsWhenBean {
+    private BigDecimal field = new BigDecimal("1234.5");
+    private boolean cond = true;
+  }
+
+  @DigitsWhen(propertyPath = "field", integer = 3, fraction = 2,
+      conditionPropertyPath = "cond", conditionValueBoolean = true,
+      oppositeWhenConditionNotSatisfied = true)
+  @SuppressWarnings("unused")
+  private static class DigitsWhenOppositeBean {
+    private BigDecimal field = new BigDecimal("1234.5");
+    private boolean cond = true;
   }
 
   @SuppressWarnings("unused")

@@ -60,15 +60,19 @@ When系アノテーションには、次のものがあります。`propertyPath
 | `@NotNullWhen` | `null` でないこと | なし |
 | `@EmptyWhen` | 空（null または空文字。`StringBuilder` などの `CharSequence` も長さ 0 なら空）であること | なし |
 | `@NotEmptyWhen` | 空でないこと（`@NotEmpty` と同じく `CharSequence` が対象） | なし |
+| `@NotBlankWhen` | 空白でないこと（`null`・空・空白文字だけを NG。`@NotBlank` と同じ） | なし |
 | `@PatternWhen` | 正規表現に合致すること | `regexp`、`description` |
 | `@NotPatternWhen` | 正規表現に合致しないこと | `regexp`、`description` |
 | `@StringWhen` | 指定した文字列のいずれかであること | `string` |
 | `@NotStringWhen` | 指定した文字列のいずれでもないこと | `string` |
 | `@ValueOfPropertyPathWhen` | 別フィールドと同値であること | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | 別フィールドと異なること | `valuePropertyPath` |
+| `@NumberRangeWhen` | 範囲内の数値であること（`@DecimalMin` / `@DecimalMax` に当たる） | `min`、`max`、`minInclusive`、`maxInclusive` |
+| `@DateRangeWhen` | 範囲内の日付・時刻であること（`@Future` / `@Past` に当たる） | `min`、`max`、`minInclusive`、`maxInclusive`、`format` |
+| `@DigitsWhen` | 桁数の範囲内の数値であること（`@Digits` に当たる） | `integer`、`fraction` |
 
-`@TrueWhen` / `@FalseWhen`、`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` は、
-空の値（`null` と `""`）を valid として扱います。`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
+`@TrueWhen` / `@FalseWhen`、`@PatternWhen` / `@NotPatternWhen`、`@StringWhen` / `@NotStringWhen`、`@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`、
+`@NumberRangeWhen`、`@DateRangeWhen`、`@DigitsWhen` は、空の値（`null` と `""`）を valid として扱います。`oppositeWhenConditionNotSatisfied` で反対を検証するときも同じです。
 入力を必須にしたい場合は、同じ条件の `@NotEmptyWhen`（`@TrueWhen` / `@FalseWhen` なら `@NotNullWhen`）を組み合わせてください
 （[null・空文字の扱い](blank-handling.md)を参照）。
 
@@ -102,7 +106,7 @@ public class OrderForm { ... }
 public class OrderForm { ... }
 ```
 
-#### @EmptyWhen / @NotEmptyWhen
+#### @EmptyWhen / @NotEmptyWhen / @NotBlankWhen
 
 ```java
 // 個人として申し込むとき（corporate が false のとき）、companyName は空であること
@@ -113,6 +117,8 @@ public class OrderForm { ... }
 )
 public class ApplicationForm { ... }
 ```
+
+`@NotBlankWhen` も同じ書き方です。`@NotBlank` と同じく、空白文字だけの文字列も空白として扱います。
 
 #### @PatternWhen / @NotPatternWhen
 
@@ -174,6 +180,100 @@ public class AccountSettingsForm { ... }
 `valuePropertyPath` のフィールドが `hideValue()` されている場合（パスワードなど）は、値の代わりに項目名が表示されます
 （「〜場合は「新しいパスワード」と同じ値にしてください」。[Item](../item/item.md) を参照）。
 
+#### @NumberRangeWhen
+
+```java
+// 分割払いのとき（installment が true のとき）、支払回数は 2 以上 24 以下であること
+@NumberRangeWhen(
+    propertyPath = "numberOfPayments",
+    min = "2",
+    max = "24",
+    conditionPropertyPath = "installment",
+    conditionValueBoolean = true
+)
+public class PaymentForm { ... }
+```
+
+`min` / `max` は `new BigDecimal(String)` で読みます。片方だけでも、両方でも指定できます。
+既定では境界の値を含みます。含めない場合は `minInclusive = false` / `maxInclusive = false` を指定します。
+対象のフィールドは数値（`BigDecimal`・`BigInteger`・`Long`・`Integer`・`Short`・`Byte`・`Double`・`Float`）か `CharSequence` です。
+`CharSequence` は `@DecimalMin` と同じく数値として読み（カンマは取り除きません）、読めない値は NG です。
+`oppositeWhenConditionNotSatisfied` を指定すると、条件が成立しないときは範囲外であることを検証します。
+
+#### @DateRangeWhen
+
+```java
+// 予約するとき（reserves が true のとき）、予約日は明日以降であること
+@DateRangeWhen(
+    propertyPath = "reservationDate",
+    min = "now+P1D",
+    conditionPropertyPath = "reserves",
+    conditionValueBoolean = true
+)
+public class ReservationForm { ... }
+```
+
+`min` / `max` には、ISO 8601 形式の日付・時刻（`"2025-04-01"`、`"2025-04-01T09:00:00"` など）か `"now"` を指定します。
+`"now"` は、`LocalDate` なら今日、`LocalTime` なら現在時刻、それ以外は現在日時です。`@Future` と同じく、Jakarta Validation の `ClockProvider` から取ります。
+`"now"` には ISO 8601 形式の期間を足せます（`"now+P1D"`：明日、`"now-P18Y"`：18年前、`"now+PT1H"`：1時間後）。
+
+| 標準の制約 | `@DateRangeWhen` での書き方 |
+| ---------- | ------------------------- |
+| `@Future` | `min = "now", minInclusive = false` |
+| `@FutureOrPresent` | `min = "now"` |
+| `@Past` | `max = "now", maxInclusive = false` |
+| `@PastOrPresent` | `max = "now"` |
+
+対象のフィールドは `LocalDate`・`LocalDateTime`・`LocalTime`・`OffsetDateTime`・`ZonedDateTime`・`Instant`・`CharSequence` です。
+`CharSequence` は `format`（既定は `yyyy-MM-dd`。`@DateString` と同じく厳密に読みます）で読み、書式に時刻があれば `LocalDateTime` として読みます。
+この場合も、`min` / `max` は ISO 8601 形式で書きます。
+
+`"now"` から片側だけの範囲の場合、メッセージは `@Future` などと同じ文になります（「〜場合は未来の日付にしてください」）。
+期間付きの `"now"`（`"now+P1D"` など）は、計算した日時で表示します。日時は `T` を使わずに表示します（「2025-04-01 11:00:00」）。
+
+#### @DigitsWhen
+
+```java
+// 外貨で支払うとき（foreignCurrency が true のとき）、金額は整数 7 桁以内、小数 2 桁以内であること
+@DigitsWhen(
+    propertyPath = "amount",
+    integer = 7,
+    fraction = 2,
+    conditionPropertyPath = "foreignCurrency",
+    conditionValueBoolean = true
+)
+public class PaymentForm { ... }
+```
+
+判定は `@Digits` と同じです（小数部の末尾の 0 は数えません）。対象のフィールドは `Number` か `CharSequence` です。
+
+### 標準の制約との対応
+
+Jakarta Validation の標準の制約に対応する When 系アノテーションは、次のとおりです。
+
+| 標準の制約 | When 系アノテーション |
+| ---------- | ------------------- |
+| `@Null` / `@NotNull` | `@NullWhen` / `@NotNullWhen` |
+| `@NotEmpty` | `@NotEmptyWhen`（反対は `@EmptyWhen`） |
+| `@NotBlank` | `@NotBlankWhen` |
+| `@AssertTrue` / `@AssertFalse` | `@TrueWhen` / `@FalseWhen` |
+| `@Pattern` | `@PatternWhen` / `@NotPatternWhen` |
+| `@Min` / `@Max` / `@DecimalMin` / `@DecimalMax` / `@Positive` / `@PositiveOrZero` / `@Negative` / `@NegativeOrZero` | `@NumberRangeWhen` |
+| `@Future` / `@FutureOrPresent` / `@Past` / `@PastOrPresent` | `@DateRangeWhen` |
+| `@Digits` | `@DigitsWhen` |
+| `@Size` | なし（下記を参照） |
+| `@Email` | なし（下記を参照） |
+
+範囲は条件側でも使えます（[conditionValueRange](#conditionvaluerange--範囲) を参照）。
+
+次のものは、意図して用意していません。
+
+- **`@Email`**：正しいメールアドレスの基準はアプリによって異なり、`@PatternWhen` で書けるため。
+- **`@Size`**：今のところ用意していません。文字列なら `@PatternWhen`（`regexp = ".{2,10}"` など）で書けます。
+- **`@AssertTrueWithPropertyPath` の `false` 版**：`@FalseWhen` で書けるため。
+- **条件側の桁数（`@Digits`）**：桁数で検証するかどうかを決める場面が考えにくいため。
+- **複数項目の `@NotBlank`（`@AnyNotBlank` など）**：`@AnyNotEmpty` などで書けるため。要望があれば追加を検討します。
+
 ---
 
 ## 条件値の指定
@@ -192,6 +292,7 @@ public class AccountSettingsForm { ... }
 | 指定文字列のいずれかであること | `conditionValueString` |
 | 正規表現に合致すること | `conditionValuePatternRegexp` |
 | 別フィールドと同値であること | `conditionValuePropertyPath` |
+| 数値・日付の範囲内であること | `conditionValueRange` |
 
 これらの属性を複数同時に設定した場合や、いずれも設定しなかった場合はエラーになります。
 
@@ -292,6 +393,32 @@ public class AccountSettingsForm { ... }
 
 エラーメッセージには、別のフィールドの値が表示されます。
 別のフィールドが `hideValue()` されている場合（パスワードなど）は、代わりに項目名が表示されます（[Item](../item/item.md) を参照）。
+
+### conditionValueRange — 範囲
+
+`@ConditionRange` で指定した範囲内のときに条件が成立します（`conditionOperator = NOT_EQUAL_TO` なら範囲外のとき）。
+`min`・`max` のどちらか、または両方を指定します。既定では境界の値を含みます（`minInclusive` / `maxInclusive`）。
+
+```java
+// 年齢が 18 以上 65 未満のとき、職業は空でないこと
+@NotEmptyWhen(
+    propertyPath = "occupation",
+    conditionPropertyPath = "age",
+    conditionValueRange = @ConditionRange(min = "18", max = "65", maxInclusive = false)
+)
+
+// 生年月日が 18 年前以前のとき（成人のとき）、保護者の同意は不要（null）であること
+@NullWhen(
+    propertyPath = "parentConsent",
+    conditionPropertyPath = "birthDate",
+    conditionValueRange = @ConditionRange(max = "now-P18Y")
+)
+```
+
+数値の範囲か日付の範囲かは、`conditionPropertyPath` のフィールドの型で決まります。範囲の書き方は `@NumberRangeWhen` / `@DateRangeWhen` と同じです（`"now"` も使えます）。
+`CharSequence` のフィールドは、範囲が数値なら数値として、そうでなければ ISO 8601 形式の日付（日時）として読みます。
+`conditionValuePatternRegexp` と同じく、`null` と読めない値（`""` など）は範囲内ではないので、`NOT_EQUAL_TO` では `null` のときに条件が成立します。
+メッセージでは、`"now"`（期間付きを含む）は計算した日時で表示します（「「生年月日」が2007-04-01以前の場合は〜」）。
 
 ---
 

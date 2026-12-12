@@ -45,8 +45,8 @@ public class NotValueOfPropertyPathWhenValidator
         annotation.conditionPropertyPath(), annotation.conditionOperator(),
         annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
         annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
-        annotation.conditionValueState(), annotation.conditions(),
-        annotation.oppositeWhenConditionNotSatisfied());
+        annotation.conditionValueState(), annotation.conditionValueRange(),
+        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied());
 
     this.valuePropertyPath = annotation.valuePropertyPath();
   }
@@ -61,7 +61,7 @@ public class NotValueOfPropertyPathWhenValidator
   @Override
   public boolean internalIsValid(Object instance, Object[] valuesOfPropertyPaths,
       @Nullable ConstraintValidatorContext context) {
-    boolean satisfiesCondition = getSatisfiesCondition(instance);
+    boolean satisfiesCondition = getSatisfiesCondition(instance, context);
     List<@Nullable Object> propertyValues = computePropertyValues(instance);
 
     for (int i = 0; i < propertyPaths.length; i++) {

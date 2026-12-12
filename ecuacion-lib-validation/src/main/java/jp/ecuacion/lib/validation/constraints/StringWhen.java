@@ -110,8 +110,8 @@ public @interface StringWhen {
    *
    * <p>The condition value is specified by exactly one of
    *     {@code conditionValueString}, {@code conditionValuePatternRegexp},
-   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} and
-   *     {@code conditionValueState}.</p>
+   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean},
+   *     {@code conditionValueState} and {@code conditionValueRange}.</p>
    *
    * @return conditionPropertyPath
    */
@@ -218,6 +218,23 @@ public @interface StringWhen {
    * @return ConditionValueState
    */
   ConditionValueState conditionValueState() default ConditionValueState.UNSPECIFIED;
+
+  /**
+   * Specifies condition value range.
+   *
+   * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
+   *     the value of {@code conditionPropertyPath} is within the range.<br>
+   *     Otherwise (out of the range) when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.
+   *     See {@link ConditionRange} for the supported datatypes and the format of the bounds.
+   *     </p>
+   *
+   * <p>The datatype is an array only so that "unset" can be expressed (an empty array);
+   *     set exactly one range, e.g. {@code conditionValueRange = @ConditionRange(min = "18")}.
+   *     Setting two or more values throws an exception.</p>
+   *
+   * @return an array holding at most one range
+   */
+  ConditionRange[] conditionValueRange() default {};
 
   /**
    * Specifies the property path whose value is shown in the error message

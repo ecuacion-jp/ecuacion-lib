@@ -42,5 +42,8 @@ public enum ConditionValue {
   PATTERN,
 
   // Setting value of conditionValuePropertyPath is needed.
-  VALUE_OF_PROPERTY_PATH;
+  VALUE_OF_PROPERTY_PATH,
+
+  // Setting value of conditionValueRange is needed.
+  RANGE;
 }

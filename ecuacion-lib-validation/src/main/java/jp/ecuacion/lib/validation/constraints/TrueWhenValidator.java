@@ -37,8 +37,8 @@ public class TrueWhenValidator extends ValidateWhenValidator<TrueWhen, Object> {
         annotation.conditionPropertyPath(), annotation.conditionOperator(),
         annotation.conditionValueString(), annotation.conditionValuePatternRegexp(),
         annotation.conditionValuePropertyPath(), annotation.conditionValueBoolean(),
-        annotation.conditionValueState(), annotation.conditions(),
-        annotation.oppositeWhenConditionNotSatisfied());
+        annotation.conditionValueState(), annotation.conditionValueRange(),
+        annotation.conditions(), annotation.oppositeWhenConditionNotSatisfied());
   }
 
   @Override

@@ -7,8 +7,8 @@ The validators in `ecuacion-lib-validation` follow these rules for empty values 
 | Validator | Empty values (`null` / `""`) |
 | --- | --- |
 | Validators that check the format or the value itself (`@PatternWithDescription`, `@IntegerString`, `@LessThan`, etc.) | **valid** |
-| Conditional validators (`@XxxWhen`) that check the value itself (`@TrueWhen` / `@FalseWhen`, `@PatternWhen`, `@StringWhen`, `@ValueOfPropertyPathWhen` and their `Not` counterparts) | **valid** (both when the condition is satisfied and when the opposite is validated) |
-| Validators whose purpose is to check emptiness (`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen`, `@AllOrNoneEmpty`, etc.) | validated as their purpose |
+| Conditional validators (`@XxxWhen`) that check the value itself (`@TrueWhen` / `@FalseWhen`, `@PatternWhen`, `@StringWhen`, `@ValueOfPropertyPathWhen` and their `Not` counterparts, `@NumberRangeWhen`, `@DateRangeWhen`, `@DigitsWhen`) | **valid** (both when the condition is satisfied and when the opposite is validated) |
+| Validators whose purpose is to check emptiness (`@NotEmptyWhen` / `@EmptyWhen` / `@NotNullWhen` / `@NullWhen` / `@NotBlankWhen`, `@AllOrNoneEmpty`, etc.) | validated as their purpose |
 
 To require a value, combine the validator with `@NotEmpty` (or `@NotEmptyWhen` / `@NotNullWhen` with the same condition for the conditional validators).
 
@@ -76,7 +76,8 @@ Treating empty strings as valid lets you handle both situations through combinat
 ## Conditional Validators (@XxxWhen)
 
 The conditional validators (`@XxxWhen`) that validate the value itself treat empty values (`null` and `""`) as valid in the same way:
-`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`.
+`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen`, `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`,
+`@NumberRangeWhen`, `@DateRangeWhen` and `@DigitsWhen`.
 This applies both when the condition is satisfied and when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
 `@TrueWhen` / `@FalseWhen` treat `null` as valid in the same way as `@AssertTrue` / `@AssertFalse` of Jakarta Validation.
 
