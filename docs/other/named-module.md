@@ -19,7 +19,7 @@ those classes to the `ecuacion-lib` modules.
 | Obtaining values in class validators with `propertyPath` (comparison validators, conditional validators, collection assertions, etc.) | `jp.ecuacion.lib.core` | An exception is thrown |
 | Obtaining values in `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` | `jp.ecuacion.lib.core` | An exception is thrown |
 | Resolving item names in error messages (for nested items) | `jp.ecuacion.lib.core` | An exception is thrown |
-| Calling methods in `@ReturnTrue` | `jp.ecuacion.lib.validation` | An exception is thrown |
+| Calling methods in `@AssertTrueWithMethodName` | `jp.ecuacion.lib.validation` | An exception is thrown |
 | Calling `customizedItems()` of `ItemContainer` (including inheritance from parent classes) | `jp.ecuacion.lib.core` | An exception is thrown (with `exports` only instead of `opens`, no exception is thrown, but inheritance from parent classes does not work) |
 
 To obtain values, `setAccessible(true)` is used so that `private` fields can also be accessed.
@@ -41,7 +41,7 @@ module com.example.myapp {
 }
 ```
 
-- `opens` to `jp.ecuacion.lib.validation` is needed only when you use `@ReturnTrue`.
+- `opens` to `jp.ecuacion.lib.validation` is needed only when you use `@AssertTrueWithMethodName`.
 - `opens` to `org.hibernate.validator` is needed regardless of `ecuacion-lib`
   when you use Jakarta Validation (Hibernate Validator) in named module environments.
 

@@ -23,7 +23,7 @@ annotations (`@NotNull`, `@Size`, etc.).
 
 | Level | Description | Representative Annotations |
 | ------ | ---- | ---------------------- |
-| Class level | Applied to the entire class, validates relationships between multiple fields | `@TrueWhen`, `@GreaterThan`, `@AnyNotNull`, `@ReturnTrue` |
+| Class level | Applied to the entire class, validates relationships between multiple fields | `@TrueWhen`, `@GreaterThan`, `@AnyNotNull`, `@AssertTrueWithMethodName` |
 | Field level | Applied to individual fields | `@IntegerString`, `@EnumElement`, `@PatternWithDescription` |
 | Method level | Applied to methods, validates their return values | `@AssertTrueWithPropertyPath` |
 
@@ -98,7 +98,7 @@ Validates the null/empty state of multiple fields in bulk, or validates the retu
 | `@AnyNotNull` | At least one of the specified fields must not be `null` |
 | `@AllOrNoneNull` | All fields are `null`, or all fields are not `null` |
 | `@AssertTrueWithPropertyPath` | Field-associated equivalent of `@AssertTrue` |
-| `@ReturnTrue` | The specified method must return `true` |
+| `@AssertTrueWithMethodName` | The specified method must return `true` |
 | 4 more | ... |
 
 ---

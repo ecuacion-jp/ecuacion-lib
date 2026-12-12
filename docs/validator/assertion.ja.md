@@ -36,12 +36,12 @@ for (ConstraintViolation<?> cv : set) {
 
 ---
 
-## ReturnTrue — クラスレベルのメソッドバリデーター
+## AssertTrueWithMethodName — クラスレベルのメソッドバリデーター
 
 クラスに付与し、`methodName` で指定したメソッドが `true` を返すことを検証します。クラスレベルのアノテーションです。
 
 ```java
-@ReturnTrue(
+@AssertTrueWithMethodName(
     methodName = "isDateRangeValid",
     propertyPath = {"startDate", "endDate"},
     message = "開始日は終了日より前に設定してください"
@@ -61,6 +61,6 @@ public class EventForm {
 | `message` | エラーメッセージ（メッセージキーまたはリテラル文字列） |
 
 通常は `@AssertTrueWithPropertyPath` で十分です。
-`@ReturnTrue` は、`CreateMultipleConstraintViolationsConstraintValidatorFactory` で `ConstraintViolation` をフィールドごとに生成する場合に、
+`@AssertTrueWithMethodName` は、`CreateMultipleConstraintViolationsConstraintValidatorFactory` で `ConstraintViolation` をフィールドごとに生成する場合に、
 `getPropertyPath()` に付くメソッド名の prefix（`dateRangeValid.startDate` の `dateRangeValid.`）を避けたいときに使います
 （[クラス・メソッドバリデーターの補足](class-method-validator-notes.md) を参照）。

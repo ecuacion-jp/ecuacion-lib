@@ -233,12 +233,12 @@ public class MiscValidatorsTest {
   }
 
   // -------------------------------------------------------------------------
-  // ReturnTrue
+  // AssertTrueWithMethodName
   // -------------------------------------------------------------------------
 
   @Nested
-  @DisplayName("@ReturnTrue")
-  class ReturnTrueTests {
+  @DisplayName("@AssertTrueWithMethodName")
+  class AssertTrueWithMethodNameTests {
 
     @Test
     @DisplayName("method returning true passes")
@@ -252,12 +252,13 @@ public class MiscValidatorsTest {
       assertThat(validator.validate(new FalseBean())).hasSize(1);
     }
 
-    @ReturnTrue(methodName = "check", propertyPath = {"field"}, message = "must be true")
+    @AssertTrueWithMethodName(methodName = "check", propertyPath = {"field"},
+        message = "must be true")
     private static class TrueBean {
       @SuppressWarnings("unused")
       private String field = "dummy";
 
-      // public is required because ReturnTrueValidator looks up the method via
+      // public is required because AssertTrueWithMethodNameValidator looks up the method via
       // Class#getMethod, which only finds public methods.
       @SuppressWarnings({"unused", "EffectivelyPrivate"})
       public boolean check() {
@@ -265,12 +266,13 @@ public class MiscValidatorsTest {
       }
     }
 
-    @ReturnTrue(methodName = "check", propertyPath = {"field"}, message = "must be true")
+    @AssertTrueWithMethodName(methodName = "check", propertyPath = {"field"},
+        message = "must be true")
     private static class FalseBean {
       @SuppressWarnings("unused")
       private String field = "dummy";
 
-      // public is required because ReturnTrueValidator looks up the method via
+      // public is required because AssertTrueWithMethodNameValidator looks up the method via
       // Class#getMethod, which only finds public methods.
       @SuppressWarnings({"unused", "EffectivelyPrivate"})
       public boolean check() {

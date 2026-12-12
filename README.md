@@ -32,7 +32,7 @@ public class RegistrationForm {
 - Conditional validators (`@NotEmptyWhen`, `@EmptyWhen`, `@TrueWhen`, ...)
 - Multi-field validators (`@AllOrNoneEmpty`, `@AnyNotEmpty`, ...)
 - Numeric comparison validators (`@GreaterThan`, `@LessThan`, ...)
-- Additional Jakarta Validation constraints (`@PatternWithDescription`, `@ReturnTrue`, ...)
+- Additional Jakarta Validation constraints (`@PatternWithDescription`, `@AssertTrueWithMethodName`, ...)
 
 **Optional: `ecuacion-lib-validation-processor`**
 

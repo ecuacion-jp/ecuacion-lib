@@ -37,12 +37,12 @@ See [Notes on Class and Method Validators](class-method-validator-notes.md) for 
 
 ---
 
-## ReturnTrue — Class-Level Method Validator
+## AssertTrueWithMethodName — Class-Level Method Validator
 
 Applied to a class, validates that the method specified by `methodName` returns `true`. This is a class-level annotation.
 
 ```java
-@ReturnTrue(
+@AssertTrueWithMethodName(
     methodName = "isDateRangeValid",
     propertyPath = {"startDate", "endDate"},
     message = "Start date must be before end date"
@@ -62,6 +62,6 @@ public class EventForm {
 | `message` | Error message (message key or literal string) |
 
 `@AssertTrueWithPropertyPath` is usually enough.
-Use `@ReturnTrue` when you create a `ConstraintViolation` for each field with `CreateMultipleConstraintViolationsConstraintValidatorFactory`
+Use `@AssertTrueWithMethodName` when you create a `ConstraintViolation` for each field with `CreateMultipleConstraintViolationsConstraintValidatorFactory`
 and want to avoid the prefix of the method name in `getPropertyPath()` (`dateRangeValid.` in `dateRangeValid.startDate`)
 (see [Notes on Class and Method Validators](class-method-validator-notes.md)).

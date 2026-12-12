@@ -21,7 +21,7 @@
 
 | レベル | 説明 | 代表的なアノテーション |
 | ------ | ---- | ---------------------- |
-| クラスレベル | クラス全体に付与し、複数フィールドの関係を検証 | `@TrueWhen`, `@GreaterThan`, `@AnyNotNull`, `@ReturnTrue` |
+| クラスレベル | クラス全体に付与し、複数フィールドの関係を検証 | `@TrueWhen`, `@GreaterThan`, `@AnyNotNull`, `@AssertTrueWithMethodName` |
 | フィールドレベル | 個別のフィールドに付与 | `@IntegerString`, `@EnumElement`, `@PatternWithDescription` |
 | メソッドレベル | メソッドに付与し、その戻り値を検証 | `@AssertTrueWithPropertyPath` |
 
@@ -96,7 +96,7 @@ public class Period {
 | `@AnyNotNull` | 指定フィールドのうち少なくとも1つが `null` でないこと |
 | `@AllOrNoneNull` | 全フィールドが `null`、または全フィールドが `null` でないこと |
 | `@AssertTrueWithPropertyPath` | フィールドに紐付けた `@AssertTrue` 相当 |
-| `@ReturnTrue` | 指定メソッドが `true` を返すこと |
+| `@AssertTrueWithMethodName` | 指定メソッドが `true` を返すこと |
 | ほか 4種類 | ... |
 
 ---

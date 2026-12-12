@@ -47,13 +47,13 @@ public class CreateMultipleConstraintViolationsTest {
   }
 
   @Nested
-  @DisplayName("class-level validator (@ReturnTrue)")
+  @DisplayName("class-level validator (@AssertTrueWithMethodName)")
   class ClassLevel {
 
     @Test
     @DisplayName("default: one violation with empty propertyPath")
     void defaultFactory() {
-      var set = defaultValidator.validate(new ReturnTrueBean());
+      var set = defaultValidator.validate(new AssertTrueWithMethodNameBean());
       assertThat(set).hasSize(1);
       assertThat(propertyPaths(set)).containsExactly("");
     }
@@ -62,7 +62,7 @@ public class CreateMultipleConstraintViolationsTest {
     @DisplayName("factory: one violation for each propertyPath")
     void multipleFactory() {
       var set =
-          multipleValidator.validate(new ReturnTrueBean());
+          multipleValidator.validate(new AssertTrueWithMethodNameBean());
       assertThat(set).hasSize(2);
       assertThat(propertyPaths(set)).containsExactlyInAnyOrder("startDate", "endDate");
     }
@@ -70,7 +70,7 @@ public class CreateMultipleConstraintViolationsTest {
     @Test
     @DisplayName("factory: no violation when valid")
     void multipleFactoryValid() {
-      assertThat(multipleValidator.validate(new ReturnTrueValidBean())).isEmpty();
+      assertThat(multipleValidator.validate(new AssertTrueWithMethodNameValidBean())).isEmpty();
     }
   }
 
@@ -104,9 +104,10 @@ public class CreateMultipleConstraintViolationsTest {
     }
   }
 
-  @ReturnTrue(methodName = "isDateRangeValid", propertyPath = {"startDate", "endDate"},
+  @AssertTrueWithMethodName(methodName = "isDateRangeValid",
+      propertyPath = {"startDate", "endDate"},
       message = "must be true")
-  public static class ReturnTrueBean {
+  public static class AssertTrueWithMethodNameBean {
     private String startDate = "2025-01-10";
     private String endDate = "2025-01-01";
 
@@ -115,9 +116,10 @@ public class CreateMultipleConstraintViolationsTest {
     }
   }
 
-  @ReturnTrue(methodName = "isDateRangeValid", propertyPath = {"startDate", "endDate"},
+  @AssertTrueWithMethodName(methodName = "isDateRangeValid",
+      propertyPath = {"startDate", "endDate"},
       message = "must be true")
-  public static class ReturnTrueValidBean {
+  public static class AssertTrueWithMethodNameValidBean {
     private String startDate = "2025-01-01";
     private String endDate = "2025-01-10";
 

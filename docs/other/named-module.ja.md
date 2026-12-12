@@ -18,7 +18,7 @@ Spring Boot の fat JAR など、`module-info.java` を使わない unnamed modu
 | `propertyPath` を指定するクラスバリデーター（比較バリデーター、条件付きバリデーター、コレクション・アサーションなど）による値の取得 | `jp.ecuacion.lib.core` | 例外が発生する |
 | `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen` による値の取得 | `jp.ecuacion.lib.core` | 例外が発生する |
 | エラーメッセージの項目名の解決（ネストした項目の場合） | `jp.ecuacion.lib.core` | 例外が発生する |
-| `@ReturnTrue` によるメソッドの呼び出し | `jp.ecuacion.lib.validation` | 例外が発生する |
+| `@AssertTrueWithMethodName` によるメソッドの呼び出し | `jp.ecuacion.lib.validation` | 例外が発生する |
 | `ItemContainer` の `customizedItems()` の呼び出し（親クラスからの継承を含む） | `jp.ecuacion.lib.core` | 例外が発生する（`opens` ではなく `exports` のみの場合は、例外にはならないが親クラスからの継承が効かない） |
 
 値の取得では、`private` なフィールドにもアクセスできるよう `setAccessible(true)` を使用しています。
@@ -40,7 +40,7 @@ module com.example.myapp {
 }
 ```
 
-- `jp.ecuacion.lib.validation` への `opens` は、`@ReturnTrue` を使用する場合のみ必要です。
+- `jp.ecuacion.lib.validation` への `opens` は、`@AssertTrueWithMethodName` を使用する場合のみ必要です。
 - `org.hibernate.validator` への `opens` は、`ecuacion-lib` に関係なく、named module 環境で
   Jakarta Validation（Hibernate Validator）を使用する場合に必要です。
 
