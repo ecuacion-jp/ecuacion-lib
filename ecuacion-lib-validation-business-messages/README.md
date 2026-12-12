@@ -29,7 +29,7 @@ Adding this module changes validation messages from neutral technical wording to
 | --- | --- |
 | Jakarta standard constraints (`@NotNull`, `@Size`, ...) | `is required`, `must be between {min} and {max} characters`, ... |
 | ecuacion-lib-validation field constraints (`@SizeString`, `@BooleanString`, ...) | `must be between {min} and {max} characters`, `must be an integer`, ... |
-| ecuacion-lib-validation class constraints (`@NotEmptyWhen`, `@AnyNotEmpty`, ...) | `must be provided when 'Type' is on, and blank otherwise`, `at least one of {0} must be provided`, ... |
+| ecuacion-lib-validation class constraints (`@NotEmptyWhen`, `@AnyNotEmpty`, ...) | `is required when 'Type' is selected, and must not be entered otherwise`, `at least one of {0} must be provided`, ... |
 
 ## Dependent Ecuacion Libraries
 

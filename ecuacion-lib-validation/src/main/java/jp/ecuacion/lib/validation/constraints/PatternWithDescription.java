@@ -35,7 +35,10 @@ import jp.ecuacion.lib.validation.constraints.PatternWithDescription.PatternWith
 
 /**
  * Checks if a string matches specified regular expression.
- * 
+ *
+ * <p>It can be used for a {@code CharSequence} (like {@code String}),
+ *     as with {@code jakarta.validation.constraints.Pattern}.</p>
+ *
  * @see PatternWithDescriptionValidator
  */
 @Target({METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE})

@@ -59,8 +59,8 @@ The When annotations are listed below. They differ in what they validate for `pr
 | `@FalseWhen` | Must be `false` | None |
 | `@NullWhen` | Must be `null` | None |
 | `@NotNullWhen` | Must not be `null` | None |
-| `@EmptyWhen` | Must be empty (null or empty string (`""`)) | None |
-| `@NotEmptyWhen` | Must not be empty | None |
+| `@EmptyWhen` | Must be empty (null or empty string (`""`); other `CharSequence`s like `StringBuilder` are also empty when their length is 0) | None |
+| `@NotEmptyWhen` | Must not be empty (targets `CharSequence`, as with `@NotEmpty`) | None |
 | `@PatternWhen` | Must match a regular expression | `regexp`, `description` |
 | `@NotPatternWhen` | Must not match a regular expression | `regexp`, `description` |
 | `@StringWhen` | Must be one of the specified strings | `string` |
@@ -189,7 +189,7 @@ using exactly one of the following attributes.
 | --------- | ---------------- |
 | Is `null` | `conditionValueState = ConditionValueState.NULL` |
 | Is not `null` | `conditionValueState = ConditionValueState.NOT_NULL` |
-| Is empty (null or empty string (`""`)) | `conditionValueState = ConditionValueState.EMPTY` |
+| Is empty (null or empty string (`""`); other `CharSequence`s like `StringBuilder` are also empty when their length is 0) | `conditionValueState = ConditionValueState.EMPTY` |
 | Is not empty | `conditionValueState = ConditionValueState.NOT_EMPTY` |
 | Is `true` | `conditionValueBoolean = true` |
 | Is `false` | `conditionValueBoolean = false` |
@@ -232,7 +232,7 @@ To use "`true` or `false` (not `null`)" as the condition, use `conditionValueSta
 
 The condition is met when the value equals the specified string. When multiple strings are specified,
 the condition is met when the value equals one of them.
-The `conditionPropertyPath` field must be a string.
+The `conditionPropertyPath` field must be a `CharSequence` (like `String`).
 
 ```java
 // When role is "ADMIN", adminCode must not be empty
@@ -252,7 +252,7 @@ The `conditionPropertyPath` field must be a string.
 
 ### conditionValuePatternRegexp — Regular Expression
 
-The `conditionPropertyPath` field must be a string.
+The `conditionPropertyPath` field must be a `CharSequence` (like `String`).
 The whole value must match the regular expression (full match). To match a part of the value, wrap it with `.*`.
 
 `null` and `""` are evaluated as ordinary values: `null` does not match any regular expression, and `""` is matched as it is.

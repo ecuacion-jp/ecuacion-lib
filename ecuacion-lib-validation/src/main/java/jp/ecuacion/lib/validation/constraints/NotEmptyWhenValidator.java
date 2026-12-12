@@ -17,7 +17,6 @@ package jp.ecuacion.lib.validation.constraints;
 
 import java.util.Objects;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenValidator;
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,10 +41,17 @@ public class NotEmptyWhenValidator extends ValidateWhenValidator<NotEmptyWhen, O
         annotation.oppositeWhenConditionNotSatisfied());
   }
 
+  /**
+   * Checks if the value is not empty.
+   *
+   * <p>{@code null} and a {@code CharSequence} of length {@code 0} are invalid,
+   *     as with {@code jakarta.validation.constraints.NotEmpty}.
+   *     Any other non-null value is valid.</p>
+   */
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (valueOfField instanceof String s) {
-      return !StringUtils.isEmpty(s);
+    if (valueOfField instanceof CharSequence cs) {
+      return cs.length() > 0;
 
     } else {
       return valueOfField != null;

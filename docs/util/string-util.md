@@ -105,8 +105,10 @@ StringUtil.getCsvWithSpace("a", "b", "c"); // "a, b, c"
 StringUtil.isObjectNullOrEmpty(null);   // true
 StringUtil.isObjectNullOrEmpty("");     // true
 StringUtil.isObjectNullOrEmpty("abc"); // false
-StringUtil.isObjectNullOrEmpty(123);   // false (always false for non-String types)
+StringUtil.isObjectNullOrEmpty(new StringBuilder()); // true
+StringUtil.isObjectNullOrEmpty(123);   // false (always false for non-CharSequence types)
 ```
 
-Checks whether an `Object` value is `null` or an empty string.
+Checks whether an `Object` value is `null` or a `CharSequence` of length 0 (like an empty string).
+As with `@NotEmpty`, any `CharSequence` is checked, not only `String`.
 Used for judging field values retrieved via reflection when the type is `Object`.

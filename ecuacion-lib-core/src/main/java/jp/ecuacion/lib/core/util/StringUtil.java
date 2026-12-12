@@ -351,15 +351,19 @@ public class StringUtil {
   /* ■□■□ object ■□■□ */
 
   /**
-   * Returns {@code true} if the value is {@code null} or is an empty {@code String}.
+   * Returns {@code true} if the value is {@code null}
+   *     or is a {@code CharSequence} (like {@code String}) of length {@code 0}.
    *
-   * <p>This is used to check {@code Object}-typed values that may hold a {@code String},
-   *     such as field values obtained via reflection.</p>
+   * <p>This is used to check {@code Object}-typed values that may hold a {@code CharSequence},
+   *     such as field values obtained via reflection.
+   *     As with {@code jakarta.validation.constraints.NotEmpty},
+   *     any {@code CharSequence} is checked, not only {@code String}.</p>
    *
    * @param value the value to check
-   * @return {@code true} if the value is {@code null} or an empty {@code String}
+   * @return {@code true} if the value is {@code null} or a {@code CharSequence} of length
+   *     {@code 0}
    */
   public static boolean isObjectNullOrEmpty(@Nullable Object value) {
-    return value == null || (value instanceof String s && StringUtils.isEmpty(s));
+    return value == null || (value instanceof CharSequence cs && cs.length() == 0);
   }
 }

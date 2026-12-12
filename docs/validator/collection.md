@@ -24,7 +24,7 @@ For `Empty` variants (`@AnyEmpty`, `@AnyNotEmpty`, `@AllOrNoneEmpty`), the defin
 
 | Type | Condition Considered "Empty" |
 | ---- | ----------------- |
-| `String` | `null` or empty string (`""`) |
+| `CharSequence` (`String`, `StringBuilder`, ...) | `null` or of length 0 (like an empty string (`""`)) |
 | Other types | `null` only |
 
 `Null` variants such as `@AnyNotNull` target only `null` regardless of type.

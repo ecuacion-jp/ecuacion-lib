@@ -111,11 +111,17 @@ private String uploadedFileName;
 
 ## ElementsNotEmpty — 配列・コレクションの非空チェック
 
-配列または `Collection` のフィールドが1件以上の要素を持つことを検証します。
+配列・`Collection`・`Map` のフィールドが1件以上の要素を持つことを検証します。
 
 ```java
 @ElementsNotEmpty
 private List<String> tags;
 ```
 
-`null`、および要素数 `0` の配列・`Collection` は、いずれも NG です。
+`null`、および要素数 `0` の配列・`Collection`・`Map` は、いずれも NG です。
+
+判定は `@NotEmpty` でもできますが、`@NotEmpty` のメッセージは文字列と共通です。
+`@ElementsNotEmpty` は、配列・コレクション向けのメッセージを出すために用意しています。
+`ecuacion-lib-validation-business-messages` を使う場合、`@NotEmpty` は入力欄向けの文言（「入力必須です」）、
+`@ElementsNotEmpty` は一覧向けの文言（「最低1件は必須です」）になります。
+文字列には `@NotEmpty`、配列・コレクション・`Map` には `@ElementsNotEmpty` を使ってください。

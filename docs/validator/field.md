@@ -119,11 +119,17 @@ private String uploadedFileName;
 
 ## ElementsNotEmpty — Array / Collection Non-Emptiness Check
 
-Validates that an array or a `Collection` field has at least one element.
+Validates that an array, a `Collection` or a `Map` field has at least one element.
 
 ```java
 @ElementsNotEmpty
 private List<String> tags;
 ```
 
-`null` and an array / `Collection` of size `0` are both invalid.
+`null` and an array / `Collection` / `Map` of size `0` are both invalid.
+
+`@NotEmpty` can check the same thing, but its message is shared with strings.
+`@ElementsNotEmpty` exists to show a message suited to arrays and collections.
+With `ecuacion-lib-validation-business-messages`, the message of `@NotEmpty` is for text inputs
+(`is required`), and that of `@ElementsNotEmpty` is for lists (`must contain at least one item`).
+Use `@NotEmpty` for strings and `@ElementsNotEmpty` for arrays, collections and maps.

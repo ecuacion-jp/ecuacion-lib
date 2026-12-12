@@ -103,8 +103,10 @@ StringUtil.getCsvWithSpace("a", "b", "c"); // "a, b, c"
 StringUtil.isObjectNullOrEmpty(null);   // true
 StringUtil.isObjectNullOrEmpty("");     // true
 StringUtil.isObjectNullOrEmpty("abc"); // false
-StringUtil.isObjectNullOrEmpty(123);   // false（String 以外の型は常に false）
+StringUtil.isObjectNullOrEmpty(new StringBuilder()); // true
+StringUtil.isObjectNullOrEmpty(123);   // false（CharSequence 以外の型は常に false）
 ```
 
-`Object` 型の値が `null` または空文字列かを確認します。
+`Object` 型の値が `null` または長さ 0 の `CharSequence`（空文字列など）かを確認します。
+`@NotEmpty` と同じく、`String` に限らず `CharSequence` を対象とします。
 リフレクションで取得したフィールド値の判定など、型が `Object` の場合に使います。

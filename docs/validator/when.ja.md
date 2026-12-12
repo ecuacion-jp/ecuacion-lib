@@ -58,8 +58,8 @@ When系アノテーションには、次のものがあります。`propertyPath
 | `@FalseWhen` | `false` であること | なし |
 | `@NullWhen` | `null` であること | なし |
 | `@NotNullWhen` | `null` でないこと | なし |
-| `@EmptyWhen` | 空（null または空文字）であること | なし |
-| `@NotEmptyWhen` | 空でないこと | なし |
+| `@EmptyWhen` | 空（null または空文字。`StringBuilder` などの `CharSequence` も長さ 0 なら空）であること | なし |
+| `@NotEmptyWhen` | 空でないこと（`@NotEmpty` と同じく `CharSequence` が対象） | なし |
 | `@PatternWhen` | 正規表現に合致すること | `regexp`、`description` |
 | `@NotPatternWhen` | 正規表現に合致しないこと | `regexp`、`description` |
 | `@StringWhen` | 指定した文字列のいずれかであること | `string` |
@@ -185,7 +185,7 @@ public class AccountSettingsForm { ... }
 | ---- | ----------- |
 | `null` であること | `conditionValueState = ConditionValueState.NULL` |
 | `null` でないこと | `conditionValueState = ConditionValueState.NOT_NULL` |
-| 空（null または空文字）であること | `conditionValueState = ConditionValueState.EMPTY` |
+| 空（null または空文字。`StringBuilder` などの `CharSequence` も長さ 0 なら空）であること | `conditionValueState = ConditionValueState.EMPTY` |
 | 空でないこと | `conditionValueState = ConditionValueState.NOT_EMPTY` |
 | `true` であること | `conditionValueBoolean = true` |
 | `false` であること | `conditionValueBoolean = false` |
@@ -227,7 +227,7 @@ public class AccountSettingsForm { ... }
 ### conditionValueString — 指定文字列
 
 指定した文字列と一致したときに条件が成立します。複数の文字列を指定すると、いずれかに一致したときに成立します。
-`conditionPropertyPath` のフィールドは文字列である必要があります。
+`conditionPropertyPath` のフィールドは文字列（`String` などの `CharSequence`）である必要があります。
 
 ```java
 // role が "ADMIN" のとき、adminCode は空でないこと
@@ -247,7 +247,7 @@ public class AccountSettingsForm { ... }
 
 ### conditionValuePatternRegexp — 正規表現
 
-`conditionPropertyPath` のフィールドは文字列である必要があります。
+`conditionPropertyPath` のフィールドは文字列（`String` などの `CharSequence`）である必要があります。
 値全体が正規表現に一致する必要があります（全体一致）。値の一部に一致すればよい場合は、`.*` で囲んでください。
 
 `null` と `""` は通常の値として評価します。`null` はどの正規表現にも一致せず、`""` はそのまま正規表現と照合します。

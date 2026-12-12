@@ -279,6 +279,17 @@ public class StringValidatorsTest {
       assertThat(validator.validate(new Bean("abcde"))).hasSize(1); // above max
     }
 
+    @Test
+    @DisplayName("CharSequence other than String is supported, as with @Size")
+    void charSequence() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("abc")))).isEmpty();
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a")))).hasSize(1);
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder()))).isEmpty();
+    }
+
     private static record Bean(@SizeString(min = 2, max = 4) @Nullable String value) {}
+
+    private static record CharSequenceBean(
+        @SizeString(min = 2, max = 4) @Nullable CharSequence value) {}
   }
 }

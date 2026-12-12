@@ -52,8 +52,8 @@ public class NotPatternWhenValidator extends ValidateWhenValidator<NotPatternWhe
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (!(valueOfField instanceof String s)) {
-      throw new RuntimeException("The data type of propertyPath must be String.");
+    if (!(valueOfField instanceof CharSequence s)) {
+      throw new RuntimeException("The data type of propertyPath must be CharSequence.");
     }
 
     Matcher m = pattern.matcher(s);

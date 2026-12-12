@@ -29,7 +29,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
 /**
- * Checks if an array or a {@code Collection} has at least one element.
+ * Checks if an array, a {@code Collection} or a {@code Map} has at least one element.
+ *
+ * <p>{@code jakarta.validation.constraints.NotEmpty} can check the same thing,
+ *     but its message is shared with strings.
+ *     This constraint exists to show a message suited to arrays, collections and maps.
+ *     With {@code ecuacion-lib-validation-business-messages}, the message of {@code NotEmpty}
+ *     is for text inputs (like "is required"),
+ *     and that of this constraint is for lists (like "must contain at least one item").
+ *     So use {@code NotEmpty} for strings and this constraint for arrays, collections and maps.</p>
  *
  * @see ElementsNotEmptyValidator
  */

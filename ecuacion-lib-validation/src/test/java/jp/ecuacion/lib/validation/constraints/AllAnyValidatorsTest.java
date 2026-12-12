@@ -94,8 +94,18 @@ public class AllAnyValidatorsTest {
       assertThat(validator.validate(new Bean("a", "", "c"))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("empty CharSequence other than String is treated as empty")
+    void emptyCharSequence() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), null))).isEmpty();
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), "b"))).hasSize(1);
+    }
+
     @AllOrNoneEmpty(propertyPath = {"f1", "f2", "f3"})
     private static record Bean(@Nullable String f1, @Nullable String f2, @Nullable String f3) {}
+
+    @AllOrNoneEmpty(propertyPath = {"f1", "f2"})
+    private static record CharSequenceBean(@Nullable CharSequence f1, @Nullable String f2) {}
   }
 
   // -------------------------------------------------------------------------
@@ -195,7 +205,18 @@ public class AllAnyValidatorsTest {
       assertThat(validator.validate(new Bean("", "", ""))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("empty CharSequence other than String is treated as empty")
+    void emptyCharSequence() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), null))).hasSize(1);
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), null)))
+          .isEmpty();
+    }
+
     @AnyNotEmpty(propertyPath = {"f1", "f2", "f3"})
     private static record Bean(@Nullable String f1, @Nullable String f2, @Nullable String f3) {}
+
+    @AnyNotEmpty(propertyPath = {"f1", "f2"})
+    private static record CharSequenceBean(@Nullable CharSequence f1, @Nullable String f2) {}
   }
 }

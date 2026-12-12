@@ -38,9 +38,14 @@ public class AssertTrueWithPropertyPathValidator
     super.initialize(annotation.message(), annotation.propertyPath());
   }
 
+  /**
+   * Checks if the return value of the method is not {@code false}.
+   *
+   * <p>{@code null} is valid, as with {@code jakarta.validation.constraints.AssertTrue}.</p>
+   */
   @Override
   protected boolean internalIsValid(Object value, @Nullable ConstraintValidatorContext context) {
     Boolean bl = (Boolean) value;
-    return bl != null && bl;
+    return !Boolean.FALSE.equals(bl);
   }
 }

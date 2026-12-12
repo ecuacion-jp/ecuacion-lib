@@ -57,19 +57,19 @@ public class BusinessMessagesTest {
   static Stream<Arguments> beanAndExpectedMessages() {
     return Stream.of(
         Arguments.of(new NotNullWhenBean(),
-            "must be provided when 'notNullWhenBean.cond' is selected, and left empty otherwise",
-            "「notNullWhenBean.cond」が選択されている場合は入力、それ以外の場合は未入力にしてください"),
+            "is required when 'notNullWhenBean.cond' is selected, and must not be entered otherwise",
+            "「notNullWhenBean.cond」が選択されている場合は入力必須、それ以外の場合は入力不可です"),
         Arguments.of(new NullWhenBean(),
-            "must be left empty when 'nullWhenBean.cond' is selected, and provided otherwise",
-            "「nullWhenBean.cond」が選択されている場合は未入力に、それ以外の場合は入力してください"),
+            "must not be entered when 'nullWhenBean.cond' is selected, and is required otherwise",
+            "「nullWhenBean.cond」が選択されている場合は入力不可、それ以外の場合は入力必須です"),
         Arguments.of(new NotEmptyWhenConditionNullBean(),
-            "must be provided when 'notEmptyWhenConditionNullBean.cond' is not provided",
-            "「notEmptyWhenConditionNullBean.cond」が未入力の場合は入力してください"),
+            "is required when 'notEmptyWhenConditionNullBean.cond' is not provided",
+            "「notEmptyWhenConditionNullBean.cond」が未入力の場合は入力必須です"),
         Arguments.of(new NotEmptyWhenMultipleConditionsBean(),
-            "must be provided when 'notEmptyWhenMultipleConditionsBean.cond1' is blank"
+            "is required when 'notEmptyWhenMultipleConditionsBean.cond1' is blank"
             + " and 'notEmptyWhenMultipleConditionsBean.cond2' is selected",
             "「notEmptyWhenMultipleConditionsBean.cond1」が空欄で、かつ"
-            + "「notEmptyWhenMultipleConditionsBean.cond2」が選択されている場合は入力してください"),
+            + "「notEmptyWhenMultipleConditionsBean.cond2」が選択されている場合は入力必須です"),
         Arguments.of(new TrueWhenBean(),
             "must be selected when 'trueWhenBean.cond' is selected, and not selected otherwise",
             "「trueWhenBean.cond」が選択されている場合は選択し、それ以外の場合は選択しないようにしてください"),

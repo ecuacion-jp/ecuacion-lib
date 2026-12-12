@@ -20,13 +20,22 @@ import java.lang.annotation.Annotation;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.MonthDay;
 import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.Year;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
+import java.time.chrono.ChronoLocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
@@ -52,6 +61,12 @@ public abstract class ComparisonValidator<A extends Annotation, T> extends Class
       "{jp.ecuacion.lib.validation.constraints.BigDecimalString.message}";
   private static final String DATE_CONVERSION_MESSAGE =
       "{jp.ecuacion.lib.validation.constraints.DateString.message}";
+
+  // Types compared by their natural order (compareTo).
+  private static final List<Class<?>> NATURALLY_ORDERED_TYPES = List.of(Long.class,
+      Integer.class, Short.class, Byte.class, Double.class, Float.class, BigInteger.class,
+      BigDecimal.class, LocalDate.class, LocalDateTime.class, LocalTime.class, Instant.class,
+      Year.class, YearMonth.class, MonthDay.class, Date.class, Calendar.class);
 
   private String baselinePropertyPath = "";
   // Put anything to avoid null error.
@@ -191,20 +206,20 @@ public abstract class ComparisonValidator<A extends Annotation, T> extends Class
     // is reported even when it equals the baseline value.)
     if (typeConversionFromString != TypeConversionFromString.NONE) {
       // Throw an exception when the type of valueOfPropertyPath is not string.
-      if (!(value instanceof String)) {
+      if (!(value instanceof CharSequence)) {
         String msg = "The type of propertyPath "
-            + "needs to be String when typeConversionFromString is not 'NONE'.";
+            + "needs to be CharSequence when typeConversionFromString is not 'NONE'.";
         throw new RuntimeException(msg);
       }
 
       if (!baseline.isConverted) {
-        baseline.convertedValue = convert((String) valueOfBasis);
+        baseline.convertedValue = convert(valueOfBasis.toString());
         baseline.isUnconvertible = baseline.convertedValue == null;
         baseline.isConverted = true;
       }
 
       @Nullable
-      Object convertedValue = convert((String) value);
+      Object convertedValue = convert(value.toString());
       if (convertedValue == null) {
         return Result.UNCONVERTIBLE;
       }
@@ -219,38 +234,63 @@ public abstract class ComparisonValidator<A extends Annotation, T> extends Class
       valueOfBasis = Objects.requireNonNull(baseline.convertedValue);
     }
 
-    // same values treatment
-    if (value.equals(valueOfBasis)) {
-      return comparisonType.allowsEqual() ? Result.VALID : Result.INVALID;
-    }
+    // Compared by the order of the values, not by equals(), so that values which are equal
+    // in order but not by equals() (like BigDecimal 1.0 and 1.00, or the same instant
+    // with different offsets) are treated as equal.
+    @Nullable
+    Integer comparisonResult = compare(value, valueOfBasis);
 
-    // comparison of 2 values
-    Boolean validWhenLessThanBasis = switch (value) {
-      case Long x -> x < (Long) valueOfBasis;
-      case Integer x -> x < (Integer) valueOfBasis;
-      case Short x -> x < (Short) valueOfBasis;
-      case Byte x -> x < (Byte) valueOfBasis;
-      case Double x -> x < (Double) valueOfBasis;
-      case Float x -> x < (Float) valueOfBasis;
-      case BigInteger x -> x.compareTo((BigInteger) valueOfBasis) < 0;
-      case BigDecimal x -> x.compareTo((BigDecimal) valueOfBasis) < 0;
-      case LocalDate x -> x.isBefore((LocalDate) valueOfBasis);
-      case LocalDateTime x -> x.isBefore((LocalDateTime) valueOfBasis);
-      case OffsetDateTime x -> x.isBefore((OffsetDateTime) valueOfBasis);
-      case ZonedDateTime x -> x.isBefore((ZonedDateTime) valueOfBasis);
-      case String x -> isStringValidWhenLessThanBasis(x, (String) valueOfBasis);
-      default -> null;
-    };
-
-    // Throws an exception when rtn == null, which means the type of propertyPath is unexpected.
-    if (validWhenLessThanBasis == null) {
+    // Throws an exception when the result is null, which means the type is unexpected.
+    if (comparisonResult == null) {
       throw new RuntimeException("The type of propertyPath is unexpected. type: "
           + propertyOfPropertyPath.getType().getCanonicalName());
     }
 
-    boolean isValid = comparisonType.isValidWhenLessThanBasis() ? validWhenLessThanBasis
-        : !validWhenLessThanBasis;
+    boolean isValid;
+    if (comparisonResult == 0) {
+      isValid = comparisonType.allowsEqual();
+
+    } else {
+      isValid = comparisonType.isValidWhenLessThanBasis() == (comparisonResult < 0);
+    }
+
     return isValid ? Result.VALID : Result.INVALID;
+  }
+
+  /**
+   * Compares {@code value} with {@code valueOfBasis}.
+   *
+   * <p>The supported types are those of {@code jakarta.validation.constraints.Min} / {@code Max}
+   *     (numbers) and {@code Future} / {@code Past} (dates and times), and {@code CharSequence}.
+   *     Dates and times with an offset or a time zone are compared on the time-line.</p>
+   *
+   * @return a negative number, zero or a positive number as {@code value} is less than,
+   *     equal to or greater than {@code valueOfBasis},
+   *     or {@code null} when the type is not supported
+   */
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  private @Nullable Integer compare(Object value, Object valueOfBasis) {
+    if (NATURALLY_ORDERED_TYPES.stream().anyMatch(type -> type.isInstance(value))) {
+      return ((Comparable) value).compareTo(valueOfBasis);
+    }
+
+    return switch (value) {
+      case OffsetDateTime x ->
+          x.toInstant().compareTo(((OffsetDateTime) valueOfBasis).toInstant());
+      case ZonedDateTime x ->
+          x.toInstant().compareTo(((ZonedDateTime) valueOfBasis).toInstant());
+      case OffsetTime x -> x.isBefore((OffsetTime) valueOfBasis) ? -1
+          : x.isAfter((OffsetTime) valueOfBasis) ? 1 : 0;
+      // Other calendar systems like JapaneseDate. Compared on the time-line.
+      case ChronoLocalDate x -> x.isBefore((ChronoLocalDate) valueOfBasis) ? -1
+          : x.isAfter((ChronoLocalDate) valueOfBasis) ? 1 : 0;
+      case CharSequence x -> {
+        String s1 = x.toString();
+        String s2 = valueOfBasis.toString();
+        yield s1.equals(s2) ? 0 : isStringValidWhenLessThanBasis(s1, s2) ? -1 : 1;
+      }
+      default -> null;
+    };
   }
 
   /**

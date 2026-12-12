@@ -41,9 +41,16 @@ public class EmptyWhenValidator extends ValidateWhenValidator<EmptyWhen, Object>
         annotation.oppositeWhenConditionNotSatisfied());
   }
 
+  /**
+   * Checks if the value is empty.
+   *
+   * <p>{@code null} and a {@code CharSequence} of length {@code 0} are valid.
+   *     Any other value is invalid.</p>
+   */
   @Override
-  protected boolean isValid(Object valueOfField) {
-    return valueOfField == null || valueOfField.equals("");
+  protected boolean isValid(@Nullable Object valueOfField) {
+    return valueOfField == null
+        || (valueOfField instanceof CharSequence cs && cs.length() == 0);
   }
 
 }

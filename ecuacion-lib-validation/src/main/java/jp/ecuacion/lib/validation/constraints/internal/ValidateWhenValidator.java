@@ -369,14 +369,14 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
     private boolean checkString(@Nullable Object valueOfConditionPropertyPath) {
 
-      // datatype of valueOfConditionField must be String.
+      // datatype of valueOfConditionField must be CharSequence, as with @Pattern.
       if (valueOfConditionPropertyPath != null
-          && !(valueOfConditionPropertyPath instanceof String)) {
-        throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+          && !(valueOfConditionPropertyPath instanceof CharSequence)) {
+        throw new RuntimeException("'valueOfConditionPropertyPath' must be CharSequence.");
       }
 
       boolean contains = valueOfConditionPropertyPath == null ? conditionValueStringIncludesNull
-          : conditionValueStringWithoutNull.contains(valueOfConditionPropertyPath);
+          : conditionValueStringWithoutNull.contains(valueOfConditionPropertyPath.toString());
       return (contains && conditionOperator == EQUAL_TO)
           || (!contains && conditionOperator == NOT_EQUAL_TO);
     }
@@ -390,9 +390,9 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
         satisfies = false;
 
       } else {
-        // datatype of valueOfConditionField must be String.
-        if (!(valueOfConditionPropertyPath instanceof String s)) {
-          throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+        // datatype of valueOfConditionField must be CharSequence, as with @Pattern.
+        if (!(valueOfConditionPropertyPath instanceof CharSequence s)) {
+          throw new RuntimeException("'valueOfConditionPropertyPath' must be CharSequence.");
         }
 
         // full match, in the same way as @Pattern and @PatternWithDescription

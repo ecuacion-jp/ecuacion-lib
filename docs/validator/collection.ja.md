@@ -24,7 +24,7 @@
 
 | 型 | 「空」とみなす条件 |
 | ---- | ----------------- |
-| `String` | `null` または空文字（`""`） |
+| `CharSequence`（`String`・`StringBuilder` など） | `null` または長さ 0（空文字 `""` など） |
 | その他の型 | `null` のみ |
 
 `@AnyNotNull` など `Null` 系は型を問わず `null` のみを対象とします。

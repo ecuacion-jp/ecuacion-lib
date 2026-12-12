@@ -48,11 +48,11 @@ public class StringWhenValidator extends ValidateWhenValidator<StringWhen, Objec
 
   @Override
   protected boolean isValid(@Nullable Object valueOfField) {
-    if (!(valueOfField instanceof String)) {
-      throw new RuntimeException("The data type of propertyPath must be String.");
+    if (!(valueOfField instanceof CharSequence cs)) {
+      throw new RuntimeException("The data type of propertyPath must be CharSequence.");
     }
 
-    return Arrays.asList(string).contains(valueOfField);
+    return Arrays.asList(string).contains(cs.toString());
   }
 
   @Override

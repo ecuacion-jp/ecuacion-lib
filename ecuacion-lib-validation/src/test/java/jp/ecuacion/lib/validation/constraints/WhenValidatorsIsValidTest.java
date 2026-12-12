@@ -18,6 +18,7 @@ package jp.ecuacion.lib.validation.constraints;
 import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -69,9 +70,88 @@ public class WhenValidatorsIsValidTest {
       assertThat(validator.validate(new Bean("[null]", true))).hasSize(1);
     }
 
+    @Test
+    @DisplayName("empty CharSequence other than String passes (empty)")
+    void emptyCharSequencePasses() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("non-empty CharSequence other than String fails")
+    void nonEmptyCharSequenceFails() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), true)))
+          .hasSize(1);
+    }
+
     @EmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
         conditionValueBoolean = true)
     private static record Bean(@Nullable String field, boolean cond) {}
+
+    @EmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record CharSequenceBean(@Nullable CharSequence field, boolean cond) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // NotEmptyWhen: field must not be empty (null or a CharSequence of length 0)
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("@NotEmptyWhen")
+  class NotEmptyWhenTests {
+
+    @Test
+    @DisplayName("null fails")
+    void nullFails() {
+      assertThat(validator.validate(new Bean(null, true))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("empty string fails")
+    void emptyStringFails() {
+      assertThat(validator.validate(new Bean("", true))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("non-empty string passes")
+    void nonEmptyPasses() {
+      assertThat(validator.validate(new Bean("a", true))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("empty CharSequence other than String fails, as with @NotEmpty")
+    void emptyCharSequenceFails() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), true)))
+          .hasSize(1);
+    }
+
+    @Test
+    @DisplayName("non-empty CharSequence other than String passes")
+    void nonEmptyCharSequencePasses() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), true)))
+          .isEmpty();
+    }
+
+    @Test
+    @DisplayName("condition EMPTY: empty CharSequence other than String satisfies the condition")
+    void conditionEmptyCharSequence() {
+      assertThat(validator.validate(new ConditionEmptyBean(null, new StringBuilder())))
+          .hasSize(1);
+      assertThat(validator.validate(new ConditionEmptyBean(null, new StringBuilder("a"))))
+          .isEmpty();
+    }
+
+    @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record Bean(@Nullable String field, boolean cond) {}
+
+    @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueState = ConditionValueState.EMPTY)
+    private static record ConditionEmptyBean(@Nullable String field, CharSequence cond) {}
+
+    @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record CharSequenceBean(@Nullable CharSequence field, boolean cond) {}
   }
 
   // -------------------------------------------------------------------------
@@ -523,5 +603,68 @@ public class WhenValidatorsIsValidTest {
         oppositeWhenConditionNotSatisfied = true)
     private static record NotVoppBean(
         @Nullable String field, @Nullable String forbidden, boolean cond) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // CharSequence support of the validators checking a string value
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("CharSequence other than String is supported, as with @Pattern")
+  class CharSequenceTests {
+
+    private static final StringBuilder DIGITS = new StringBuilder("123");
+    private static final StringBuilder LETTERS = new StringBuilder("abc");
+
+    @Test
+    @DisplayName("@PatternWhen / @NotPatternWhen")
+    void pattern() {
+      assertThat(validator.validate(new PatternBean(DIGITS, true))).isEmpty();
+      assertThat(validator.validate(new PatternBean(LETTERS, true))).hasSize(1);
+      assertThat(validator.validate(new NotPatternBean(LETTERS, true))).isEmpty();
+      assertThat(validator.validate(new NotPatternBean(DIGITS, true))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("@StringWhen / @NotStringWhen")
+    void string() {
+      assertThat(validator.validate(new StringBean(DIGITS, true))).isEmpty();
+      assertThat(validator.validate(new StringBean(LETTERS, true))).hasSize(1);
+      assertThat(validator.validate(new NotStringBean(LETTERS, true))).isEmpty();
+      assertThat(validator.validate(new NotStringBean(DIGITS, true))).hasSize(1);
+    }
+
+    @PatternWhen(propertyPath = "field", regexp = "\\d+", conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record PatternBean(@Nullable CharSequence field, boolean cond) {}
+
+    @NotPatternWhen(propertyPath = "field", regexp = "\\d+", conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record NotPatternBean(@Nullable CharSequence field, boolean cond) {}
+
+    @StringWhen(propertyPath = "field", string = {"123"}, conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record StringBean(@Nullable CharSequence field, boolean cond) {}
+
+    @Test
+    @DisplayName("condition field of conditionValueString / conditionValuePatternRegexp")
+    void conditionField() {
+      assertThat(validator.validate(new CondStringBean(null, DIGITS))).hasSize(1);
+      assertThat(validator.validate(new CondStringBean(null, LETTERS))).isEmpty();
+      assertThat(validator.validate(new CondPatternBean(null, DIGITS))).hasSize(1);
+      assertThat(validator.validate(new CondPatternBean(null, LETTERS))).isEmpty();
+    }
+
+    @NotStringWhen(propertyPath = "field", string = {"123"}, conditionPropertyPath = "cond",
+        conditionValueBoolean = true)
+    private static record NotStringBean(@Nullable CharSequence field, boolean cond) {}
+
+    @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValueString = "123")
+    private static record CondStringBean(@Nullable String field, CharSequence cond) {}
+
+    @NotEmptyWhen(propertyPath = "field", conditionPropertyPath = "cond",
+        conditionValuePatternRegexp = "\\d+")
+    private static record CondPatternBean(@Nullable String field, CharSequence cond) {}
   }
 }
