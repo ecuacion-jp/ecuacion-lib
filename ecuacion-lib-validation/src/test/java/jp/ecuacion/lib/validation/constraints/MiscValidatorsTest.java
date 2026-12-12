@@ -16,9 +16,13 @@
 package jp.ecuacion.lib.validation.constraints;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.validation.Validation;
+import jakarta.validation.ValidationException;
 import jakarta.validation.Validator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +56,73 @@ public class MiscValidatorsTest {
     void returnsFalse() {
       assertThat(validator.validate(new AssertTrueFalseBean())).hasSize(1);
     }
+
+    @Test
+    @DisplayName("method returning null passes, as with @AssertTrue")
+    void returnsNull() {
+      assertThat(validator.validate(new AssertTrueNullBean())).isEmpty();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // ElementsNotEmpty
+  // -------------------------------------------------------------------------
+
+  @Nested
+  @DisplayName("@ElementsNotEmpty")
+  class ElementsNotEmptyTests {
+
+    @Test
+    @DisplayName("null fails")
+    void nullFails() {
+      assertThat(validator.validate(new CollectionBean(null))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Collection: empty fails, non-empty passes")
+    void collection() {
+      assertThat(validator.validate(new CollectionBean(List.of()))).hasSize(1);
+      assertThat(validator.validate(new CollectionBean(List.of("a")))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("array of objects: empty fails, non-empty passes")
+    void objectArray() {
+      assertThat(validator.validate(new ObjectArrayBean(new String[] {}))).hasSize(1);
+      assertThat(validator.validate(new ObjectArrayBean(new String[] {"a"}))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("array of primitives: empty fails, non-empty passes")
+    void primitiveArray() {
+      assertThat(validator.validate(new PrimitiveArrayBean(new int[] {}))).hasSize(1);
+      assertThat(validator.validate(new PrimitiveArrayBean(new int[] {1}))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Map: empty fails, non-empty passes, as with @NotEmpty")
+    void map() {
+      assertThat(validator.validate(new MapBean(Map.of()))).hasSize(1);
+      assertThat(validator.validate(new MapBean(Map.of("k", "v")))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("other types are not supported")
+    void unsupportedType() {
+      assertThatThrownBy(() -> validator.validate(new StringBean("a")))
+          .isInstanceOf(ValidationException.class)
+          .hasRootCauseInstanceOf(IllegalArgumentException.class);
+    }
+
+    private record CollectionBean(@ElementsNotEmpty @Nullable List<String> field) {}
+
+    private record ObjectArrayBean(@ElementsNotEmpty String[] field) {}
+
+    private record PrimitiveArrayBean(@ElementsNotEmpty int[] field) {}
+
+    private record MapBean(@ElementsNotEmpty Map<String, String> field) {}
+
+    private record StringBean(@ElementsNotEmpty String field) {}
   }
 
   // -------------------------------------------------------------------------
@@ -128,15 +199,26 @@ public class MiscValidatorsTest {
     }
 
     @Test
-    @DisplayName("Japanese message shows description in 「」")
+    @DisplayName("Japanese message shows description in the same words as @Pattern")
     void japaneseMessage() {
       assertThat(ExceptionUtil.getMessageList(validator.validate(new Bean("abc")), Locale.JAPANESE)
-          .get(0)).isEqualTo("「digits only」に合致する値にしてください");
+          .get(0)).isEqualTo("\"digits only\" にマッチさせてください");
+    }
+
+    @Test
+    @DisplayName("CharSequence other than String is supported, as with @Pattern")
+    void charSequence() {
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("123")))).isEmpty();
+      assertThat(validator.validate(new CharSequenceBean(new StringBuilder("abc")))).hasSize(1);
     }
 
     private String getMessage(Object bean) {
       return ExceptionUtil.getMessageList(validator.validate(bean), Locale.ENGLISH).get(0);
     }
+
+    private static record CharSequenceBean(
+        @PatternWithDescription(regexp = "\\d+", description = "digits only")
+        @Nullable CharSequence value) {}
 
     private static record Bean(
         @PatternWithDescription(regexp = "\\d+", description = "digits only")
@@ -151,12 +233,12 @@ public class MiscValidatorsTest {
   }
 
   // -------------------------------------------------------------------------
-  // ReturnTrue
+  // AssertTrueWithMethodName
   // -------------------------------------------------------------------------
 
   @Nested
-  @DisplayName("@ReturnTrue")
-  class ReturnTrueTests {
+  @DisplayName("@AssertTrueWithMethodName")
+  class AssertTrueWithMethodNameTests {
 
     @Test
     @DisplayName("method returning true passes")
@@ -170,12 +252,13 @@ public class MiscValidatorsTest {
       assertThat(validator.validate(new FalseBean())).hasSize(1);
     }
 
-    @ReturnTrue(methodName = "check", propertyPath = {"field"}, message = "must be true")
+    @AssertTrueWithMethodName(methodName = "check", propertyPath = {"field"},
+        message = "must be true")
     private static class TrueBean {
       @SuppressWarnings("unused")
       private String field = "dummy";
 
-      // public is required because ReturnTrueValidator looks up the method via
+      // public is required because AssertTrueWithMethodNameValidator looks up the method via
       // Class#getMethod, which only finds public methods.
       @SuppressWarnings({"unused", "EffectivelyPrivate"})
       public boolean check() {
@@ -183,12 +266,13 @@ public class MiscValidatorsTest {
       }
     }
 
-    @ReturnTrue(methodName = "check", propertyPath = {"field"}, message = "must be true")
+    @AssertTrueWithMethodName(methodName = "check", propertyPath = {"field"},
+        message = "must be true")
     private static class FalseBean {
       @SuppressWarnings("unused")
       private String field = "dummy";
 
-      // public is required because ReturnTrueValidator looks up the method via
+      // public is required because AssertTrueWithMethodNameValidator looks up the method via
       // Class#getMethod, which only finds public methods.
       @SuppressWarnings({"unused", "EffectivelyPrivate"})
       public boolean check() {
@@ -214,6 +298,13 @@ public class MiscValidatorsTest {
     @AssertTrueWithPropertyPath(propertyPath = {"field"})
     public boolean isCondition() {
       return false;
+    }
+  }
+
+  public static class AssertTrueNullBean {
+    @AssertTrueWithPropertyPath(propertyPath = {"field"})
+    public @Nullable Boolean getCondition() {
+      return null;
     }
   }
 }

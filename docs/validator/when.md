@@ -59,19 +59,26 @@ The When annotations are listed below. They differ in what they validate for `pr
 | `@FalseWhen` | Must be `false` | None |
 | `@NullWhen` | Must be `null` | None |
 | `@NotNullWhen` | Must not be `null` | None |
-| `@EmptyWhen` | Must be empty (null or empty string (`""`)) | None |
-| `@NotEmptyWhen` | Must not be empty | None |
+| `@EmptyWhen` | Must be empty (null or empty string (`""`); other `CharSequence`s like `StringBuilder` are also empty when their length is 0) | None |
+| `@NotEmptyWhen` | Must not be empty (targets `CharSequence`, as with `@NotEmpty`) | None |
+| `@NotBlankWhen` | Must not be blank (`null`, empty or whitespace only; as with `@NotBlank`) | None |
 | `@PatternWhen` | Must match a regular expression | `regexp`, `description` |
 | `@NotPatternWhen` | Must not match a regular expression | `regexp`, `description` |
 | `@StringWhen` | Must be one of the specified strings | `string` |
 | `@NotStringWhen` | Must not be any of the specified strings | `string` |
 | `@ValueOfPropertyPathWhen` | Must have the same value as another field | `valuePropertyPath` |
 | `@NotValueOfPropertyPathWhen` | Must have a different value from another field | `valuePropertyPath` |
+| `@NumberRangeWhen` | Must be a number within the range (as with `@DecimalMin` / `@DecimalMax`) | `min`, `max`, `minInclusive`, `maxInclusive` |
+| `@DateRangeWhen` | Must be a date or time within the range (as with `@Future` / `@Past`) | `min`, `max`, `minInclusive`, `maxInclusive`, `format` |
+| `@DigitsWhen` | Must be a number within the numbers of digits (as with `@Digits`) | `integer`, `fraction` |
 
-`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen` and `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`
-treat empty values (`null` and `""`) as valid, also when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
+`@TrueWhen` / `@FalseWhen`, `@PatternWhen` / `@NotPatternWhen`, `@StringWhen` / `@NotStringWhen`, `@ValueOfPropertyPathWhen` / `@NotValueOfPropertyPathWhen`,
+`@NumberRangeWhen`, `@DateRangeWhen` and `@DigitsWhen` treat empty values (`null` and `""`) as valid, also when the opposite is validated with `oppositeWhenConditionNotSatisfied`.
 To require a value, combine them with `@NotEmptyWhen` (`@NotNullWhen` for `@TrueWhen` / `@FalseWhen`) with the same condition
 (see [Handling of null and Empty Strings](blank-handling.md)).
+
+`@NumberRangeWhen` and `@DigitsWhen` read a `CharSequence` value as a number with the same limits as `@BigDecimalString` (see [Limits of Number Strings](field.md#limits-of-number-strings)).
+A value out of the limits is invalid, also when the opposite is validated.
 
 ### Examples
 
@@ -104,7 +111,7 @@ public class OrderForm { ... }
 public class OrderForm { ... }
 ```
 
-#### @EmptyWhen / @NotEmptyWhen
+#### @EmptyWhen / @NotEmptyWhen / @NotBlankWhen
 
 ```java
 // When applying as an individual (corporate is false), companyName must be empty
@@ -115,6 +122,8 @@ public class OrderForm { ... }
 )
 public class ApplicationForm { ... }
 ```
+
+`@NotBlankWhen` is written in the same way. As with `@NotBlank`, it also treats a string of whitespace only as blank.
 
 #### @PatternWhen / @NotPatternWhen
 
@@ -178,6 +187,104 @@ When `valueDisplayStringPropertyPath` is specified, the value of that field is s
 When the field of `valuePropertyPath` is set to `hideValue()` (like a password), its item name is shown instead of its value
 (`... must be the same value as 'new password' when ...`; see [Item](../item/item.md)).
 
+#### @NumberRangeWhen
+
+```java
+// When paying in installments (installment is true), the number of payments must be 2 or more and 24 or less
+@NumberRangeWhen(
+    propertyPath = "numberOfPayments",
+    min = "2",
+    max = "24",
+    conditionPropertyPath = "installment",
+    conditionValueBoolean = true
+)
+public class PaymentForm { ... }
+```
+
+`min` / `max` are read with `new BigDecimal(String)`. Specify one or both of them.
+Each bound is inclusive by default; set `minInclusive = false` / `maxInclusive = false` to exclude it.
+The field can be a number (`BigDecimal`, `BigInteger`, `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`)
+or a `CharSequence`, which is read as a number in the same way as `@DecimalMin` (commas are not removed).
+A value which cannot be read as a number is invalid.
+With `oppositeWhenConditionNotSatisfied`, the value must be out of the range when the condition is not met.
+
+#### @DateRangeWhen
+
+```java
+// When reserving (reserves is true), the reservation date must be tomorrow or later
+@DateRangeWhen(
+    propertyPath = "reservationDate",
+    min = "now+P1D",
+    conditionPropertyPath = "reserves",
+    conditionValueBoolean = true
+)
+public class ReservationForm { ... }
+```
+
+`min` / `max` are dates or times in the ISO 8601 format (like `"2025-04-01"` or `"2025-04-01T09:00:00"`), or `"now"`.
+`"now"` is today for `LocalDate`, the current time for `LocalTime` and the current date and time for the other types,
+obtained from the `ClockProvider` of Jakarta Validation as with `@Future`.
+An amount in the ISO 8601 format can be added to `"now"`, like `"now+P1D"` (tomorrow), `"now-P18Y"` (18 years ago) or `"now+PT1H"` (an hour later).
+
+| Standard constraint | `@DateRangeWhen` |
+| ------------------- | ---------------- |
+| `@Future` | `min = "now", minInclusive = false` |
+| `@FutureOrPresent` | `min = "now"` |
+| `@Past` | `max = "now", maxInclusive = false` |
+| `@PastOrPresent` | `max = "now"` |
+
+The field can be `LocalDate`, `LocalDateTime`, `LocalTime`, `OffsetDateTime`, `ZonedDateTime`, `Instant` or a `CharSequence`.
+A `CharSequence` is read with `format` (default `yyyy-MM-dd`; strictly, as with `@DateString`),
+as a `LocalDateTime` when the format has the time. `min` / `max` are written in the ISO 8601 format even then.
+
+With a range from `"now"` to one side, the message is the same as that of `@Future` and the like (`... must be a future date when ...`).
+A bound with an amount (like `"now+P1D"`) is shown as the date and time it means, and date-times are shown without `T` (`2025-04-01 11:00:00`).
+
+#### @DigitsWhen
+
+```java
+// When paying in a foreign currency (foreignCurrency is true), the amount must have at most 7 integer digits and 2 fraction digits
+@DigitsWhen(
+    propertyPath = "amount",
+    integer = 7,
+    fraction = 2,
+    conditionPropertyPath = "foreignCurrency",
+    conditionValueBoolean = true
+)
+public class PaymentForm { ... }
+```
+
+The value is checked in the same way as `@Digits` (trailing zeros of the fraction part are not counted).
+The field can be a `Number` or a `CharSequence`.
+
+### Correspondence with the Standard Constraints
+
+The When annotations which correspond to the Jakarta Validation standard constraints are as follows.
+
+| Standard constraint | When annotation |
+| ------------------- | --------------- |
+| `@Null` / `@NotNull` | `@NullWhen` / `@NotNullWhen` |
+| `@NotEmpty` | `@NotEmptyWhen` (and `@EmptyWhen` for the opposite) |
+| `@NotBlank` | `@NotBlankWhen` |
+| `@AssertTrue` / `@AssertFalse` | `@TrueWhen` / `@FalseWhen` |
+| `@Pattern` | `@PatternWhen` / `@NotPatternWhen` |
+| `@Min` / `@Max` / `@DecimalMin` / `@DecimalMax` / `@Positive` / `@PositiveOrZero` / `@Negative` / `@NegativeOrZero` | `@NumberRangeWhen` |
+| `@Future` / `@FutureOrPresent` / `@Past` / `@PastOrPresent` | `@DateRangeWhen` |
+| `@Digits` | `@DigitsWhen` |
+| `@Size` | None (see below) |
+| `@Email` | None (see below) |
+
+Ranges can also be used for the condition (see [conditionValueRange](#conditionvaluerange--range)).
+
+Some constraints have no When annotation on purpose:
+
+- **`@Email`**: what is a valid e-mail address differs among applications, and `@PatternWhen` can be used for it.
+- **`@Size`**: not provided for now. For a string, `@PatternWhen` (like `regexp = ".{2,10}"`) can be used.
+- **The `false` version of `@AssertTrueWithPropertyPath`**: `@FalseWhen` covers it.
+- **The condition side of `@Digits`**: there are few cases which decide whether to validate by the number of digits.
+- **`@NotBlank` for multiple fields (like `@AnyNotBlank`)**: `@AnyNotEmpty` and the like can be used;
+  add them if requested.
+
 ---
 
 ## Specifying the Condition Value
@@ -189,13 +296,14 @@ using exactly one of the following attributes.
 | --------- | ---------------- |
 | Is `null` | `conditionValueState = ConditionValueState.NULL` |
 | Is not `null` | `conditionValueState = ConditionValueState.NOT_NULL` |
-| Is empty (null or empty string (`""`)) | `conditionValueState = ConditionValueState.EMPTY` |
+| Is empty (null or empty string (`""`); other `CharSequence`s like `StringBuilder` are also empty when their length is 0) | `conditionValueState = ConditionValueState.EMPTY` |
 | Is not empty | `conditionValueState = ConditionValueState.NOT_EMPTY` |
 | Is `true` | `conditionValueBoolean = true` |
 | Is `false` | `conditionValueBoolean = false` |
 | Is one of the specified strings | `conditionValueString` |
 | Matches a regular expression | `conditionValuePatternRegexp` |
 | Has the same value as another field | `conditionValuePropertyPath` |
+| Is within a range of numbers or dates | `conditionValueRange` |
 
 Setting more than one of these attributes at the same time, or setting none of them, is an error.
 
@@ -232,7 +340,7 @@ To use "`true` or `false` (not `null`)" as the condition, use `conditionValueSta
 
 The condition is met when the value equals the specified string. When multiple strings are specified,
 the condition is met when the value equals one of them.
-The `conditionPropertyPath` field must be a string.
+The `conditionPropertyPath` field must be a `CharSequence` (like `String`).
 
 ```java
 // When role is "ADMIN", adminCode must not be empty
@@ -252,7 +360,7 @@ The `conditionPropertyPath` field must be a string.
 
 ### conditionValuePatternRegexp — Regular Expression
 
-The `conditionPropertyPath` field must be a string.
+The `conditionPropertyPath` field must be a `CharSequence` (like `String`).
 The whole value must match the regular expression (full match). To match a part of the value, wrap it with `.*`.
 
 `null` and `""` are evaluated as ordinary values: `null` does not match any regular expression, and `""` is matched as it is.
@@ -299,6 +407,36 @@ the condition is met when the value equals one of its elements.
 
 The error message shows the value of the other field.
 When the other field is set to `hideValue()` (like a password), its item name is shown instead (see [Item](../item/item.md)).
+
+### conditionValueRange — Range
+
+The condition is met when the value is within the range specified with `@ConditionRange`
+(out of the range with `conditionOperator = NOT_EQUAL_TO`).
+Specify `min`, `max` or both. Each bound is inclusive by default (`minInclusive` / `maxInclusive`).
+
+```java
+// When the age is 18 or older and under 65, the occupation must not be empty
+@NotEmptyWhen(
+    propertyPath = "occupation",
+    conditionPropertyPath = "age",
+    conditionValueRange = @ConditionRange(min = "18", max = "65", maxInclusive = false)
+)
+
+// When the birth date is 18 years ago or earlier (that is, the person is an adult), the consent of a parent is not required
+@NullWhen(
+    propertyPath = "parentConsent",
+    conditionPropertyPath = "birthDate",
+    conditionValueRange = @ConditionRange(max = "now-P18Y")
+)
+```
+
+Whether the range is of numbers or of dates is decided by the type of the `conditionPropertyPath` field,
+and the bounds are written in the same way as `@NumberRangeWhen` / `@DateRangeWhen` (including `"now"`).
+For a `CharSequence` field, the value is read as a number when the bounds are numbers, and otherwise as a date (or date-time) in the ISO 8601 format.
+As with `conditionValuePatternRegexp`, `null` and a value which cannot be read (like `""`) are not within the range,
+so with `NOT_EQUAL_TO` the condition is met when the value is `null`.
+A number string out of the [limits](field.md#limits-of-number-strings) (like `1E999999999`) cannot be read either.
+In the message, `"now"` (with or without an amount) is shown as the date and time it means (`When 'birth date' is on or before 2007-04-01 ...`).
 
 ---
 

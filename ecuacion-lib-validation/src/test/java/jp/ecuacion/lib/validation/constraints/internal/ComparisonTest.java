@@ -217,6 +217,10 @@ public class ComparisonTest {
         .DateUnconvertiblePropertyPath()))).containsExactly("startDate=" + DATE_KEY);
     assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
         .DateUnconvertibleBaseline()))).containsExactly("endDate=" + DATE_KEY);
+    // a number out of the limits of the length and the scale cannot be converted
+    assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
+        .NumberOutOfLimits())))
+        .containsExactly("amount=" + NUMBER_KEY, "limit=" + NUMBER_KEY);
     // parsed strictly, so a date which does not exist cannot be converted
     assertThat(pathsAndKeys(validator.validate(new ComparisonTestBean.TypeConversionFromStringBeans
         .DateNotExist()))).containsExactly("startDate=" + DATE_KEY);

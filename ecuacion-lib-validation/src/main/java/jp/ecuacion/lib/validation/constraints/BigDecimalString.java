@@ -27,12 +27,30 @@ import jakarta.validation.Payload;
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil;
 
 /**
  * Checks if a string is convertible to {@code BigDecimal}.
  *
  * <p>Use this for a number which may have a fractional part (like {@code 1,234.5}).
  *     For an integer use {@link IntegerString} or {@link LongString}.</p>
+ *
+ * <p>A string is valid when {@code new BigDecimal(String)} can read it after commas are
+ *     removed, within the following limits. They prevent a value sent by end users from
+ *     taking a long time to be read, or to be converted by the application after the
+ *     validation.</p>
+ *
+ * <ul>
+ * <li>The length (after commas are removed) is up to
+ *     {@value BigDecimalStringUtil#MAX_LENGTH} characters.</li>
+ * <li>The absolute value of the scale is up to
+ *     {@value BigDecimalStringUtil#MAX_ABS_SCALE}. Exponential notation is accepted
+ *     (like {@code 1E3}), but {@code 1E999999999} is invalid.</li>
+ * </ul>
+ *
+ * <p>The same limits apply to the other validators which read a string as a number
+ *     ({@code typeConversionFromString = NUMBER} of the comparison validators,
+ *     {@link NumberRangeWhen}, {@link DigitsWhen} and {@link ConditionRange}).</p>
  * 
  * @see BigDecimalStringValidator
  */

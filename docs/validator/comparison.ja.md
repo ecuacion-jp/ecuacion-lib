@@ -57,6 +57,7 @@ baselinePropertyPath = "endDate"
 メッセージは `@BigDecimalString`（`NUMBER`）や `@DateString`（`DATE`）と同じで、受け付ける文字列も同じなので、これらのバリデーターを項目に付ける必要はありません。
 整数に限定したい場合は、項目に `@IntegerString` を付けることもできます。その場合、数値でない値には両方のメッセージが出ます。
 
+1,000 文字を超える数値文字列や、`1E999999999` のように指数が大きい数値も変換できません（[数値文字列の上限](field.md#数値文字列の上限)を参照）。
 日付は厳密に解釈するので、`2026-02-30` のように存在しない日付は変換できません。
 
 ```java
@@ -78,9 +79,12 @@ baselinePropertyPath = "endDate"
 
 数値型: `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`, `BigInteger`, `BigDecimal`
 
-日付型: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
+日付・時刻型: `LocalDate`, `LocalDateTime`, `LocalTime`, `OffsetDateTime`, `OffsetTime`, `ZonedDateTime`, `Instant`, `Year`, `YearMonth`, `MonthDay`, `java.util.Date`, `java.util.Calendar`, `JapaneseDate` などの `ChronoLocalDate`（`@Future` / `@Past` が対象とする型と同じ）
 
-文字列: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
+数値・日付・時刻の比較は、`equals` ではなく大小の順序で行います。
+`BigDecimal` の `1.0` と `1.00` や、オフセットが違っても同じ時点を表す `OffsetDateTime` は、等しい値として扱います。
+
+文字列（`String`・`StringBuilder` などの `CharSequence`）: Unicode のコードポイント順で比較（UTF-8 のバイトを符号なしの値として比較するのと同じ）。ある文字列は、それで始まるより長い文字列より小さいとみなします（例: `"a"` < `"ab"`）。
 
 ---
 

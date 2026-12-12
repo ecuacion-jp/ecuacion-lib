@@ -30,7 +30,10 @@ import java.lang.annotation.Target;
 
 /**
  * Checks if the size of a string is within designated min and max.
- * 
+ *
+ * <p>It can be used for a {@code CharSequence} (like {@code String}),
+ *     as with {@code jakarta.validation.constraints.Size}.</p>
+ *
  * @see SizeStringValidator
  */
 @Target({METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER})

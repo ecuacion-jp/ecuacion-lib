@@ -24,6 +24,7 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.ConditionRange;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
 import jp.ecuacion.lib.validation.constraints.internal.ValidateWhenTestBean.TestEnum;
 import org.jspecify.annotations.Nullable;
@@ -47,6 +48,7 @@ public class ValidateWhenValidatorTest {
 
   private static final String NULL = EclibValidationConstants.VALIDATOR_PARAMETER_NULL;
   private static final Condition[] NO_CONDITIONS = new Condition[] {};
+  private static final ConditionRange[] NO_RANGE = new ConditionRange[] {};
 
   // -------------------------------------------------------------------------
   // STRING condition
@@ -61,7 +63,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("EQUAL_TO: condition satisfied when fieldValue is in condValues")
     void equalTo(String[] condValues, @Nullable String fieldValue, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-          condValues, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          condValues, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueString(fieldValue))).isEqualTo(expected);
     }
@@ -107,7 +109,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("NOT_EQUAL_TO: condition satisfied when fieldValue is not in condValues")
     void notEqualTo(String[] condValues, @Nullable String fieldValue, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-          condValues, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          condValues, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueString(fieldValue))).isEqualTo(expected);
     }
@@ -166,7 +168,7 @@ public class ValidateWhenValidatorTest {
       void throwsWhenRegexpNotSet() {
         // None of the condition values is set, so initialize() fails fast.
         assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false))
+            new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("must be set");
       }
@@ -177,7 +179,7 @@ public class ValidateWhenValidatorTest {
         // The regexp is compiled once in initialize() (not per isValid() call, since it's
         // developer-controlled annotation input that never changes after initialize()), so a
         // malformed regexp now fails fast here rather than later on first use.
-        assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO, new String[]{NULL}, "^[.*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false))
+        assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO, new String[]{NULL}, "^[.*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false))
             .isInstanceOf(PatternSyntaxException.class);
       }
 
@@ -185,7 +187,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("null does not match the pattern and \"\" is matched as it is")
       void evaluatesNullAndEmptyAsOrdinaryValues() {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString(null))).isFalse();
         assertThat(obj.getSatisfiesCondition(
@@ -196,7 +198,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("the whole value must match the pattern (full match)")
       void fullMatch() {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString("123"))).isTrue();
         assertThat(obj.getSatisfiesCondition(
@@ -207,7 +209,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("returns true when conditionField value matches the pattern")
       void matchesPattern() {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "^[A-Z]*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "^[A-Z]*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString("ABC"))).isTrue();
         assertThat(obj.getSatisfiesCondition(
@@ -224,7 +226,7 @@ public class ValidateWhenValidatorTest {
       void throwsWhenRegexpNotSet() {
         // None of the condition values is set, so initialize() fails fast.
         assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-            new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false))
+            new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("must be set");
       }
@@ -235,7 +237,7 @@ public class ValidateWhenValidatorTest {
         // The regexp is compiled once in initialize() (not per isValid() call, since it's
         // developer-controlled annotation input that never changes after initialize()), so a
         // malformed regexp now fails fast here rather than later on first use.
-        assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "^[.*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false))
+        assertThatThrownBy(() -> obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "^[.*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false))
             .isInstanceOf(PatternSyntaxException.class);
       }
 
@@ -243,7 +245,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("null does not match the pattern and \"\" is matched as it is")
       void evaluatesNullAndEmptyAsOrdinaryValues() {
         obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-            new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, ".*", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString(null))).isTrue();
         assertThat(obj.getSatisfiesCondition(
@@ -254,7 +256,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("the whole value must match the pattern (full match)")
       void fullMatch() {
         obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "[0-9]+", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString("123"))).isFalse();
         assertThat(obj.getSatisfiesCondition(
@@ -265,7 +267,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("returns true when conditionField value does not match the pattern")
       void doesNotMatchPattern() {
         obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-            new String[]{NULL}, "^[A-Z]*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "^[A-Z]*$", "", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueString("ABC"))).isFalse();
         assertThat(obj.getSatisfiesCondition(
@@ -287,7 +289,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("EQUAL_TO: condition satisfied when conditionField is empty/null")
     void equalTo(Object bean, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.EMPTY, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.EMPTY, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
     }
 
@@ -313,7 +315,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("NOT_EQUAL_TO: condition satisfied when conditionField is not empty")
     void notEqualTo(Object bean, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.EMPTY, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {}, ConditionValueState.EMPTY, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
     }
 
@@ -348,7 +350,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("TRUE / EQUAL_TO: condition satisfied when conditionField is true")
     void trueEqualTo(@Nullable Boolean condField, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {true}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {true}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueBoolean.Boolean(condField))).isEqualTo(expected);
     }
@@ -367,7 +369,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("TRUE / NOT_EQUAL_TO: condition satisfied when conditionField is not true")
     void trueNotEqualTo(@Nullable Boolean condField, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {true}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {true}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueBoolean.Boolean(condField))).isEqualTo(expected);
     }
@@ -386,7 +388,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("FALSE / EQUAL_TO: condition satisfied when conditionField is false")
     void falseEqualTo(@Nullable Boolean condField, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {false}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {false}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueBoolean.Boolean(condField))).isEqualTo(expected);
     }
@@ -405,7 +407,7 @@ public class ValidateWhenValidatorTest {
     @DisplayName("FALSE / NOT_EQUAL_TO: condition satisfied when conditionField is not false")
     void falseNotEqualTo(@Nullable Boolean condField, boolean expected) {
       obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO,
-          new String[]{NULL}, "", "", new boolean[] {false}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+          new String[]{NULL}, "", "", new boolean[] {false}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
       assertThat(obj.getSatisfiesCondition(
           new ValidateWhenTestBean.ConditionValueBoolean.Boolean(condField))).isEqualTo(expected);
     }
@@ -436,7 +438,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("throws RuntimeException when conditionValueField does not exist or types mismatch")
       void throwsOnInvalidFieldConfig() {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
 
         assertThatThrownBy(() -> obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueField.NotExist(null)))
@@ -455,7 +457,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("String: condition satisfied when condField equals fieldHoldingConditionValue")
       void stringType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -485,7 +487,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("Integer: condition satisfied when condField equals fieldHoldingConditionValue")
       void integerType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -510,7 +512,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("Enum: condition satisfied when condField equals fieldHoldingConditionValue")
       void enumType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -537,7 +539,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("String[]: condition satisfied when condField is in fieldHoldingConditionValue")
       void stringArrayType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -594,7 +596,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("Integer[]: condition satisfied when condField is in fieldHoldingConditionValue")
       void integerArrayType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -627,7 +629,7 @@ public class ValidateWhenValidatorTest {
       @DisplayName("Enum[]: condition satisfied when condField is in fieldHoldingConditionValue")
       void enumArrayType(Object bean, boolean expected) {
         obj.initialize("", new String[]{"field"}, "condField", EQUAL_TO,
-            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+            new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -663,7 +665,7 @@ public class ValidateWhenValidatorTest {
       @Test
       @DisplayName("throws RuntimeException when conditionValueField does not exist or types mismatch")
       void throwsOnInvalidFieldConfig() {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
 
         assertThatThrownBy(() -> obj.getSatisfiesCondition(
             new ValidateWhenTestBean.ConditionValueField.NotExist(null)))
@@ -681,7 +683,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("stringArgs")
       @DisplayName("String: condition satisfied when condField does not equal")
       void stringType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -720,7 +722,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("integerArgs")
       @DisplayName("Integer: condition satisfied when condField does not equal")
       void integerType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -744,7 +746,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("enumArgs")
       @DisplayName("Enum: condition satisfied when condField does not equal")
       void enumType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -770,7 +772,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("stringArrayArgs")
       @DisplayName("String[]: condition satisfied when condField is not in array")
       void stringArrayType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -826,7 +828,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("integerArrayArgs")
       @DisplayName("Integer[]: condition satisfied when condField is not in array")
       void integerArrayType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 
@@ -858,7 +860,7 @@ public class ValidateWhenValidatorTest {
       @MethodSource("enumArrayArgs")
       @DisplayName("Enum[]: condition satisfied when condField is not in array")
       void enumArrayType(Object bean, boolean expected) {
-        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_CONDITIONS, false);
+        obj.initialize("", new String[]{"field"}, "condField", NOT_EQUAL_TO, new String[]{NULL}, "", "fieldHoldingConditionValue", new boolean[] {}, ConditionValueState.UNSPECIFIED, NO_RANGE, NO_CONDITIONS, false);
         assertThat(obj.getSatisfiesCondition(bean)).isEqualTo(expected);
       }
 

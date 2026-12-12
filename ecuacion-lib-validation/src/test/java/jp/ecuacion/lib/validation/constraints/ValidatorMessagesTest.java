@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -68,7 +70,7 @@ public class ValidatorMessagesTest {
     return Stream.of(
         // single field
         Arguments.of("@SizeString", new SizeStringBean("a"),
-            "'value' must be between 2 and 3 characters long. (input: a)"),
+            "'value' must have a size between 2 and 3. (input: a)"),
         Arguments.of("@BooleanString", new BooleanStringBean("x"),
             "'value' must be a boolean value (\"true\", \"false\", \"on\", "
                 + "\"off\", \"yes\", \"no\", \"t\", \"f\", \"y\", \"n\", \"\u25CB\", "
@@ -126,6 +128,15 @@ public class ValidatorMessagesTest {
             "'value' must be empty" + when),
         Arguments.of("@NotEmptyWhen", new NotEmptyWhenBean("", true),
             "'value' must not be empty" + when),
+        Arguments.of("@NotBlankWhen", new NotBlankWhenBean(" ", true),
+            "'value' must not be blank" + when),
+        Arguments.of("@NumberRangeWhen", new NumberRangeWhenBean(11, true),
+            "'value' must be greater than or equal to 1 and less than or equal to 10" + when),
+        Arguments.of("@DateRangeWhen", new DateRangeWhenBean(LocalDate.of(2026, 4, 1), true),
+            "'value' must be on or after 2025-04-01 and before 2026-04-01" + when),
+        Arguments.of("@DigitsWhen", new DigitsWhenBean(new BigDecimal("1234.5"), true),
+            "'value' has a numeric value out of bounds (<3 digits>.<2 digits> expected)"
+                + when),
         Arguments.of("@TrueWhen", new TrueWhenBean(false, true),
             "'flag' must be true" + when),
         Arguments.of("@FalseWhen", new FalseWhenBean(true, true),
@@ -135,7 +146,7 @@ public class ValidatorMessagesTest {
         Arguments.of("@NotStringWhen", new NotStringWhenBean("x", true),
             "'value' must be other than 'x'" + when),
         Arguments.of("@PatternWhen", new PatternWhenBean("a", true),
-            "'value' must match the pattern \"[0-9]+\"" + when),
+            "'value' must match \"[0-9]+\"" + when),
         Arguments.of("@NotPatternWhen", new NotPatternWhenBean("1", true),
             "'value' must not match the pattern \"[0-9]+\"" + when),
         Arguments.of("@ValueOfPropertyPathWhen", new ValueOfPropertyPathWhenBean("a", "b", true),
@@ -256,6 +267,26 @@ public class ValidatorMessagesTest {
   @NotEmptyWhen(propertyPath = "value", conditionPropertyPath = "condition",
       conditionValueBoolean = true)
   private record NotEmptyWhenBean(String value, boolean condition) {}
+
+  @ItemNameKeyClass("msg")
+  @NotBlankWhen(propertyPath = "value", conditionPropertyPath = "condition",
+      conditionValueBoolean = true)
+  private record NotBlankWhenBean(String value, boolean condition) {}
+
+  @ItemNameKeyClass("msg")
+  @NumberRangeWhen(propertyPath = "value", min = "1", max = "10",
+      conditionPropertyPath = "condition", conditionValueBoolean = true)
+  private record NumberRangeWhenBean(int value, boolean condition) {}
+
+  @ItemNameKeyClass("msg")
+  @DateRangeWhen(propertyPath = "value", min = "2025-04-01", max = "2026-04-01",
+      maxInclusive = false, conditionPropertyPath = "condition", conditionValueBoolean = true)
+  private record DateRangeWhenBean(LocalDate value, boolean condition) {}
+
+  @ItemNameKeyClass("msg")
+  @DigitsWhen(propertyPath = "value", integer = 3, fraction = 2,
+      conditionPropertyPath = "condition", conditionValueBoolean = true)
+  private record DigitsWhenBean(BigDecimal value, boolean condition) {}
 
   @ItemNameKeyClass("msg")
   @TrueWhen(propertyPath = "flag", conditionPropertyPath = "condition",

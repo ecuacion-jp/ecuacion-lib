@@ -22,6 +22,8 @@ import static jp.ecuacion.lib.validation.constraints.enums.ConditionValue.TRUE;
 
 import jakarta.validation.ConstraintValidatorContext;
 import java.lang.annotation.Annotation;
+import java.time.Clock;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -33,6 +35,7 @@ import jp.ecuacion.lib.core.util.PropertyPathUtil;
 import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.validation.constant.EclibValidationConstants;
 import jp.ecuacion.lib.validation.constraints.Condition;
+import jp.ecuacion.lib.validation.constraints.ConditionRange;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionOperator;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValue;
 import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
@@ -53,6 +56,7 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   public static final String CONDITION_VALUE_PROPERTY_PATH = "conditionValuePropertyPath";
   public static final String CONDITION_VALUE_BOOLEAN = "conditionValueBoolean";
   public static final String CONDITION_VALUE_STATE = "conditionValueState";
+  public static final String CONDITION_VALUE_RANGE = "conditionValueRange";
   public static final String CONDITIONS = "conditions";
   public static final String CONDITION_DESCRIPTION = "conditionDescription";
 
@@ -76,14 +80,16 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       ConditionOperator conditionOperator, String[] conditionValueString,
       String conditionValuePattern, String conditionValuePropertyPath,
       boolean[] conditionValueBoolean, ConditionValueState conditionValueState,
-      Condition[] conditions, boolean oppositeWhenConditionNotSatisfied) {
+      ConditionRange[] conditionValueRange, Condition[] conditions,
+      boolean oppositeWhenConditionNotSatisfied) {
     super.initialize(message, propertyPath);
 
     boolean singleConditionSet = !conditionPropertyPath.isEmpty() || conditionOperator != EQUAL_TO
         || isConditionValueStringSet(conditionValueString)
         || !conditionValuePattern.isEmpty() || !conditionValuePropertyPath.isEmpty()
         || conditionValueBoolean.length > 0
-        || conditionValueState != ConditionValueState.UNSPECIFIED;
+        || conditionValueState != ConditionValueState.UNSPECIFIED
+        || conditionValueRange.length > 0;
 
     if (conditions.length > 0) {
       if (singleConditionSet) {
@@ -93,7 +99,8 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
       this.conditionEvaluators = Arrays.stream(conditions)
           .map(c -> new ConditionEvaluator(c.propertyPath(), c.operator(), c.valueString(),
-              c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(), c.valueState()))
+              c.valuePatternRegexp(), c.valuePropertyPath(), c.valueBoolean(), c.valueState(),
+              c.valueRange()))
           .toList();
 
     } else {
@@ -104,7 +111,8 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
       this.conditionEvaluators = List.of(new ConditionEvaluator(conditionPropertyPath,
           conditionOperator, conditionValueString, conditionValuePattern,
-          conditionValuePropertyPath, conditionValueBoolean, conditionValueState));
+          conditionValuePropertyPath, conditionValueBoolean, conditionValueState,
+          conditionValueRange));
     }
 
     this.oppositeWhenConditionNotSatisfied = oppositeWhenConditionNotSatisfied;
@@ -114,7 +122,7 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
    * Resolves the effective {@code ConditionValue} from whichever of
    * {@code conditionValueString} / {@code conditionValuePatternRegexp} /
    * {@code conditionValuePropertyPath} / {@code conditionValueBoolean} /
-   * {@code conditionValueState} is set.
+   * {@code conditionValueState} / {@code conditionValueRange} is set.
    *
    * <p>Also used by {@link ValidateWhenValidatorMessageParameterCreator} so that error messages
    *     reflect the same resolution, since {@code ConstraintViolation} attributes carry the
@@ -127,32 +135,36 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
    *     element
    * @param conditionValueBoolean the raw {@code conditionValueBoolean} annotation element
    * @param conditionValueState the raw {@code conditionValueState} annotation element
+   * @param conditionValueRange the raw {@code conditionValueRange} annotation element
    * @return the resolved, concrete {@code ConditionValue}
    */
   public static ConditionValue resolveConditionValue(String[] conditionValueString,
       String conditionValuePatternRegexp, String conditionValuePropertyPath,
-      boolean[] conditionValueBoolean, ConditionValueState conditionValueState) {
+      boolean[] conditionValueBoolean, ConditionValueState conditionValueState,
+      ConditionRange[] conditionValueRange) {
     boolean stringSet = isConditionValueStringSet(conditionValueString);
     boolean patternSet = !conditionValuePatternRegexp.isEmpty();
     boolean propertyPathSet = !conditionValuePropertyPath.isEmpty();
     boolean booleanSet = conditionValueBoolean.length > 0;
     boolean stateSet = conditionValueState != ConditionValueState.UNSPECIFIED;
+    boolean rangeSet = conditionValueRange.length > 0;
 
     int numSet = (stringSet ? 1 : 0) + (patternSet ? 1 : 0) + (propertyPathSet ? 1 : 0)
-        + (booleanSet ? 1 : 0) + (stateSet ? 1 : 0);
+        + (booleanSet ? 1 : 0) + (stateSet ? 1 : 0) + (rangeSet ? 1 : 0);
 
     if (numSet > 1) {
       throw new RuntimeException(
           "You cannot set more than one of 'conditionValueString', "
               + "'conditionValuePatternRegexp', 'conditionValuePropertyPath', "
-              + "'conditionValueBoolean' and 'conditionValueState' at the same time.");
+              + "'conditionValueBoolean', 'conditionValueState' and 'conditionValueRange' "
+              + "at the same time.");
     }
 
     if (numSet == 0) {
       throw new RuntimeException(
           "One of 'conditionValueString', 'conditionValuePatternRegexp', "
-              + "'conditionValuePropertyPath', 'conditionValueBoolean' and "
-              + "'conditionValueState' must be set.");
+              + "'conditionValuePropertyPath', 'conditionValueBoolean', "
+              + "'conditionValueState' and 'conditionValueRange' must be set.");
     }
 
     if (conditionValueBoolean.length > 1) {
@@ -163,6 +175,11 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
           + "Set exactly one value, or use 'conditionValueState' instead.");
     }
 
+    if (conditionValueRange.length > 1) {
+      throw new RuntimeException("'conditionValueRange' cannot have two or more values. "
+          + "Set exactly one range.");
+    }
+
     if (stringSet) {
       return ConditionValue.STRING;
     } else if (patternSet) {
@@ -171,6 +188,8 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       return ConditionValue.VALUE_OF_PROPERTY_PATH;
     } else if (booleanSet) {
       return conditionValueBoolean[0] ? ConditionValue.TRUE : ConditionValue.FALSE;
+    } else if (rangeSet) {
+      return ConditionValue.RANGE;
     } else {
       // ConditionValueState constant names are kept identical to their ConditionValue
       // counterparts (NULL / NOT_NULL / EMPTY / NOT_EMPTY) so this mapping is safe.
@@ -200,11 +219,11 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   public boolean internalIsValid(Object instance, Object[] valuesOfPropertyPaths,
       @Nullable ConstraintValidatorContext context) {
 
-    boolean satisfiesCondition = getSatisfiesCondition(instance);
+    boolean satisfiesCondition = getSatisfiesCondition(instance, context);
 
     for (int i = 0; i < propertyPaths.length; i++) {
       boolean result =
-          isValidForSinglePropertyPath(satisfiesCondition, valuesOfPropertyPaths[i]);
+          isValidForSinglePropertyPath(satisfiesCondition, valuesOfPropertyPaths[i], context);
 
       if (!result) {
         return false;
@@ -215,17 +234,17 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   }
 
   protected boolean isValidForSinglePropertyPath(boolean satisfiesCondition,
-      Object valueOfField) {
+      Object valueOfField, @Nullable ConstraintValidatorContext context) {
     if (emptyValueIsAlwaysValid() && StringUtil.isObjectNullOrEmpty(valueOfField)) {
       return true;
     }
 
     if (satisfiesCondition) {
-      return isValid(valueOfField);
+      return isValidWithContext(valueOfField, context);
 
     } else {
       if (oppositeWhenConditionNotSatisfied) {
-        return isValidWhenConditionNotSatisfied(valueOfField);
+        return isValidWhenConditionNotSatisfiedWithContext(valueOfField, context);
 
       } else {
         return true;
@@ -234,11 +253,27 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   }
 
   protected boolean getSatisfiesCondition(Object instance) {
+    return getSatisfiesCondition(instance, null);
+  }
+
+  /**
+   * Returns whether all the conditions are satisfied, with the
+   *     {@code ConstraintValidatorContext}, from whose {@code ClockProvider} the current date
+   *     and time for {@code "now"} of {@code conditionValueRange} is obtained.
+   *
+   * @param instance the instance validated
+   * @param context the context, or {@code null} to use the system clock
+   * @return {@code true} if all the conditions are satisfied
+   */
+  protected boolean getSatisfiesCondition(Object instance,
+      @Nullable ConstraintValidatorContext context) {
+    Clock clock = context == null ? Clock.system(ZoneId.systemDefault())
+        : context.getClockProvider().getClock();
     // All conditions are evaluated without short-circuiting so that a misconfigured condition
     // is always reported, regardless of the values of the preceding conditions.
     boolean satisfiesAll = true;
     for (ConditionEvaluator evaluator : conditionEvaluators) {
-      satisfiesAll &= evaluator.satisfies(instance);
+      satisfiesAll &= evaluator.satisfies(instance, clock);
     }
 
     return satisfiesAll;
@@ -276,6 +311,40 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
   }
 
   /**
+   * Checks the value with the {@code ConstraintValidatorContext}, when the condition is
+   *     satisfied.
+   *
+   * <p>The default implementation calls {@link #isValid(Object)}. Override this method
+   *     when the context is needed, like obtaining the current date and time from
+   *     {@code ClockProvider}. The context cannot be kept in a field since the validator
+   *     instance is shared among threads.</p>
+   *
+   * @param valueOfField valueOfField
+   * @param context the context, which may be {@code null}
+   * @return boolean
+   */
+  protected boolean isValidWithContext(Object valueOfField,
+      @Nullable ConstraintValidatorContext context) {
+    return isValid(valueOfField);
+  }
+
+  /**
+   * Is called with the {@code ConstraintValidatorContext}
+   *     when {@code oppositeWhenConditionNotSatisfied} is {@code true}.
+   *
+   * <p>The default implementation calls {@link #isValidWhenConditionNotSatisfied(Object)}.
+   *     See {@link #isValidWithContext(Object, ConstraintValidatorContext)}.</p>
+   *
+   * @param valueOfField valueOfField
+   * @param context the context, which may be {@code null}
+   * @return boolean
+   */
+  protected boolean isValidWhenConditionNotSatisfiedWithContext(Object valueOfField,
+      @Nullable ConstraintValidatorContext context) {
+    return isValidWhenConditionNotSatisfied(valueOfField);
+  }
+
+  /**
    * Holds one condition and decides whether it is satisfied.
    */
   private static class ConditionEvaluator {
@@ -293,14 +362,19 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
     // not apply here).
     private final @Nullable Pattern compiledConditionValueRegexp;
     private final String conditionValuePropertyPath;
+    // Created once here: the range is annotation (developer) input, immutable after
+    // initialize(). Whether it is of numbers or of dates is decided by the value.
+    private final @Nullable NumberRange numberRange;
+    private final @Nullable DateRange dateRange;
 
     ConditionEvaluator(String conditionPropertyPath, ConditionOperator conditionOperator,
         String[] conditionValueString, String conditionValuePattern,
         String conditionValuePropertyPath, boolean[] conditionValueBoolean,
-        ConditionValueState conditionValueState) {
+        ConditionValueState conditionValueState, ConditionRange[] conditionValueRange) {
       this.conditionPropertyPath = conditionPropertyPath;
       this.conditionPattern = resolveConditionValue(conditionValueString, conditionValuePattern,
-          conditionValuePropertyPath, conditionValueBoolean, conditionValueState);
+          conditionValuePropertyPath, conditionValueBoolean, conditionValueState,
+          conditionValueRange);
       this.conditionOperator = conditionOperator;
       this.conditionValueStringIncludesNull = Arrays.asList(conditionValueString)
           .contains(EclibValidationConstants.VALIDATOR_PARAMETER_NULL);
@@ -309,9 +383,23 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
       this.compiledConditionValueRegexp =
           conditionValuePattern.isEmpty() ? null : Pattern.compile(conditionValuePattern);
       this.conditionValuePropertyPath = conditionValuePropertyPath;
+
+      if (conditionValueRange.length == 0) {
+        this.numberRange = null;
+        this.dateRange = null;
+
+      } else {
+        ConditionRange r = conditionValueRange[0];
+        String name = "@ConditionRange";
+        this.numberRange = NumberRange.isNumberRange(r.min(), r.max())
+            ? new NumberRange(name, r.min(), r.minInclusive(), r.max(), r.maxInclusive())
+            : null;
+        this.dateRange =
+            new DateRange(name, r.min(), r.minInclusive(), r.max(), r.maxInclusive(), true);
+      }
     }
 
-    boolean satisfies(Object instance) {
+    boolean satisfies(Object instance, Clock clock) {
       Object valueOfConditionPropertyPath =
           PropertyPathUtil.getValue(instance, conditionPropertyPath);
 
@@ -321,6 +409,7 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
         case TRUE, FALSE -> checkBoolean(valueOfConditionPropertyPath);
         case STRING -> checkString(valueOfConditionPropertyPath);
         case PATTERN -> checkPattern(valueOfConditionPropertyPath);
+        case RANGE -> checkRange(valueOfConditionPropertyPath, clock);
         case VALUE_OF_PROPERTY_PATH -> checkValueOfPropertyPath(instance,
             valueOfConditionPropertyPath);
       };
@@ -369,14 +458,14 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
 
     private boolean checkString(@Nullable Object valueOfConditionPropertyPath) {
 
-      // datatype of valueOfConditionField must be String.
+      // datatype of valueOfConditionField must be CharSequence, as with @Pattern.
       if (valueOfConditionPropertyPath != null
-          && !(valueOfConditionPropertyPath instanceof String)) {
-        throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+          && !(valueOfConditionPropertyPath instanceof CharSequence)) {
+        throw new RuntimeException("'valueOfConditionPropertyPath' must be CharSequence.");
       }
 
       boolean contains = valueOfConditionPropertyPath == null ? conditionValueStringIncludesNull
-          : conditionValueStringWithoutNull.contains(valueOfConditionPropertyPath);
+          : conditionValueStringWithoutNull.contains(valueOfConditionPropertyPath.toString());
       return (contains && conditionOperator == EQUAL_TO)
           || (!contains && conditionOperator == NOT_EQUAL_TO);
     }
@@ -390,14 +479,46 @@ public abstract class ValidateWhenValidator<A extends Annotation, T> extends Cla
         satisfies = false;
 
       } else {
-        // datatype of valueOfConditionField must be String.
-        if (!(valueOfConditionPropertyPath instanceof String s)) {
-          throw new RuntimeException("'valueOfConditionPropertyPath' must be String.");
+        // datatype of valueOfConditionField must be CharSequence, as with @Pattern.
+        if (!(valueOfConditionPropertyPath instanceof CharSequence s)) {
+          throw new RuntimeException("'valueOfConditionPropertyPath' must be CharSequence.");
         }
 
         // full match, in the same way as @Pattern and @PatternWithDescription
         Matcher m = Objects.requireNonNull(compiledConditionValueRegexp).matcher(s);
         satisfies = m.matches();
+      }
+
+      return (satisfies && conditionOperator == EQUAL_TO)
+          || (!satisfies && conditionOperator == NOT_EQUAL_TO);
+    }
+
+    private boolean checkRange(@Nullable Object valueOfConditionPropertyPath, Clock clock) {
+      // null and a value which cannot be read (like "") are not within the range,
+      // in the same way as checkPattern() does not match null.
+      boolean satisfies;
+      if (valueOfConditionPropertyPath == null) {
+        satisfies = false;
+
+      } else {
+        Integer position;
+        // Copied to a local variable for the null analysis.
+        NumberRange nr = numberRange;
+        if (NumberRange.isSupportedNumber(valueOfConditionPropertyPath)
+            || (valueOfConditionPropertyPath instanceof CharSequence && nr != null)) {
+          if (nr == null) {
+            throw new IllegalArgumentException("The bounds of @ConditionRange must be numbers "
+                + "when the data type of conditionPropertyPath is a number.");
+          }
+
+          position = nr.position(valueOfConditionPropertyPath);
+
+        } else {
+          position = Objects.requireNonNull(dateRange)
+              .position(valueOfConditionPropertyPath, clock, null);
+        }
+
+        satisfies = position != null && position == 0;
       }
 
       return (satisfies && conditionOperator == EQUAL_TO)

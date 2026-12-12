@@ -15,8 +15,8 @@
  */
 package jp.ecuacion.lib.validation.constraints;
 
-import java.math.BigDecimal;
 import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValidator;
+import jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil;
 
 /**
  * Provides the validation logic for {@code BigDecimalString}.
@@ -24,7 +24,11 @@ import jp.ecuacion.lib.validation.constraints.internal.AbstractNumberStringValid
  * <p>A string is valid if the value is an empty string ("")
  *     or {@code new BigDecimal(String)} does not throw an exception.
  *     So the formats {@code BigDecimal} accepts (like {@code 1.5}, {@code -0.5}, {@code +1}
- *     and {@code 1E3}) are valid.</p>
+ *     and {@code 1E3}) are valid.
+ *     But a string longer than {@value BigDecimalStringUtil#MAX_LENGTH} characters
+ *     (after commas are removed), or a number the absolute value of whose scale is larger
+ *     than {@value BigDecimalStringUtil#MAX_ABS_SCALE} (like {@code 1E999999999}), is invalid
+ *     (see {@link BigDecimalStringUtil}).</p>
  *
  * <p>Comma-separated values are acceptable. This validator removes commas before checking.
  *     This does not check the positions of the commas are correct.</p>
@@ -38,6 +42,8 @@ public class BigDecimalStringValidator extends AbstractNumberStringValidator<Big
 
   @Override
   protected void parseNumber(String value) {
-    new BigDecimal(value);
+    if (BigDecimalStringUtil.parseOrNull(value) == null) {
+      throw new NumberFormatException("Cannot be read as a number within the limits.");
+    }
   }
 }

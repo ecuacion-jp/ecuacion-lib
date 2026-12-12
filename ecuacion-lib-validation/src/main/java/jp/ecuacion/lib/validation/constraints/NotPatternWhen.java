@@ -39,6 +39,9 @@ import jp.ecuacion.lib.validation.constraints.enums.ConditionValueState;
  *     checking the format of a value. To require a value while the condition is satisfied,
  *     add {@link NotEmptyWhen} with the same condition.</p>
  *
+ * <p>The datatype of {@code propertyPath} is {@code CharSequence} (like {@code String}),
+ *     as with {@code jakarta.validation.constraints.Pattern}.</p>
+ *
  * <p>{@code regexp} and {@code conditionValuePatternRegexp} are matched against a value that
  *     may come from end-user input. Avoid patterns prone to catastrophic backtracking (e.g.
  *     nested quantifiers like {@code (a+)+}), which can make matching take exponential time on
@@ -104,8 +107,8 @@ public @interface NotPatternWhen {
    *
    * <p>The condition value is specified by exactly one of
    *     {@code conditionValueString}, {@code conditionValuePatternRegexp},
-   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean} and
-   *     {@code conditionValueState}.</p>
+   *     {@code conditionValuePropertyPath}, {@code conditionValueBoolean},
+   *     {@code conditionValueState} and {@code conditionValueRange}.</p>
    *
    * @return conditionPropertyPath
    */
@@ -127,7 +130,8 @@ public @interface NotPatternWhen {
    *     one of the values of this field is equal to the value of conditionPropertyPath.<br>
    *     Otherwise when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.</p>
    *
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    *
    * @return an array of string values
    */
@@ -150,7 +154,8 @@ public @interface NotPatternWhen {
    *     To skip the validation when the value is empty, add the condition
    *     {@code conditionValueState = NOT_EMPTY} to {@code conditions}.</p>
    *
-   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is string.</p>
+   * <p>It can be used only when the datatype of {@code conditionPropertyPath} is
+   *     {@code CharSequence} (like {@code String}).</p>
    *
    * @return regular expression
    */
@@ -210,6 +215,23 @@ public @interface NotPatternWhen {
    * @return ConditionValueState
    */
   ConditionValueState conditionValueState() default ConditionValueState.UNSPECIFIED;
+
+  /**
+   * Specifies condition value range.
+   *
+   * <p>The condition is satisfied when {@code ConditionOperator} is {@code EQUAL_TO} and
+   *     the value of {@code conditionPropertyPath} is within the range.<br>
+   *     Otherwise (out of the range) when {@code ConditionOperator} is {@code NOT_EQUAL_TO}.
+   *     See {@link ConditionRange} for the supported datatypes and the format of the bounds.
+   *     </p>
+   *
+   * <p>The datatype is an array only so that "unset" can be expressed (an empty array);
+   *     set exactly one range, e.g. {@code conditionValueRange = @ConditionRange(min = "18")}.
+   *     Setting two or more values throws an exception.</p>
+   *
+   * @return an array holding at most one range
+   */
+  ConditionRange[] conditionValueRange() default {};
 
   /**
    * Specifies the property path whose value is shown in the error message

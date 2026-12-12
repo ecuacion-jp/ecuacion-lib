@@ -312,7 +312,7 @@ public class EnumUtil {
 
     static String getLowerCamelNames() {
       return StringUtil.getCsvWithSpace(Arrays.stream(ListForHtmlSelectOptionEnum.values())
-          .map(anEnum -> StringUtil.getLowerCamelFromSnake(anEnum.name())).toList());
+          .map(anEnum -> StringUtil.getLowerCamelFromSnake(anEnum.name())).toArray(String[]::new));
     }
   }
 

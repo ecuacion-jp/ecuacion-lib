@@ -22,9 +22,10 @@ import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Provides the validation logic for {@code ReturnTrue}.
+ * Provides the validation logic for {@code AssertTrueWithMethodName}.
  */
-public class ReturnTrueValidator extends ClassValidator<ReturnTrue, Object> {
+public class AssertTrueWithMethodNameValidator
+    extends ClassValidator<AssertTrueWithMethodName, Object> {
 
   private String methodName = "";
 
@@ -35,7 +36,7 @@ public class ReturnTrueValidator extends ClassValidator<ReturnTrue, Object> {
    *     see package {@link jp.ecuacion.lib.validation.constraints} for details.</p>
    */
   @Override
-  public void initialize(@Nullable ReturnTrue annotation) {
+  public void initialize(@Nullable AssertTrueWithMethodName annotation) {
     Objects.requireNonNull(annotation);
     super.initialize(annotation.message(), annotation.propertyPath());
 

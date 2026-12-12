@@ -18,13 +18,13 @@ package jp.ecuacion.lib.validation.constraints.internal;
 import java.lang.annotation.Annotation;
 import java.util.Arrays;
 import jp.ecuacion.lib.core.jakartavalidation.constraints.ClassValidator;
-import org.apache.commons.lang3.StringUtils;
+import jp.ecuacion.lib.core.util.StringUtil;
 
 public abstract class AllAnyValidator<A extends Annotation, T> extends ClassValidator<A, T> {
 
   protected int numberOfNonEmptyValues(Object[] valuesOfPropertyPaths) {
     return (int) Arrays.stream(valuesOfPropertyPaths)
-        .filter(v -> v instanceof String s ? StringUtils.isNotEmpty(s) : v != null)
+        .filter(v -> !StringUtil.isObjectNullOrEmpty(v))
         .count();
   }
 

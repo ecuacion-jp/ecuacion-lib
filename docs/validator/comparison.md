@@ -57,6 +57,7 @@ When a value cannot be converted (like `"abc"` for `NUMBER`, or `"2026-13-99"` f
 The message is the same as `@BigDecimalString` (`NUMBER`) or `@DateString` (`DATE`), and the strings accepted are also the same, so you don't have to add those validators to the fields.
 To restrict the values to integers, you can add `@IntegerString` to the fields; in that case both messages are shown for a value which is not a number.
 
+A number string longer than 1,000 characters, or with a large exponent like `1E999999999`, cannot be converted either (see [Limits of Number Strings](field.md#limits-of-number-strings)).
 The date is parsed strictly, so a date which does not exist (like `2026-02-30`) cannot be converted.
 
 ```java
@@ -78,9 +79,15 @@ The format to use when `typeConversionFromString = DATE`. Default is `"yyyy-MM-d
 
 Numeric types: `Long`, `Integer`, `Short`, `Byte`, `Double`, `Float`, `BigInteger`, `BigDecimal`
 
-Date types: `LocalDate`, `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
+Date and time types: `LocalDate`, `LocalDateTime`, `LocalTime`, `OffsetDateTime`, `OffsetTime`,
+`ZonedDateTime`, `Instant`, `Year`, `YearMonth`, `MonthDay`, `java.util.Date`, `java.util.Calendar`
+and other `ChronoLocalDate`s like `JapaneseDate` (the same types as `@Future` / `@Past`)
 
-String: compared in Unicode code point order (the same as comparing UTF-8 bytes as unsigned
+Numbers, dates and times are compared by their order, not by `equals`.
+`BigDecimal` `1.0` and `1.00`, or `OffsetDateTime`s with different offsets that represent the same
+instant, are treated as equal.
+
+String (`CharSequence` like `String` and `StringBuilder`): compared in Unicode code point order (the same as comparing UTF-8 bytes as unsigned
 values). A string is less than a longer string that starts with it (e.g. `"a"` < `"ab"`).
 
 ---

@@ -105,6 +105,9 @@ the order of the fields on the screen:
 - The property path is compared level by level: a property by the order of the declared fields
   of the class of the value at that level (those of superclasses first), an element of a list or
   an array by its index, and an element of a map by its key. So the fields of child beans are also ordered.
+- Child beans are followed by reading the values of the fields. No getter is called, so side effects like
+  lazy loading of JPA entities do not happen. A property without a field (only with a getter) comes after
+  the fields at that level.
 - A violation of a class-level validator like `@LessThan` is placed at the field designated by
   `propertyPath`, and one linked to more than one field (like `@AnyNotEmpty`) at the first of them.
 - Violations not linked to any field come last. Sorting never drops a violation, and the violations

@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * Checks if a string matches specified regular expression.
  */
 public class PatternWithDescriptionValidator
-    implements ConstraintValidator<PatternWithDescription, String> {
+    implements ConstraintValidator<PatternWithDescription, CharSequence> {
 
   // Compiled once in initialize() rather than per isValid() call: the regexp is annotation
   // (developer) input and immutable after initialize(), so sharing it across threads is safe.
@@ -55,7 +55,8 @@ public class PatternWithDescriptionValidator
    * so it is invalid if it doesn't match the standard expression.</p>
    */
   @Override
-  public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
+  public boolean isValid(@Nullable CharSequence value,
+      @Nullable ConstraintValidatorContext context) {
 
     // true if value is null or an empty string ("")
     if (StringUtils.isEmpty(value)) {

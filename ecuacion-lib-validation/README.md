@@ -8,10 +8,10 @@
 
 | Category | Annotations |
 | --- | --- |
-| Conditional (When) | `@NotEmptyWhen`, `@EmptyWhen`, `@NotNullWhen`, `@NullWhen`, `@TrueWhen`, `@FalseWhen`, `@StringWhen`, `@NotStringWhen`, `@PatternWhen`, `@NotPatternWhen`, `@ValueOfPropertyPathWhen`, `@NotValueOfPropertyPathWhen` |
+| Conditional (When) | `@NotEmptyWhen`, `@EmptyWhen`, `@NotNullWhen`, `@NullWhen`, `@TrueWhen`, `@FalseWhen`, `@StringWhen`, `@NotStringWhen`, `@PatternWhen`, `@NotPatternWhen`, `@ValueOfPropertyPathWhen`, `@NotValueOfPropertyPathWhen`, `@NotBlankWhen`, `@NumberRangeWhen`, `@DateRangeWhen`, `@DigitsWhen` |
 | Multi-field | `@AllOrNoneEmpty`, `@AllOrNoneNull`, `@AnyNotEmpty`, `@AnyEmpty`, `@AnyNotNull`, `@AnyNull` |
 | Numeric comparison | `@GreaterThan`, `@GreaterThanOrEqualTo`, `@LessThan`, `@LessThanOrEqualTo` |
-| Others | `@PatternWithDescription`, `@AssertTrueWithPropertyPath`, `@ReturnTrue`, ... |
+| Others | `@PatternWithDescription`, `@AssertTrueWithPropertyPath`, `@AssertTrueWithMethodName`, ... |
 
 ## Usage Examples
 
