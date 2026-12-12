@@ -41,7 +41,7 @@
 		<com.mycila.license-maven-plugin.version>5.1.2</com.mycila.license-maven-plugin.version>
 		<!-- checkstyle -->
 		<org.apache.maven.plugins.maven-checkstyle-plugin.version>3.6.0</org.apache.maven.plugins.maven-checkstyle-plugin.version>
-		<com.puppycrawl.tools.checkstyle.version>14.4.0</com.puppycrawl.tools.checkstyle.version>
+		<com.puppycrawl.tools.checkstyle.version>14.5.0</com.puppycrawl.tools.checkstyle.version>
 		<!-- spotbugs -->
 		<com.github.spotbugs.spotbugs-maven-plugin.version>4.10.5.0</com.github.spotbugs.spotbugs-maven-plugin.version>
 		<com.github.spotbugs.spotbugs.version>4.10.5</com.github.spotbugs.spotbugs.version>
@@ -51,12 +51,12 @@
 		<!-- source jar -->
 		<org.apache.maven.plugins.maven-source-plugin.version>3.4.0</org.apache.maven.plugins.maven-source-plugin.version>
 		<!-- wagon: uploads javadoc/allure/jacoco reports to the ecuacion docs server -->
-		<org.codehaus.mojo.wagon-maven-plugin.version>3.2.0</org.codehaus.mojo.wagon-maven-plugin.version>
+		<org.codehaus.mojo.wagon-maven-plugin.version>3.2.1</org.codehaus.mojo.wagon-maven-plugin.version>
 		<!-- antrun: zips allure/jacoco reports for upload -->
 		<org.apache.maven.plugins.maven-antrun-plugin.version>3.2.0</org.apache.maven.plugins.maven-antrun-plugin.version>
 		<!-- allure -->
 		<io.qameta.allure.allure-maven.version>3.2.0</io.qameta.allure.allure-maven.version>
-		<io.qameta.allure.allure-jupiter.version>3.1.1</io.qameta.allure.allure-jupiter.version>
+		<io.qameta.allure.allure-jupiter.version>3.2.0</io.qameta.allure.allure-jupiter.version>
 		<!-- allure-maven installs Node.js and the allure npm package into this directory
 		     before generating a report. Its default is ${project.basedir}/.allure (per module),
 		     which makes every module of a fresh checkout download and install them again.
