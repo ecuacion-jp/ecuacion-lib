@@ -27,6 +27,7 @@ import jakarta.validation.Payload;
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
+import jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil;
 
 /**
  * Checks if a string is convertible to {@code BigDecimal}.
@@ -41,9 +42,9 @@ import java.lang.annotation.Target;
  *
  * <ul>
  * <li>The length (after commas are removed) is up to
- *     {@value jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil#MAX_LENGTH} characters.</li>
+ *     {@value BigDecimalStringUtil#MAX_LENGTH} characters.</li>
  * <li>The absolute value of the scale is up to
- *     {@value jp.ecuacion.lib.validation.constraints.internal.BigDecimalStringUtil#MAX_ABS_SCALE}. Exponential notation is accepted
+ *     {@value BigDecimalStringUtil#MAX_ABS_SCALE}. Exponential notation is accepted
  *     (like {@code 1E3}), but {@code 1E999999999} is invalid.</li>
  * </ul>
  *

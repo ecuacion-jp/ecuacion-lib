@@ -64,6 +64,7 @@ public class AllLanguagesBusinessMessagesTest {
 
   private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
+  @SuppressWarnings("null")
   static Stream<Locale> locales() throws IOException {
     try (Stream<Path> files = Files.list(Path.of("../ecuacion-lib-core/src/main/resources"))) {
       List<Locale> list = files.map(p -> p.getFileName().toString())
@@ -77,6 +78,7 @@ public class AllLanguagesBusinessMessagesTest {
   @ParameterizedTest(name = "{0}")
   @MethodSource("locales")
   @DisplayName("messages have no unresolved placeholders")
+  @SuppressWarnings("null")
   void noUnresolvedPlaceholders(Locale locale) {
     for (boolean withItemNames : new boolean[] {false, true}) {
       List<String> messages =
