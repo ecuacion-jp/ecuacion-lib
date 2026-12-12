@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -56,7 +57,7 @@ final class DeclarationOrderKey implements Comparable<DeclarationOrderKey> {
    */
   private static final ClassValue<List<@NonNull String>> FIELD_NAMES = new ClassValue<>() {
     @Override
-    protected List<@NonNull String> computeValue(Class<?> cls) {
+    protected List<@NonNull String> computeValue(@Nullable Class<?> cls) {
       List<Class<?>> hierarchy = new ArrayList<>();
       for (Class<?> h = cls; h != null && h != Object.class; h = h.getSuperclass()) {
         hierarchy.add(h);
@@ -129,7 +130,8 @@ final class DeclarationOrderKey implements Comparable<DeclarationOrderKey> {
       if (current == null) {
         tokens.add(Integer.MAX_VALUE);
       } else {
-        int position = FIELD_NAMES.get(current.getClass()).indexOf(segment.name());
+        int position =
+            Objects.requireNonNull(FIELD_NAMES.get(current.getClass())).indexOf(segment.name());
         tokens.add(position < 0 ? Integer.MAX_VALUE : position);
         if (!isLast && position >= 0) {
           next = getFieldValue(current, segment.name());
@@ -181,9 +183,10 @@ final class DeclarationOrderKey implements Comparable<DeclarationOrderKey> {
    */
   static final class ElementLookup {
 
-    private final Map<Object, Map<String, @Nullable Object>> mapIndexes =
+    private final IdentityHashMap<Object, Map<String, @Nullable Object>> mapIndexes =
         new IdentityHashMap<>();
-    private final Map<Object, List<@Nullable Object>> iterableIndexes = new IdentityHashMap<>();
+    private final IdentityHashMap<Object, List<@Nullable Object>> iterableIndexes =
+        new IdentityHashMap<>();
 
     @Nullable
     Object element(@Nullable Object container, int index) {
@@ -194,11 +197,8 @@ final class DeclarationOrderKey implements Comparable<DeclarationOrderKey> {
         return index < Array.getLength(container) ? Array.get(container, index) : null;
       }
       if (container instanceof Iterable<?> iterable) {
-        List<@Nullable Object> elements = iterableIndexes.computeIfAbsent(iterable, k -> {
-          List<@Nullable Object> list = new ArrayList<>();
-          iterable.forEach(list::add);
-          return list;
-        });
+        List<@Nullable Object> elements = Objects.requireNonNull(
+            iterableIndexes.computeIfAbsent(iterable, k -> toList(iterable)));
         return index < elements.size() ? elements.get(index) : null;
       }
       return null;
@@ -207,17 +207,26 @@ final class DeclarationOrderKey implements Comparable<DeclarationOrderKey> {
     @Nullable
     Object mapValue(@Nullable Object container, String key) {
       if (container instanceof Map<?, ?> map) {
-        Map<String, @Nullable Object> index = mapIndexes.computeIfAbsent(map, k -> {
-          Map<String, @Nullable Object> rtn = new HashMap<>();
-          // The first entry is used when the strings of keys are the same.
-          for (Map.Entry<?, ?> entry : map.entrySet()) {
-            rtn.putIfAbsent(String.valueOf(entry.getKey()), entry.getValue());
-          }
-          return rtn;
-        });
+        Map<String, @Nullable Object> index =
+            Objects.requireNonNull(mapIndexes.computeIfAbsent(map, k -> toIndex(map)));
         return index.get(key);
       }
       return null;
+    }
+
+    private static List<@Nullable Object> toList(Iterable<?> iterable) {
+      List<@Nullable Object> list = new ArrayList<>();
+      iterable.forEach(list::add);
+      return list;
+    }
+
+    private static Map<String, @Nullable Object> toIndex(Map<?, ?> map) {
+      Map<String, @Nullable Object> rtn = new HashMap<>();
+      // The first entry is used when the strings of keys are the same.
+      for (Map.Entry<?, ?> entry : map.entrySet()) {
+        rtn.putIfAbsent(String.valueOf(entry.getKey()), entry.getValue());
+      }
+      return rtn;
     }
   }
 
