@@ -96,6 +96,7 @@ public class AllAnyValidatorsTest {
 
     @Test
     @DisplayName("empty CharSequence other than String is treated as empty")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void emptyCharSequence() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), null))).isEmpty();
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), "b"))).hasSize(1);
@@ -207,6 +208,7 @@ public class AllAnyValidatorsTest {
 
     @Test
     @DisplayName("empty CharSequence other than String is treated as empty")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void emptyCharSequence() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), null))).hasSize(1);
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), null)))

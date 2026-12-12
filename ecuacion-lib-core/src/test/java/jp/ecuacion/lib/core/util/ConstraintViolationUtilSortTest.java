@@ -171,8 +171,10 @@ class ConstraintViolationUtilSortTest {
 
       List<ConstraintViolation<?>> sorted =
           ConstraintViolationUtil.sortByDeclarationOrder(violations);
-      assertThat(sorted.subList(0, 4)).allMatch(cv -> cv.getRootBean() == first);
-      assertThat(sorted.subList(4, sorted.size())).allMatch(cv -> cv.getRootBean() == second);
+      assertThat(sorted.subList(0, 4))
+          .allSatisfy(cv -> assertThat(cv.getRootBean()).isSameAs(first));
+      assertThat(sorted.subList(4, sorted.size()))
+          .allSatisfy(cv -> assertThat(cv.getRootBean()).isSameAs(second));
     }
 
     @Test

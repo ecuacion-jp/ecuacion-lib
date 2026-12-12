@@ -140,6 +140,7 @@ public class StringUtilTest {
 
     @Test
     @DisplayName("CharSequence other than String is checked by its length")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void charSequenceCheckedByLength() {
       assertThat(StringUtil.isObjectNullOrEmpty(new StringBuilder())).isTrue();
       assertThat(StringUtil.isObjectNullOrEmpty(new StringBuilder("a"))).isFalse();

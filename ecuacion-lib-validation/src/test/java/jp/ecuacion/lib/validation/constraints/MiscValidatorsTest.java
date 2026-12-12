@@ -116,8 +116,10 @@ public class MiscValidatorsTest {
 
     private record CollectionBean(@ElementsNotEmpty @Nullable List<String> field) {}
 
+    @SuppressWarnings("ArrayRecordComponent")
     private record ObjectArrayBean(@ElementsNotEmpty String[] field) {}
 
+    @SuppressWarnings("ArrayRecordComponent")
     private record PrimitiveArrayBean(@ElementsNotEmpty int[] field) {}
 
     private record MapBean(@ElementsNotEmpty Map<String, String> field) {}
@@ -207,6 +209,7 @@ public class MiscValidatorsTest {
 
     @Test
     @DisplayName("CharSequence other than String is supported, as with @Pattern")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void charSequence() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("123")))).isEmpty();
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("abc")))).hasSize(1);

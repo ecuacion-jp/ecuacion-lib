@@ -53,6 +53,7 @@ public class ComparisonValidatorTypesTest {
   private static final Validator validator =
       Validation.buildDefaultValidatorFactory().getValidator();
 
+  @SuppressWarnings({"JavaUtilDate", "UnnecessaryStringBuilder"})
   static Stream<@NonNull Arguments> smallerAndLarger() {
     return Stream.of(
         Arguments.of(Instant.ofEpochSecond(1), Instant.ofEpochSecond(2)),
