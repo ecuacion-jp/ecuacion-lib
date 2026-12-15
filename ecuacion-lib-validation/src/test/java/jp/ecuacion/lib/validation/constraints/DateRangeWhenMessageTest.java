@@ -20,6 +20,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
@@ -67,9 +68,9 @@ public class DateRangeWhenMessageTest {
                 + " when 'birthDateBean.cond' is true",
             "「birthDateBean.cond」がtrueの場合は1900-01-01以降、現在もしくは過去の日付にしてください"),
         Arguments.of("now with an amount is shown as the date it means", new AdultBean(),
-            "must be on or before " + LocalDate.now().minusYears(18)
+            "must be on or before " + LocalDate.now(ZoneId.systemDefault()).minusYears(18)
                 + " when 'adultBean.cond' is true",
-            "「adultBean.cond」がtrueの場合は" + LocalDate.now().minusYears(18)
+            "「adultBean.cond」がtrueの場合は" + LocalDate.now(ZoneId.systemDefault()).minusYears(18)
                 + "以前の日付にしてください"),
         Arguments.of("a date-time is shown without T", new DateTimeBean(),
             "must be on or after 2025-04-01 09:00:00 when 'dateTimeBean.cond' is true",

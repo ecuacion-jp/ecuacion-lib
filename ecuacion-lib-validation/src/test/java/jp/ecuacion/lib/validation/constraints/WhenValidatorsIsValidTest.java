@@ -85,12 +85,14 @@ public class WhenValidatorsIsValidTest {
 
     @Test
     @DisplayName("empty CharSequence other than String passes (empty)")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void emptyCharSequencePasses() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), true))).isEmpty();
     }
 
     @Test
     @DisplayName("non-empty CharSequence other than String fails")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void nonEmptyCharSequenceFails() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), true)))
           .hasSize(1);
@@ -133,6 +135,7 @@ public class WhenValidatorsIsValidTest {
 
     @Test
     @DisplayName("empty CharSequence other than String fails, as with @NotEmpty")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void emptyCharSequenceFails() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(), true)))
           .hasSize(1);
@@ -140,6 +143,7 @@ public class WhenValidatorsIsValidTest {
 
     @Test
     @DisplayName("non-empty CharSequence other than String passes")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void nonEmptyCharSequencePasses() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder("a"), true)))
           .isEmpty();
@@ -147,6 +151,7 @@ public class WhenValidatorsIsValidTest {
 
     @Test
     @DisplayName("condition EMPTY: empty CharSequence other than String satisfies the condition")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void conditionEmptyCharSequence() {
       assertThat(validator.validate(new ConditionEmptyBean(null, new StringBuilder())))
           .hasSize(1);
@@ -642,6 +647,7 @@ public class WhenValidatorsIsValidTest {
 
     @Test
     @DisplayName("CharSequence other than String is supported")
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void charSequence() {
       assertThat(validator.validate(new CharSequenceBean(new StringBuilder(" "), true)))
           .hasSize(1);
@@ -850,7 +856,7 @@ public class WhenValidatorsIsValidTest {
       // a value out of the limits of the length and the scale cannot be read
       assertThat(validator.validate(new StringBean("0".repeat(1000) + "1", true))).hasSize(1);
       assertThat(validator.validate(new OppositeBean("1E999999999", false))).hasSize(1);
-      assertThatThrownBy(() -> validator.validate(new ObjectBean(LocalDate.now(), true)))
+      assertThatThrownBy(() -> validator.validate(new ObjectBean(LocalDate.of(2025, 4, 1), true)))
           .hasStackTraceContaining("The data type of propertyPath must be Number or CharSequence.");
     }
 
@@ -1010,10 +1016,12 @@ public class WhenValidatorsIsValidTest {
     @Test
     @DisplayName("misconfigurations and unsupported datatypes throw an exception")
     void misconfiguration() {
-      assertThatThrownBy(() -> fixedValidator.validate(new NoBoundBean(LocalDate.now(), true)))
+      assertThatThrownBy(
+          () -> fixedValidator.validate(new NoBoundBean(LocalDate.of(2025, 4, 1), true)))
           .hasStackTraceContaining(
               "At least one of 'min' and 'max' must be specified in @DateRangeWhen.");
-      assertThatThrownBy(() -> fixedValidator.validate(new BadBoundBean(LocalDate.now(), true)))
+      assertThatThrownBy(
+          () -> fixedValidator.validate(new BadBoundBean(LocalDate.of(2025, 4, 1), true)))
           .hasStackTraceContaining("'min' of @DateRangeWhen cannot be read");
       assertThatThrownBy(() -> fixedValidator.validate(new PastOrPresentBean(1, true)))
           .hasStackTraceContaining("The data type must be one of LocalDate");
@@ -1170,7 +1178,7 @@ public class WhenValidatorsIsValidTest {
               "At least one of 'min' and 'max' must be specified in @ConditionRange.");
       assertThatThrownBy(() -> validator.validate(new DateBoundsForNumberBean(null, 1)))
           .hasStackTraceContaining("The bounds of @ConditionRange must be numbers");
-      assertThatThrownBy(() -> validator.validate(new DateBean2(null, LocalDate.now())))
+      assertThatThrownBy(() -> validator.validate(new DateBean2(null, LocalDate.of(2025, 4, 1))))
           .hasStackTraceContaining("'min' of @ConditionRange cannot be read");
     }
 

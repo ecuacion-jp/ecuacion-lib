@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Locale;
 import java.util.stream.Stream;
 import jp.ecuacion.lib.core.util.ExceptionUtil;
@@ -63,8 +64,8 @@ public class ConditionRangeMessageTest {
             "「dateBean.date」が2025-04-01以降、2026-04-01より前の場合はnull以外にしてください"),
         Arguments.of("now with an amount is shown as the date it means", new NowBean(),
             "must not be null when 'nowBean.date' is on or before "
-                + LocalDate.now().minusYears(18),
-            "「nowBean.date」が" + LocalDate.now().minusYears(18)
+                + LocalDate.now(ZoneId.systemDefault()).minusYears(18),
+            "「nowBean.date」が" + LocalDate.now(ZoneId.systemDefault()).minusYears(18)
                 + "以前の場合はnull以外にしてください"),
         Arguments.of("multiple conditions", new ConditionsBean(),
             "must not be null when 'conditionsBean.age' is less than or equal to 12"

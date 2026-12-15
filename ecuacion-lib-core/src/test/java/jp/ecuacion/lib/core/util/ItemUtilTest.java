@@ -405,7 +405,7 @@ public class ItemUtilTest {
   }
 
   static class CvFieldConstraint {
-    @SuppressWarnings("unused")
+    @SuppressWarnings({"unused", "MultipleNullnessAnnotations"})
     @NotNull
     private @Nullable String name;
   }
