@@ -47,7 +47,7 @@
 		<com.github.spotbugs.spotbugs.version>4.10.5</com.github.spotbugs.spotbugs.version>
 		<!-- nullaway / error prone -->
 		<com.uber.nullaway.version>0.14.4</com.uber.nullaway.version>
-		<com.google.errorprone.error_prone_core.version>2.53.0</com.google.errorprone.error_prone_core.version>
+		<com.google.errorprone.error_prone_core.version>2.54.0</com.google.errorprone.error_prone_core.version>
 		<!-- source jar -->
 		<org.apache.maven.plugins.maven-source-plugin.version>3.4.0</org.apache.maven.plugins.maven-source-plugin.version>
 		<!-- wagon: uploads javadoc/allure/jacoco reports to the ecuacion docs server -->
