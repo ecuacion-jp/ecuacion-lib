@@ -24,8 +24,10 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.MissingResourceException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.ResourceBundle.Control;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import jp.ecuacion.lib.core.util.StringUtil;
 import jp.ecuacion.lib.core.util.enums.PropertiesFileUtilFileKindEnum;
@@ -94,6 +96,46 @@ public class PropertiesFileUtilBundleReader {
     return new ArrayList<>(dynamicPostfixList);
   }
 
+  /**
+   * The maximum number of entries of {@link #bundleCache}.
+   *
+   * <p>The locale can be of any value when it comes from outside (like the
+   *     {@code Accept-Language} header), so the size has to be limited. An application with a
+   *     few locales has several hundred entries at most.</p>
+   */
+  static final int MAX_BUNDLE_CACHE_SIZE = 10_000;
+
+  /**
+   * The results of {@link #findResourceBundle}, including the ones which are not found.
+   *
+   * <p>{@code ResourceBundle} also caches them, but throws a newly created
+   *     {@code MissingResourceException} every time a bundle is not found. Since most of the
+   *     candidate files do not exist, dozens of exceptions are created to read one key without
+   *     this cache, which takes most of the time to render a page with many messages.</p>
+   *
+   * <p>It is replaced, not cleared, by {@link #clearCache()} so that a lookup in progress,
+   *     which may have read the old content, does not put its result into the new cache.</p>
+   */
+  private static volatile Map<BundleKey, Optional<ResourceBundle>> bundleCache =
+      new ConcurrentHashMap<>();
+
+  private record BundleKey(String bundleId, Locale locale) {
+  }
+
+  /*
+   * Is accessible only from the same package for unit test.
+   */
+  static boolean isCached(String bundleId, Locale locale) {
+    return bundleCache.containsKey(new BundleKey(bundleId, locale));
+  }
+
+  /*
+   * Is accessible only from the same package for unit test.
+   */
+  static int getBundleCacheSize() {
+    return bundleCache.size();
+  }
+
   /** The prefix of the files of the messages kind. */
   private static final String MESSAGES_PREFIX = "messages";
 
@@ -118,6 +160,8 @@ public class PropertiesFileUtilBundleReader {
     if (!normalized.equals(MESSAGES_PREFIX)
         && !additionalMessagesBaseNameList.contains(normalized)) {
       additionalMessagesBaseNameList.add(normalized);
+      // How to find a bundle depends on whether it is in the list. See findResourceBundle.
+      bundleCache = new ConcurrentHashMap<>();
     }
   }
 
@@ -146,21 +190,27 @@ public class PropertiesFileUtilBundleReader {
    */
   static void removeFromAdditionalMessagesBaseNameList(String baseName) {
     additionalMessagesBaseNameList.remove(normalizeBaseName(baseName));
+    bundleCache = new ConcurrentHashMap<>();
   }
 
   /**
-   * Clears the JDK's internal {@link ResourceBundle} cache, so that the next
-   * {@code get...} call re-reads {@code *.properties} files from disk instead of
-   * returning a previously cached value.
+   * Clears the cache of this class and the JDK's internal {@link ResourceBundle} cache,
+   * so that the next {@code get...} call re-reads {@code *.properties} files from disk
+   * instead of returning a previously cached value.
    *
    * <p>Intended for cases where properties files are updated while the application is
    * running (e.g., triggered from an admin screen). {@link ResourceBundle}'s cache is
    * backed by a concurrent map, so this is safe to call while other threads are
    * concurrently reading properties: an in-flight read either returns the old cached
    * value or triggers a fresh reload, never a corrupted or partial one.</p>
+   *
+   * <p>Calling {@link ResourceBundle#clearCache()} directly is not enough, since the cache of
+   * this class remains.</p>
    */
   public static void clearCache() {
+    // The order matters: the new cache must not be filled from the old cache of the JDK.
     ResourceBundle.clearCache();
+    bundleCache = new ConcurrentHashMap<>();
   }
 
   /**
@@ -338,7 +388,7 @@ public class PropertiesFileUtilBundleReader {
   }
 
   /**
-   * Reads a property file and returns its {@code ResourceBundle}.<br>
+   * Returns the {@code ResourceBundle}, from the cache when it has already been looked for.<br>
    * Returns {@code null} when a resource bundle is not found.
    *
    * @param bundleId resource bundle's bundle ID
@@ -346,13 +396,30 @@ public class PropertiesFileUtilBundleReader {
    *     which means no {@code Locale} specified.
    */
   private @Nullable ResourceBundle getResourceBundle(String bundleId, @Nullable Locale locale) {
+    BundleKey key =
+        new BundleKey(Objects.requireNonNull(bundleId), locale == null ? Locale.ROOT : locale);
+    Map<BundleKey, Optional<ResourceBundle>> cache = bundleCache;
 
-    Objects.requireNonNull(bundleId);
-
-    if (locale == null) {
-      locale = Locale.ROOT;
+    Optional<ResourceBundle> cached = cache.get(key);
+    if (cached == null) {
+      cached = Optional.ofNullable(findResourceBundle(key.bundleId(), key.locale()));
+      if (cache.size() >= MAX_BUNDLE_CACHE_SIZE) {
+        cache.clear();
+      }
+      cache.put(key, cached);
     }
 
+    return cached.orElse(null);
+  }
+
+  /**
+   * Reads a property file and returns its {@code ResourceBundle}.<br>
+   * Returns {@code null} when a resource bundle is not found.
+   *
+   * @param bundleId resource bundle's bundle ID
+   * @param locale locale
+   */
+  private static @Nullable ResourceBundle findResourceBundle(String bundleId, Locale locale) {
     try {
       bundleNameForModule.set(bundleId);
 
